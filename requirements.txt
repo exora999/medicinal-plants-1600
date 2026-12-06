@@ -6,3 +6,4 @@ pillow
 gdown
 matplotlib
 huggingface_hub>=0.23.0
+streamlit-cropper
