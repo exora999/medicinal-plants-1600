@@ -15,7 +15,7 @@ import tensorflow as tf
 from huggingface_hub import hf_hub_download
 
 st.set_page_config(
-    page_title="Morocco Flora AI — 750 Moroccan Species",
+    page_title="Morocco Flora AI",
     page_icon="🌿",
     layout="wide"
 )
@@ -28,25 +28,37 @@ LANGUAGES = {
     "🇬🇧 English": "en"
 }
 
+MODELS = {
+    "morocco_750": {
+        "ar": "🇲🇦 النباتات المغربية (750)",
+        "fr": "🇲🇦 Flore du Maroc (750)",
+        "en": "🇲🇦 Moroccan Flora (750)"
+    },
+    "global_4001": {
+        "ar": "🌍 النباتات العالمية (4,001)",
+        "fr": "🌍 Flore Mondiale (4 001)",
+        "en": "🌍 Global Flora (4,001)"
+    }
+}
+
 TEXT = {
     "en": {
-        "hero": "Morocco Flora AI — Medicinal & Wild Plants",
-        "subtitle": "Dual-Model Ensemble AI (ConvNeXt-Tiny + EfficientNetV2) & Moroccan ethnobotany — <b>750 Moroccan Species</b>",
-        "badge_info": "🇲🇦 750 Moroccan Species &bull; Ensemble AI &bull; Smart Search &bull; Morocco Map &bull; PFAF &bull; PubChem",
+        "hero": "Morocco Flora AI",
+        "sub_morocco_750": "Moroccan Flora Model (750 Species)",
+        "sub_global_4001": "Global Flora Model (4,001 Species)",
         "mode_photo": "📸 Identify by Photo (AI)",
         "mode_search": "🔎 Search by Name or Use",
         "search_header": "🔎 Smart Botanical & Moroccan Vernacular Search",
         "search_placeholder": "Type Moroccan Darija name (e.g., أزير, فليو, الشيبة, أركان), scientific name, or medicinal use (e.g., cough, antiseptic)...",
-        "search_filter": "Filter Scope:",
-        "filter_all": "🇲🇦 All 750 Moroccan Flora Species",
+        "filter_all_morocco_750": "🇲🇦 All 750 Moroccan Flora Species",
+        "filter_all_global_4001": "🌍 All 4,001 Global Flora Species",
         "filter_morocco": "🏥 Documented in Moroccan Medicinal Studies",
         "search_matches": "Matching Species Found:",
         "search_select": "Select a species to view its full botanical card, reference photos & Morocco map:",
         "search_empty": "No matching species found. Try another keyword (e.g., Thymus, Mentha, أزير, الزعتر, fever).",
         "map_title": "🗺️ Geographical Distribution in Morocco",
         "map_regions_lbl": "Detected Ecological Regions:",
-        "map_general_med": "Moroccan Flora (Documented across Moroccan plains, foothills & Mediterranean bioclimates)",
-        "map_not_native": "Documented in Morocco (Cultivated, naturalized, or localized Moroccan flora record)",
+        "map_not_native": "Global species (Not documented in local Moroccan flora studies)",
         "input": "📸 Input Plant Image",
         "upload_tab": "📁 Upload File",
         "camera_tab": "📷 Take Photo",
@@ -55,12 +67,12 @@ TEXT = {
         "ready_img": "✅ Image Ready",
         "analyse": "📊  |  Analyse Plant  ➔",
         "upload_first": "Please upload or capture a plant photo first.",
-        "running": "🌿 Running Dual-Model Ensemble (ConvNeXt + EfficientNetV2) & generating Grad-CAM...",
+        "running": "🌿 Analysing plant image & generating visual attention map...",
         "fetching": "🧪 Retrieving chemical compounds from PubChem...",
         "ood_title": "⚠️ Low Confidence / Out-of-Distribution Image Detected",
-        "ood_body": "This image does not clearly match any of the 750 trained Moroccan plant species (it may be a non-plant object, a blurry photo, or an unindexed species). Try uploading a clearer close-up of the leaves or flowers.",
+        "ood_body": "This image does not clearly match any of the trained plant species in the active model (it may be a non-plant object, a blurry photo, or an unindexed species). Try uploading a clearer close-up of the leaves or flowers.",
         "ood_override": "👁️ Show Closest Species Match Anyway",
-        "top5_title": "🎯 Top 5 Predicted Moroccan Species (Dual-Model Ensemble)",
+        "top5_title": "🎯 Top 5 Predicted Species",
         "gradcam_title": "🔍 AI Visual Attention (Grad-CAM Explainability)",
         "gradcam_orig": "Original Input",
         "gradcam_heat": "Model Focus Heatmap (Leaves / Flowers)",
@@ -70,7 +82,7 @@ TEXT = {
         "scientific": "Scientific Name",
         "common": "Common Name",
         "vernacular": "🇲🇦 Moroccan Vernacular",
-        "confidence": "Ensemble Top-1 Confidence",
+        "confidence": "Top-1 Confidence",
         "plant_info": "Botanical & Medicinal Profile (PFAF)",
         "family": "🌱 Family",
         "med_rating": "⭐ Medicinal Rating (0–5)",
@@ -80,13 +92,13 @@ TEXT = {
         "morocco_sec": "🇲🇦 Moroccan Ethnobotanical Context",
         "sahara_lbl": "🏜️ Moroccan Sahara Study",
         "covid_lbl": "🏥 Moroccan National Study (COVID-19)",
-        "not_morocco": "Documented in Moroccan Flora (iNaturalist); not listed in the two integrated medicinal field studies.",
+        "not_morocco": "Not listed in the integrated Moroccan medicinal field studies.",
         "toxic_banner": "🚨 SAFETY & TOXICITY ALERT",
         "safe_banner": "✅ No toxicity alerts recorded in integrated Moroccan or PFAF records.",
         "chemicals": "Chemical Compounds (PubChem)",
         "chem_note": "Chemical compound names are kept in their standard scientific form.",
         "evaluate": "🎯 Evaluate Model Prediction",
-        "evaluate_help": "Is the <b>Morocco Flora 750 Ensemble's</b> top prediction accurate for this plant?",
+        "evaluate_help": "Is the model's top prediction accurate for this plant?",
         "yes": "✅ Yes, Prediction is Correct",
         "no": "❌ No, Prediction is Wrong",
         "thanks": "Thank you for validating the model's prediction! 🎉",
@@ -98,27 +110,25 @@ TEXT = {
         "save_error": "Error saving feedback: ",
         "ready": "Ready to Analyse",
         "ready_help": "Upload or capture a plant photo and click <b>Analyse Plant</b>",
-        "academic": "⚠️ <b>Academic & Educational Project</b> — Do NOT use this tool for medical diagnosis or consumption decisions.",
-        "dataset": "Database: 750 Moroccan Species • 182,847 Images (iNaturalist Morocco + PFAF + Moroccan Studies)"
+        "footer_disclaimer": "⚠️ This model can make mistakes. Please verify its answers and double-check important botanical or medical information."
     },
     "fr": {
-        "hero": "Morocco Flora AI — Flore & Plantes Médicinales du Maroc",
-        "subtitle": "Ensemble IA Double Modèle (ConvNeXt-Tiny + EfficientNetV2) & ethnobotanique marocaine — <b>750 Espèces Marocaines</b>",
-        "badge_info": "🇲🇦 750 Espèces Marocaines &bull; IA Ensemble &bull; Recherche Inverse &bull; Carte Maroc &bull; PFAF &bull; PubChem",
+        "hero": "Morocco Flora AI",
+        "sub_morocco_750": "Modèle Flore du Maroc (750 Espèces)",
+        "sub_global_4001": "Modèle Flore Mondiale (4 001 Espèces)",
         "mode_photo": "📸 Identifier par Photo (IA)",
         "mode_search": "🔎 Rechercher par Nom ou Usage",
         "search_header": "🔎 Recherche Botanique & Vernaculaire Marocaine",
         "search_placeholder": "Tapez un nom marocain (ex. أزير, فليو, الشيبة, أركان), nom scientifique, ou usage médical (ex. cough, antiseptic)...",
-        "search_filter": "Portée du filtre :",
-        "filter_all": "🇲🇦 Toutes les 750 Espèces Marocaines",
+        "filter_all_morocco_750": "🇲🇦 Toutes les 750 Espèces Marocaines",
+        "filter_all_global_4001": "🌍 Toutes les 4 001 Espèces Mondiales",
         "filter_morocco": "🏥 Documentées dans les études médicinales marocaines",
         "search_matches": "Espèces correspondantes :",
         "search_select": "Sélectionnez une espèce pour afficher sa fiche complète, ses photos et sa carte au Maroc :",
         "search_empty": "Aucune espèce trouvée. Essayez un autre mot-clé (ex. Thymus, Mentha, أزير, الزعتر).",
         "map_title": "🗺️ Répartition Géographique au Maroc",
         "map_regions_lbl": "Régions écologiques détectées :",
-        "map_general_med": "Flore marocaine (Répandue dans les plaines, piémonts et étages bioclimatiques du Maroc)",
-        "map_not_native": "Répertoriée au Maroc (Espèce cultivée, naturalisée ou localisée dans la flore marocaine)",
+        "map_not_native": "Espèce mondiale (Non répertoriée dans la flore locale marocaine)",
         "input": "📸 Image de la plante",
         "upload_tab": "📁 Importer un fichier",
         "camera_tab": "📷 Prendre une photo",
@@ -127,12 +137,12 @@ TEXT = {
         "ready_img": "✅ Image prête",
         "analyse": "📊  |  Analyser la plante  ➔",
         "upload_first": "Veuillez importer ou prendre une photo d’une plante.",
-        "running": "🌿 Analyse par ensemble double modèle (ConvNeXt + EfficientNetV2) et carte Grad-CAM...",
+        "running": "🌿 Analyse de la plante et génération de la carte Grad-CAM...",
         "fetching": "🧪 Récupération des composés chimiques (PubChem)...",
         "ood_title": "⚠️ Image hors distribution / Confiance trop faible",
-        "ood_body": "Cette image ne correspond clairement à aucune des 750 espèces marocaines entraînées. Essayez une photo nette des feuilles ou fleurs.",
+        "ood_body": "Cette image ne correspond clairement à aucune espèce entraînée dans le modèle actif. Essayez une photo nette des feuilles ou fleurs.",
         "ood_override": "👁️ Afficher quand même l’espèce la plus proche",
-        "top5_title": "🎯 Top 5 des espèces marocaines prédites (Ensemble Double Modèle)",
+        "top5_title": "🎯 Top 5 des espèces prédites",
         "gradcam_title": "🔍 Attention visuelle de l’IA (Grad-CAM)",
         "gradcam_orig": "Image d’origine",
         "gradcam_heat": "Zones de décision (Feuilles / Fleurs)",
@@ -142,7 +152,7 @@ TEXT = {
         "scientific": "Nom scientifique",
         "common": "Nom commun",
         "vernacular": "🇲🇦 Nom vernaculaire marocain",
-        "confidence": "Confiance Ensemble Top-1",
+        "confidence": "Confiance Top-1",
         "plant_info": "Profil botanique et médicinal (PFAF)",
         "family": "🌱 Famille",
         "med_rating": "⭐ Note médicinale (0–5)",
@@ -152,13 +162,13 @@ TEXT = {
         "morocco_sec": "🇲🇦 Contexte ethnobotanique marocain",
         "sahara_lbl": "🏜️ Étude du Sahara marocain",
         "covid_lbl": "🏥 Étude nationale marocaine (COVID-19)",
-        "not_morocco": "Répertoriée dans la flore du Maroc (iNaturalist) ; absente des deux études médicinales intégrées.",
+        "not_morocco": "Absente des deux études médicinales marocaines intégrées.",
         "toxic_banner": "🚨 ALERTE DE SÉCURITÉ ET DE TOXICITÉ",
         "safe_banner": "✅ Aucune alerte de toxicité enregistrée dans les bases marocaines ou PFAF.",
         "chemicals": "Composés chimiques (PubChem)",
         "chem_note": "Les noms des composés chimiques sont conservés sous leur forme scientifique normalisée.",
         "evaluate": "🎯 Évaluer la prédiction du modèle",
-        "evaluate_help": "La prédiction principale de l’<b>Ensemble Maroc 750 Espèces</b> est-elle correcte ?",
+        "evaluate_help": "La prédiction principale du modèle est-elle correcte ?",
         "yes": "✅ Oui, la prédiction est correcte",
         "no": "❌ Non, la prédiction est incorrecte",
         "thanks": "Merci d’avoir validé la prédiction du modèle ! 🎉",
@@ -170,27 +180,25 @@ TEXT = {
         "save_error": "Erreur lors de l’enregistrement : ",
         "ready": "Prêt à analyser",
         "ready_help": "Importez une photo de plante puis cliquez sur <b>Analyser la plante</b>",
-        "academic": "⚠️ <b>Projet académique et éducatif</b> — N’utilisez PAS cet outil pour un diagnostic médical.",
-        "dataset": "Base de données : 750 Espèces Marocaines • 182 847 Images (iNaturalist Maroc + PFAF + Études Marocaines)"
+        "footer_disclaimer": "⚠️ Ce modèle peut commettre des erreurs. Veuillez vérifier ses réponses avant de vous y fier."
     },
     "ar": {
-        "hero": "نظام التعرّف على النباتات المغربية والطبية",
-        "subtitle": "الذكاء الاصطناعي التجميعي المزدوج (ConvNeXt-Tiny + EfficientNetV2) والسياق المغربي — <b>750 نوعاً مغربياً</b>",
-        "badge_info": "🇲🇦 750 نوعاً مغربياً &bull; دمج نموذجين &bull; بحث بالاسم/المرض &bull; خريطة المغرب &bull; PFAF &bull; PubChem",
+        "hero": "نظام التعرّف على النباتات",
+        "sub_morocco_750": "نموذج النباتات المغربية (750 نوعاً)",
+        "sub_global_4001": "نموذج النباتات العالمية (4,001 نوع)",
         "mode_photo": "📸 التعرّف بالصورة (ذكاء اصطناعي)",
         "mode_search": "🔎 البحث بالاسم المغربي أو العالمي",
         "search_header": "🔎 البحث الذكي بالاسم المغربي أو الاستعمال العلاجي",
         "search_placeholder": "اكتب الاسم بالدارجة (مثل: أزير، فليو، الشيبة، الزعتر، أركان) أو الاسم العلمي أو المرض (مثل: cough, stomach)...",
-        "search_filter": "نطاق البحث:",
-        "filter_all": "🇲🇦 جميع الأنواع المغربية (750 نوعاً)",
+        "filter_all_morocco_750": "🇲🇦 جميع الأنواع المغربية (750 نوعاً)",
+        "filter_all_global_4001": "🌍 جميع الأنواع العالمية (4,001 نوع)",
         "filter_morocco": "🏥 الموثقة في الدراسات الطبية المغربية",
         "search_matches": "الأنواع المطابقة:",
         "search_select": "اختر النبتة لعرض بطاقتها العلمية وصورها وخريطة انتشارها في المغرب:",
         "search_empty": "لم يتم العثور على نتائج مطابقة. جرّب كلمة أخرى (مثل: أزير، الزعتر، Thymus، Mentha، antiseptic).",
         "map_title": "🗺️ خريطة الانتشار الجغرافي للنبتة في المغرب",
         "map_regions_lbl": "المناطق البيئية المرصودة:",
-        "map_general_med": "الفلورا المغربية (منتشرة في السهول والهضاب والمناخات المتوسطية بالمغرب)",
-        "map_not_native": "موثقة ضمن الغطاء النباتي بالمغرب (نبتة مزروعة أو متأقلمة أو ذات انتشار محلي)",
+        "map_not_native": "نبتة عالمية (غير موثقة ضمن الفلورا المحلية بالمغرب)",
         "input": "📸 صورة النبتة",
         "upload_tab": "📁 رفع ملف",
         "camera_tab": "📷 التقاط صورة",
@@ -199,12 +207,12 @@ TEXT = {
         "ready_img": "✅ الصورة جاهزة",
         "analyse": "📊  |  تحليل النبتة  ➔",
         "upload_first": "يرجى رفع صورة النبتة أو التقاطها أولاً.",
-        "running": "🌿 جارٍ تحليل النبتة عبر النموذجين المدمجين وتوليد خريطة Grad-CAM...",
+        "running": "🌿 جارٍ تحليل النبتة وتوليد خريطة التركيز البصري...",
         "fetching": "🧪 جارٍ جلب المركبات الكيميائية من PubChem...",
         "ood_title": "⚠️ تنبيه: الصورة خارج النطاق أو غير واضحة",
-        "ood_body": "هذه الصورة لا تطابق بشكل موثوق أياً من الأنواع المغربية الـ 750 المدرَّبة. يُرجى رفع صورة أوضح للأوراق أو الأزهار.",
+        "ood_body": "هذه الصورة لا تطابق بشكل موثوق أياً من الأنواع المدرَّبة في النموذج الحالي. يُرجى رفع صورة أوضح للأوراق أو الأزهار.",
         "ood_override": "👁️ عرض أقرب تخمين على أي حال",
-        "top5_title": "🎯 أكثر 5 أنواع مغربية متوقعة (دمج النموذجين Ensemble)",
+        "top5_title": "🎯 أكثر 5 أنواع متوقعة",
         "gradcam_title": "🔍 تفسير قرار الذكاء الاصطناعي (خريطة تركيز Grad-CAM)",
         "gradcam_orig": "الصورة الأصلية",
         "gradcam_heat": "مناطق تركيز النموذج (الأوراق / الأزهار)",
@@ -214,7 +222,7 @@ TEXT = {
         "scientific": "الاسم العلمي",
         "common": "الاسم الشائع",
         "vernacular": "🇲🇦 الاسم بالدارجة المغربية",
-        "confidence": "نسبة ثقة التعرف المدمجة",
+        "confidence": "نسبة ثقة التعرف",
         "plant_info": "الملف النباتي والطبي (PFAF)",
         "family": "🌱 العائلة النباتية",
         "med_rating": "⭐ التقييم الطبي (0–5)",
@@ -224,13 +232,13 @@ TEXT = {
         "morocco_sec": "🇲🇦 السياق الإثنوبوتاني المغربي",
         "sahara_lbl": "🏜️ دراسة أقاليم الصحراء المغربية",
         "covid_lbl": "🏥 الدراسة الوطنية المغربية (كوفيد-19)",
-        "not_morocco": "موثقة ضمن الفلورا المغربية (iNaturalist)؛ غير مدرجة في الدراستين الطبيتين المدمجتين.",
+        "not_morocco": "غير مدرجة في الدراستين الطبيتين المغربيتين المدمجتين.",
         "toxic_banner": "🚨 تنبيه السلامة والسمية",
         "safe_banner": "✅ لا توجد تنبيهات سمية مسجلة في السجلات المغربية أو PFAF.",
         "chemicals": "المركبات الكيميائية الفعّالة (PubChem)",
         "chem_note": "تُترك أسماء المركبات الكيميائية بصيغتها العلمية القياسية حفاظاً على دقتها.",
         "evaluate": "🎯 تقييم دقة النموذج",
-        "evaluate_help": "هل التوقع الأول للنظام المدمج <b>750 نوعاً مغربياً</b> صحيح لهذه النبتة؟",
+        "evaluate_help": "هل التوقع الأول للنموذج صحيح لهذه النبتة؟",
         "yes": "✅ نعم، التوقع صحيح",
         "no": "❌ لا، التوقع غير صحيح",
         "thanks": "شكراً لتأكيد نتيجة النموذج! 🎉",
@@ -242,8 +250,7 @@ TEXT = {
         "save_error": "خطأ أثناء حفظ الملاحظة: ",
         "ready": "جاهز للتحليل",
         "ready_help": "ارفع صورة النبتة من الجهة الجانبية ثم اضغط على <b>تحليل النبتة</b>",
-        "academic": "⚠️ <b>مشروع أكاديمي وتعليمي</b> — لا تستخدم هذه الأداة للتشخيص الطبي أو لاتخاذ قرارات الاستهلاك.",
-        "dataset": "قاعدة البيانات: 750 نوعاً مغربياً • 182,847 صورة (iNaturalist المغرب + PFAF + الدراسات المغربية)"
+        "footer_disclaimer": "⚠️ قد يرتكب هذا النموذج أخطاءً. يُرجى التحقق من إجابته والتأكد من المعلومات قبل الاعتماد عليها."
     }
 }
 
@@ -272,7 +279,7 @@ st.markdown("""
       border: 1px solid rgba(52, 211, 153, 0.32);
       border-radius: 999px;
       padding: 7px 16px;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 700;
       color: #cbd5e1;
       backdrop-filter: blur(10px);
@@ -310,8 +317,8 @@ st.markdown("""
       background: linear-gradient(135deg, rgba(6, 78, 59, 0.85), rgba(15, 118, 110, 0.75), rgba(15, 23, 42, 0.92));
       backdrop-filter: blur(14px);
       border: 1px solid rgba(74, 222, 128, 0.32);
-      border-radius: 26px;
-      padding: 26px 24px;
+      border-radius: 24px;
+      padding: 20px 24px;
       text-align: center;
       color: white;
       margin-top: 8px;
@@ -321,17 +328,6 @@ st.markdown("""
   }
   .hero-box:hover {
       border-color: rgba(74, 222, 128, 0.55);
-  }
-  .hero-badge {
-      display: inline-block;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 999px;
-      padding: 6px 20px;
-      font-size: 0.88rem;
-      color: #e2e8f0;
-      margin-top: 10px;
   }
   .ood-alert-box {
       background: linear-gradient(135deg, rgba(120, 53, 15, 0.88), rgba(146, 64, 14, 0.72));
@@ -685,10 +681,17 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-top_left, top_right = st.columns([3.1, 1.1])
+# ==========================================
+# الشريط العلوي: اسم التطبيق + اختيار النموذج + اللغة
+# ==========================================
+for k in ("top5", "feedback_sent", "img_bytes", "chemicals", "ref_photos", "is_ood", "ood_override", "gradcam_pair", "prev_model_key"):
+    if k not in st.session_state:
+        st.session_state[k] = None
+
+top_left, top_mid, top_right = st.columns([2.2, 1.35, 0.95])
 with top_left:
     st.markdown(
-        '<div class="top-lang-badge">🇲🇦 Morocco Flora AI &bull; ConvNeXt-Tiny + EfficientNetV2 &bull; 750 Moroccan Species</div>',
+        '<div class="top-lang-badge">🌿 Morocco Flora AI</div>',
         unsafe_allow_html=True
     )
 with top_right:
@@ -701,6 +704,23 @@ with top_right:
     )
 
 LANG = LANGUAGES[language_label]
+
+with top_mid:
+    model_keys = list(MODELS.keys())
+    selected_model_key = st.selectbox(
+        "Model",
+        model_keys,
+        index=0,  # الافتراضي هو النموذج المغربي 750
+        format_func=lambda k: MODELS[k][LANG],
+        key="active_model_selector",
+        label_visibility="collapsed"
+    )
+
+# تصفير نتائج التحليل السابقة عند التبديل بين النموذجين لتجنب التداخل
+if st.session_state.prev_model_key is not None and st.session_state.prev_model_key != selected_model_key:
+    for k in ("top5", "feedback_sent", "chemicals", "ref_photos", "is_ood", "ood_override", "gradcam_pair"):
+        st.session_state[k] = None
+st.session_state.prev_model_key = selected_model_key
 
 def tr(key):
     return TEXT[LANG].get(key, TEXT["en"].get(key, key))
@@ -771,104 +791,91 @@ def resolve_asset_file(base_dir: Path, filename: str) -> str:
         return str(local_path)
     return hf_hub_download(repo_id=HF_REPO_ID, filename=filename)
 
-@st.cache_resource(show_spinner="⏳ Loading Morocco Flora 750 Ensemble AI models...")
-def load_assets():
-    base_dir = Path(__file__).resolve().parent
+ARABIC_MOROCCAN_ALIASES = {
+    "artemisia absinthium": "الشيبة شيبة chiba absinthe",
+    "artemisia arborescens": "الشيبة شيبة chiba",
+    "artemisia herba-alba": "الشيح شيح chih",
+    "rosmarinus officinalis": "أزير ازير إكليل الجبل اكليل الجبل azir",
+    "salvia rosmarinus": "أزير ازير إكليل الجبل azir",
+    "mentha pulegium": "فليو fliou",
+    "mentha spicata": "النعناع نعناع naanaa",
+    "mentha piperita": "النعناع الفلفلي نعناع",
+    "thymus": "الزعتر زعتر زعيترة zaatar zaitra",
+    "origanum": "الزعتر زعيترة مرددوش zaatar",
+    "peganum harmala": "الحرمل حرمل harmel",
+    "aloe vera": "الصبار صبار ألوفيرا",
+    "lavandula": "الخزامى خزامى khzama",
+    "salvia officinalis": "السالمية سالمية الميرمية salmiya",
+    "alpinia officinarum": "خنجلان خولنجان khoudenjal",
+    "zingiber officinale": "سكنجبير الزنجبيل زنجبيل skenjbir",
+    "curcuma longa": "الخرقوم خرقوم كركم kherkoum",
+    "cinnamomum": "القرفة قرفة karfa",
+    "syzygium aromaticum": "القرنفل قرنفل عود النوار qronfel",
+    "trigonella foenum-graecum": "الحلبة حلبة helba",
+    "nigella sativa": "السانوج الحبة السوداء حبة البركة sanouj",
+    "linum usitatissimum": "زريعة الكتان كتان zriat lktan",
+    "lepidium sativum": "حب الرشاد رشاد hab rchad",
+    "foeniculum vulgare": "النافع نافع البسباس nafaa",
+    "pimpinella anisum": "حبة حلاوة ينسون habbat hlawa",
+    "cuminum cyminum": "الكمون كمون kamoun",
+    "coriandrum sativum": "القزبر قزبر kosbor",
+    "petroselinum crispum": "المعدنوس معدنوس maadnous",
+    "ocimum basilicum": "الحبق حبق ريحان hbaq",
+    "matricaria chamomilla": "البابونج بابونج babounj",
+    "verbena officinalis": "اللويزة لويزة lwiza",
+    "aloysia citrodora": "اللويزة لويزة lwiza",
+    "juniperus": "العرعار عرعار araar",
+    "capparis spinosa": "الكبار كبار kabbar",
+    "euphorbia": "الدغموس دغموس daghmous",
+    "ziziphus lotus": "السدرة النبق سدر sedra",
+    "argania spinosa": "أركان اركان أرغان argan",
+    "sideroxylon spinosum": "أركان اركان أرغان argan",
+    "olea europaea": "الزيتون زيتون zitoun",
+    "punica granatum": "الرمان رمان romman",
+    "ficus carica": "الكرموس التين تين karmos",
+    "urtica dioica": "الحريكة حريكة القراص harriga",
+    "malva": "البقولة الخبيزة خبيزة bakoula",
+    "portulaca oleracea": "الرجلة رجلة rejla",
+    "laurus nobilis": "ورقة سيدنا موسى الرند rand",
+    "myrtus communis": "الريحان ريحان rihan",
+    "pistacia lentiscus": "الضرو ضرو drou",
+    "ceratonia siliqua": "الخروب خروب kharroub",
+    "opuntia ficus-indica": "الهندية الصبار هندية hendiya",
+    "allium sativum": "الثومة ثوم touma",
+    "allium cepa": "البصلة بصل basla",
+}
 
-    cls_path = resolve_asset_file(base_dir, "class_names_morocco_750.json")
-    csv_path = resolve_asset_file(base_dir, "species_info_morocco_750.csv")
-    ref_path = resolve_asset_file(base_dir, "reference_urls_morocco_750.json")
-    eff_path = resolve_asset_file(base_dir, "effnetv2_morocco_750_inf.keras")
-    cnx_path = resolve_asset_file(base_dir, "convnext_morocco_750_inf.keras")
+def prepare_species_dataframe(csv_path: str):
+    df = pd.read_csv(csv_path, low_memory=False)
+    if "scientific_name" not in df.columns:
+        if "clean_scientific_name" in df.columns:
+            df["scientific_name"] = df["clean_scientific_name"]
+        elif "Scientific Name" in df.columns:
+            df["scientific_name"] = df["Scientific Name"]
+        elif "class_name" in df.columns:
+            df["scientific_name"] = df["class_name"].apply(display_sci_name)
 
-    with open(cls_path, "r", encoding="utf-8") as f:
-        all_species = json.load(f)
+    df["scientific_name"] = df["scientific_name"].astype(str).apply(display_sci_name)
+    df = df.drop_duplicates(subset=["scientific_name"]).copy()
 
-    model_eff = tf.keras.models.load_model(eff_path, compile=False)
-    model_cnx = tf.keras.models.load_model(cnx_path, compile=False)
-
-    species_df = pd.read_csv(csv_path)
-    if "scientific_name" not in species_df.columns:
-        if "clean_scientific_name" in species_df.columns:
-            species_df["scientific_name"] = species_df["clean_scientific_name"]
-        elif "class_name" in species_df.columns:
-            species_df["scientific_name"] = species_df["class_name"].apply(display_sci_name)
-
-    species_df["scientific_name"] = species_df["scientific_name"].astype(str).apply(display_sci_name)
-    species_df = species_df.drop_duplicates(subset=["scientific_name"]).copy()
-
-    species_lookup = {}
-    for _, row in species_df.iterrows():
+    lookup = {}
+    for _, row in df.iterrows():
         row_dict = row.to_dict()
         sname = str(row_dict.get("scientific_name", "")).strip()
         cname = str(row_dict.get("class_name", "")).strip()
         if sname:
-            species_lookup[sname] = row_dict
-            species_lookup[sname.replace(" ", "_")] = row_dict
+            lookup[sname] = row_dict
+            lookup[sname.replace(" ", "_")] = row_dict
         if cname:
-            species_lookup[cname] = row_dict
-            species_lookup[display_sci_name(cname)] = row_dict
+            lookup[cname] = row_dict
+            lookup[display_sci_name(cname)] = row_dict
 
     search_cols = [
         "scientific_name", "class_name", "Common Name", "common_name", "common_name_en", "common_name_fr",
         "Family", "family", "moroccan_vernacular_name", "covid_vernacular",
         "therapeutic_use_morocco", "Medicinal Properties", "medicinal_uses", "Native Range"
     ]
-    existing_cols = [c for c in search_cols if c in species_df.columns]
-
-    ARABIC_MOROCCAN_ALIASES = {
-        "artemisia absinthium": "الشيبة شيبة chiba absinthe",
-        "artemisia arborescens": "الشيبة شيبة chiba",
-        "artemisia herba-alba": "الشيح شيح chih",
-        "rosmarinus officinalis": "أزير ازير إكليل الجبل اكليل الجبل azir",
-        "salvia rosmarinus": "أزير ازير إكليل الجبل azir",
-        "mentha pulegium": "فليو fliou",
-        "mentha spicata": "النعناع نعناع naanaa",
-        "mentha piperita": "النعناع الفلفلي نعناع",
-        "thymus": "الزعتر زعتر زعيترة zaatar zaitra",
-        "origanum": "الزعتر زعيترة مرددوش zaatar",
-        "peganum harmala": "الحرمل حرمل harmel",
-        "aloe vera": "الصبار صبار ألوفيرا",
-        "lavandula": "الخزامى خزامى khzama",
-        "salvia officinalis": "السالمية سالمية الميرمية salmiya",
-        "alpinia officinarum": "خنجلان خولنجان khoudenjal",
-        "zingiber officinale": "سكنجبير الزنجبيل زنجبيل skenjbir",
-        "curcuma longa": "الخرقوم خرقوم كركم kherkoum",
-        "cinnamomum": "القرفة قرفة karfa",
-        "syzygium aromaticum": "القرنفل قرنفل عود النوار qronfel",
-        "trigonella foenum-graecum": "الحلبة حلبة helba",
-        "nigella sativa": "السانوج الحبة السوداء حبة البركة sanouj",
-        "linum usitatissimum": "زريعة الكتان كتان zriat lktan",
-        "lepidium sativum": "حب الرشاد رشاد hab rchad",
-        "foeniculum vulgare": "النافع نافع البسباس nafaa",
-        "pimpinella anisum": "حبة حلاوة ينسون habbat hlawa",
-        "cuminum cyminum": "الكمون كمون kamoun",
-        "coriandrum sativum": "القزبر قزبر kosbor",
-        "petroselinum crispum": "المعدنوس معدنوس maadnous",
-        "ocimum basilicum": "الحبق حبق ريحان hbaq",
-        "matricaria chamomilla": "البابونج بابونج babounj",
-        "verbena officinalis": "اللويزة لويزة lwiza",
-        "aloysia citrodora": "اللويزة لويزة lwiza",
-        "juniperus": "العرعار عرعار araar",
-        "capparis spinosa": "الكبار كبار kabbar",
-        "euphorbia": "الدغموس دغموس daghmous",
-        "ziziphus lotus": "السدرة النبق سدر sedra",
-        "argania spinosa": "أركان اركان أرغان argan",
-        "sideroxylon spinosum": "أركان اركان أرغان argan",
-        "olea europaea": "الزيتون زيتون zitoun",
-        "punica granatum": "الرمان رمان romman",
-        "ficus carica": "الكرموس التين تين karmos",
-        "urtica dioica": "الحريكة حريكة القراص harriga",
-        "malva": "البقولة الخبيزة خبيزة bakoula",
-        "portulaca oleracea": "الرجلة رجلة rejla",
-        "laurus nobilis": "ورقة سيدنا موسى الرند rand",
-        "myrtus communis": "الريحان ريحان rihan",
-        "pistacia lentiscus": "الضرو ضرو drou",
-        "ceratonia siliqua": "الخروب خروب kharroub",
-        "opuntia ficus-indica": "الهندية الصبار هندية hendiya",
-        "allium sativum": "الثومة ثوم touma",
-        "allium cepa": "البصلة بصل basla",
-    }
+    existing_cols = [c for c in search_cols if c in df.columns]
 
     def _enrich_search_row(row):
         base_txt = " | ".join(str(row[c]) for c in existing_cols if pd.notna(row[c])).lower()
@@ -876,18 +883,12 @@ def load_assets():
         extra = [v for k, v in ARABIC_MOROCCAN_ALIASES.items() if k in sci]
         return base_txt + (" | " + " ".join(extra) if extra else "")
 
-    species_df["_search_blob"] = species_df.apply(_enrich_search_row, axis=1)
+    df["_search_blob"] = df.apply(_enrich_search_row, axis=1)
+    return df, lookup
 
-    with open(ref_path, "r", encoding="utf-8") as f:
-        raw_refs = json.load(f)
-    ref_urls = {}
-    for k, v in raw_refs.items():
-        if v:
-            ref_urls[k] = v
-            ref_urls[display_sci_name(k)] = v
-
-    # Build Grad-CAM extractor from EfficientNetV2-B0 backbone
+def build_gradcam_extractor(model_eff):
     grad_model = None
+    head_layer = None
     try:
         backbone = next(
             (l for l in model_eff.layers if isinstance(l, tf.keras.Model) and "efficientnet" in l.name.lower()),
@@ -903,12 +904,84 @@ def load_assets():
                     inputs=backbone.inputs,
                     outputs=[backbone.get_layer(last_conv).output, backbone.output]
                 )
+        try:
+            head_layer = model_eff.get_layer("morocco_head")
+        except Exception:
+            head_layer = next(
+                (l for l in reversed(model_eff.layers) if isinstance(l, tf.keras.layers.Dense)),
+                None
+            )
     except Exception:
         grad_model = None
+        head_layer = None
+    return grad_model, head_layer
 
-    return model_eff, model_cnx, all_species, species_df, species_lookup, ref_urls, grad_model
+# ==========================================
+# 1. تحميل النموذج المغربي (750 نوعاً) — معزول ومستقل بالكامل
+# ==========================================
+@st.cache_resource(show_spinner="⏳ جاري تحميل نموذج النباتات المغربية (750)...")
+def load_morocco_assets():
+    base_dir = Path(__file__).resolve().parent
 
-model_effnet, model_convnext, all_species, species_df, species_lookup, ref_urls_map, gradcam_backbone = load_assets()
+    cls_path = resolve_asset_file(base_dir, "class_names_morocco_750.json")
+    csv_path = resolve_asset_file(base_dir, "species_info_morocco_750.csv")
+    ref_path = resolve_asset_file(base_dir, "reference_urls_morocco_750.json")
+    eff_path = resolve_asset_file(base_dir, "effnetv2_morocco_750_inf.keras")
+    cnx_path = resolve_asset_file(base_dir, "convnext_morocco_750_inf.keras")
+
+    with open(cls_path, "r", encoding="utf-8") as f:
+        all_species = json.load(f)
+
+    model_eff = tf.keras.models.load_model(eff_path, compile=False)
+    model_cnx = tf.keras.models.load_model(cnx_path, compile=False)
+
+    df, lookup = prepare_species_dataframe(csv_path)
+
+    with open(ref_path, "r", encoding="utf-8") as f:
+        raw_refs = json.load(f)
+    ref_urls = {}
+    for k, v in raw_refs.items():
+        if v:
+            ref_urls[k] = v
+            ref_urls[display_sci_name(k)] = v
+
+    grad_model, head_layer = build_gradcam_extractor(model_eff)
+    return model_eff, model_cnx, all_species, df, lookup, ref_urls, grad_model, head_layer
+
+# ==========================================
+# 2. تحميل النموذج العالمي (4,001 نوع) — يُحمَّل فقط عند اختياره
+# ==========================================
+@st.cache_resource(show_spinner="⏳ جاري تحميل نموذج النباتات العالمية (4,001)...")
+def load_global_assets():
+    base_dir = Path(__file__).resolve().parent
+
+    cls_path = resolve_asset_file(base_dir, "class_names_4001.json")
+    csv_path = resolve_asset_file(base_dir, "species_info_4001.csv")
+    ref_path = resolve_asset_file(base_dir, "reference_urls_4001.json")
+    eff_path = resolve_asset_file(base_dir, "best_effnetv2_4001_inference.keras")
+
+    with open(cls_path, "r", encoding="utf-8") as f:
+        all_species = json.load(f)
+
+    model_eff = tf.keras.models.load_model(eff_path, compile=False)
+    df, lookup = prepare_species_dataframe(csv_path)
+
+    with open(ref_path, "r", encoding="utf-8") as f:
+        raw_refs = json.load(f)
+    ref_urls = {}
+    for k, v in raw_refs.items():
+        if v:
+            ref_urls[k] = v
+            ref_urls[display_sci_name(k)] = v
+
+    grad_model, head_layer = build_gradcam_extractor(model_eff)
+    return model_eff, all_species, df, lookup, ref_urls, grad_model, head_layer
+
+if selected_model_key == "morocco_750":
+    model_effnet, model_convnext, all_species, species_df, species_lookup, ref_urls_map, gradcam_backbone, gradcam_head = load_morocco_assets()
+else:
+    model_effnet, all_species, species_df, species_lookup, ref_urls_map, gradcam_backbone, gradcam_head = load_global_assets()
+    model_convnext = None
 
 def clean_val(val, default="—"):
     if val is None or (isinstance(val, float) and np.isnan(val)):
@@ -916,10 +989,10 @@ def clean_val(val, default="—"):
     s = str(val).strip()
     return s if s and s.lower() not in ("nan", "none", "null") else default
 
-def infer_morocco_regions(info: dict):
-    """تحديد أقاليم الانتشار الجغرافي في المغرب انطلاقاً من الدراسات الميدانية والموطن الأصلي."""
+def infer_morocco_regions(info: dict, is_morocco_model: bool):
     sahara_doc = is_truthy(info.get("documented_in_morocco_sahara", False))
     covid_doc = is_truthy(info.get("documented_in_morocco_national_covid", False))
+    found_ma = is_truthy(info.get("found_in_morocco", False))
     native_range = clean_val(info.get("Native Range"), "").lower()
     use_mor = clean_val(info.get("therapeutic_use_morocco"), "").lower()
 
@@ -934,22 +1007,21 @@ def infer_morocco_regions(info: dict):
         regions.add("rif")
         regions.add("atlantic_plains")
         regions.add("middle_atlas")
-    if "morocco" in native_range or "maroc" in native_range:
+    if "morocco" in native_range or "maroc" in native_range or found_ma:
         regions.update(["high_atlas", "souss", "rif", "atlantic_plains"])
     if covid_doc and not regions:
         regions.update(["rif", "atlantic_plains", "middle_atlas", "high_atlas", "souss"])
     if "souss" in use_mor or "anti-atlas" in native_range:
         regions.add("souss")
 
-    # بما أن جميع الأنواع الـ 750 موثقة في المغرب عبر iNaturalist، نعرض انتشاراً متوسطياً/أطلسياً افتراضياً إذا لم يُذكر إقليم محدد
-    if not regions and (not native_range or "africa" in native_range or "europe" in native_range):
+    if is_morocco_model and not regions and (not native_range or "africa" in native_range or "europe" in native_range):
         regions.update(["rif", "atlantic_plains", "middle_atlas"])
 
     is_present = len(regions) > 0
     return is_present, regions
 
 def render_morocco_distribution_map(info: dict, lang: str, page_dir: str):
-    is_present, active_regions = infer_morocco_regions(info)
+    is_present, active_regions = infer_morocco_regions(info, is_morocco_model=(selected_model_key == "morocco_750"))
 
     region_labels = {
         "rif": {"ar": "الريف والشمال", "fr": "Rif & Nord", "en": "Rif & North"},
@@ -1013,12 +1085,11 @@ def generate_gradcam_overlay(img: Image.Image, top_class_idx: int):
         resized = orig_rgb.resize((224, 224))
         inp = np.expand_dims(np.array(resized, dtype=np.float32), axis=0)
 
-        if gradcam_backbone is not None:
+        if gradcam_backbone is not None and gradcam_head is not None:
             inp_tensor = tf.convert_to_tensor(inp)
-            head_layer = model_effnet.get_layer("morocco_head")
             with tf.GradientTape() as tape:
                 conv_outputs, features = gradcam_backbone(inp_tensor, training=False)
-                logits = tf.matmul(features, head_layer.kernel) + head_layer.bias
+                logits = tf.matmul(features, gradcam_head.kernel) + gradcam_head.bias
                 class_score = logits[:, top_class_idx]
             grads = tape.gradient(class_score, conv_outputs)
             pooled_grads = tf.reduce_mean(grads, axis=(0, 1, 2))
@@ -1048,12 +1119,10 @@ def generate_gradcam_overlay(img: Image.Image, top_class_idx: int):
         return None, None
 
 @st.cache_data(ttl=86400, show_spinner=False)
-def get_reference_photo_url(species_key: str):
+def get_reference_photo_url_cached(species_key: str, mapped_url: str):
     clean_sp = display_sci_name(species_key)
-    if species_key in ref_urls_map and ref_urls_map[species_key]:
-        return ref_urls_map[species_key]
-    if clean_sp in ref_urls_map and ref_urls_map[clean_sp]:
-        return ref_urls_map[clean_sp]
+    if mapped_url:
+        return mapped_url
     try:
         q = urllib.parse.quote(clean_sp)
         url = f"https://api.inaturalist.org/v1/taxa?q={q}&per_page=1"
@@ -1067,7 +1136,12 @@ def get_reference_photo_url(species_key: str):
         pass
     return ""
 
-def predict_top5_ensemble(img: Image.Image):
+def get_reference_photo_url(species_key: str):
+    clean_sp = display_sci_name(species_key)
+    mapped = ref_urls_map.get(species_key) or ref_urls_map.get(clean_sp) or ""
+    return get_reference_photo_url_cached(species_key, mapped)
+
+def predict_top5_active_model(img: Image.Image):
     rgb = img.convert("RGB")
     img_224 = rgb.resize((224, 224))
     flip_224 = ImageOps.mirror(img_224)
@@ -1077,19 +1151,27 @@ def predict_top5_ensemble(img: Image.Image):
     ], axis=0)
 
     probs_eff = np.mean(model_effnet.predict(batch_224, verbose=0), axis=0)
-    probs_cnx = np.mean(model_convnext.predict(batch_224, verbose=0), axis=0)
 
-    # Weighted Dual-Model Ensemble (0.65 ConvNeXt-Tiny + 0.35 EfficientNetV2-B0)
-    probs = 0.65 * probs_cnx + 0.35 * probs_eff
-
-    top5_idx = np.argsort(probs)[::-1][:5]
-    top5 = [(all_species[i], float(probs[i])) for i in top5_idx]
-
-    eps = 1e-12
-    entropy = -float(np.sum(probs * np.log(probs + eps)))
-    norm_entropy = entropy / float(np.log(len(probs)))
-    max_prob = float(probs[top5_idx[0]])
-    is_ood = (max_prob < 0.16) or (norm_entropy > 0.78 and max_prob < 0.28)
+    if selected_model_key == "morocco_750" and model_convnext is not None:
+        probs_cnx = np.mean(model_convnext.predict(batch_224, verbose=0), axis=0)
+        # نفس معادلة الدمج الأصلية للنموذج المغربي دون أي تغيير
+        probs = 0.65 * probs_cnx + 0.35 * probs_eff
+        top5_idx = np.argsort(probs)[::-1][:5]
+        top5 = [(all_species[i], float(probs[i])) for i in top5_idx]
+        eps = 1e-12
+        entropy = -float(np.sum(probs * np.log(probs + eps)))
+        norm_entropy = entropy / float(np.log(len(probs)))
+        max_prob = float(probs[top5_idx[0]])
+        is_ood = (max_prob < 0.16) or (norm_entropy > 0.78 and max_prob < 0.28)
+    else:
+        probs = probs_eff
+        top5_idx = np.argsort(probs)[::-1][:5]
+        top5 = [(all_species[i], float(probs[i])) for i in top5_idx]
+        eps = 1e-12
+        entropy = -float(np.sum(probs * np.log(probs + eps)))
+        norm_entropy = entropy / float(np.log(len(probs)))
+        max_prob = float(probs[top5_idx[0]])
+        is_ood = (max_prob < 0.10) or (norm_entropy > 0.85 and max_prob < 0.18)
 
     return top5, int(top5_idx[0]), is_ood, max_prob, norm_entropy
 
@@ -1127,10 +1209,11 @@ def save_correction_to_github(wrong: str, correct: str, img_bytes: bytes):
     img.save(buf, format="JPEG", quality=85)
     b64 = base64.b64encode(buf.getvalue()).decode("utf-8")
     fname = f"training_corrections/{int(time.time())}.jpg"
+    model_tag = "Morocco 750" if selected_model_key == "morocco_750" else "Global 4001"
     req = urllib.request.Request(
         f"https://api.github.com/repos/{repo}/contents/{fname}",
         data=json.dumps({
-            "message": f"correction (Morocco 750 Ensemble): {wrong} -> {correct}",
+            "message": f"correction ({model_tag}): {wrong} -> {correct}",
             "content": b64
         }).encode(),
         method="PUT",
@@ -1147,14 +1230,14 @@ def save_correction_to_github(wrong: str, correct: str, img_bytes: bytes):
         img_url = None
 
     body = (
-        f"**Morocco 750 Ensemble Prediction:** {wrong}\n\n"
+        f"**Model ({model_tag}) Prediction:** {wrong}\n\n"
         f"**User Correct Label:** {correct}\n\n"
         + (f"[📷 Plant Image]({img_url})\n\n" if img_url else "")
     )
     req2 = urllib.request.Request(
         f"https://api.github.com/repos/{repo}/issues",
         data=json.dumps({
-            "title": f"Morocco 750 Correction: {wrong} -> {correct}",
+            "title": f"{model_tag} Correction: {wrong} -> {correct}",
             "body": body,
             "labels": ["correction"]
         }).encode(),
@@ -1172,7 +1255,9 @@ def render_full_botanical_profile(best_sp_raw: str, best_prob: float, page_dir: 
     best_sp = display_sci_name(best_sp_raw)
     info = species_lookup.get(best_sp) or species_lookup.get(best_sp_raw, {})
 
-    sahara_doc = is_truthy(info.get("documented_in_morocco_sahara", False))
+    sahara_doc = is_truthy(info.get("documented_in_morocco_sahara", False)) or (
+        is_truthy(info.get("found_in_morocco", False)) and clean_val(info.get("therapeutic_use_morocco"), "") != ""
+    )
     sahara_toxic = is_truthy(info.get("is_toxic_morocco_study", False))
     covid_doc = is_truthy(info.get("documented_in_morocco_national_covid", False))
     covid_toxic = is_truthy(info.get("covid_toxic", False))
@@ -1183,7 +1268,7 @@ def render_full_botanical_profile(best_sp_raw: str, best_prob: float, page_dir: 
         toxic_msgs.append("• دراسة الصحراء المغربية: مصنفة كنبتة سامة في الاستعمال التقليدي المحلي.")
     if covid_toxic:
         toxic_msgs.append("• الدراسة الوطنية المغربية: ورد تحذير من سميتها.")
-    if hazards_raw:
+    if hazards_raw and hazards_raw.lower() != "none known":
         hazards_tr = translate_botanical_text(hazards_raw, LANG)
         toxic_msgs.append(f"• PFAF: {hazards_tr}")
 
@@ -1262,7 +1347,6 @@ def render_full_botanical_profile(best_sp_raw: str, best_prob: float, page_dir: 
                 unsafe_allow_html=True,
             )
 
-    # خريطة الانتشار الجغرافي في المغرب
     render_morocco_distribution_map(info, LANG, page_dir)
 
     st.markdown(
@@ -1314,7 +1398,8 @@ def render_full_botanical_profile(best_sp_raw: str, best_prob: float, page_dir: 
     )
     med_r = clean_val(info.get("Medicinal Rating"))
     edib_r = clean_val(info.get("Edibility Rating"))
-    range_val = translate_botanical_text(clean_val(info.get("Native Range"), "Morocco & Mediterranean / North African Flora"), LANG)
+    default_range = "Morocco & Mediterranean / North African Flora" if selected_model_key == "morocco_750" else "—"
+    range_val = translate_botanical_text(clean_val(info.get("Native Range"), default_range), LANG)
     props_val = translate_botanical_text(clean_val(info.get("Medicinal Properties") or info.get("medicinal_uses")), LANG)
 
     p_c1, p_c2 = st.columns(2, gap="medium")
@@ -1359,17 +1444,16 @@ def render_full_botanical_profile(best_sp_raw: str, best_prob: float, page_dir: 
             unsafe_allow_html=True,
         )
 
-for k in ("top5", "feedback_sent", "img_bytes", "chemicals", "ref_photos", "is_ood", "ood_override", "gradcam_pair"):
-    if k not in st.session_state:
-        st.session_state[k] = None
-
 page_dir = "rtl" if LANG == "ar" else "ltr"
+active_sub = tr("sub_morocco_750") if selected_model_key == "morocco_750" else tr("sub_global_4001")
 
+# ==========================================
+# ترويسة الصفحة المبسطة (اسم النموذج فقط بشكل منسق)
+# ==========================================
 st.markdown(f"""
 <div class="hero-box" dir="{page_dir}">
-  <h1 style="margin:0 0 10px 0;font-size:2.2rem;font-weight:800;color:white;text-shadow:0 2px 10px rgba(0,0,0,0.25);">🌿 {tr('hero')}</h1>
-  <p style="margin:0 0 12px 0;font-size:1.05rem;color:#ecfdf5;opacity:.95;">{tr('subtitle')}</p>
-  <span class="hero-badge">{tr('badge_info')}</span>
+  <h1 style="margin:0 0 6px 0;font-size:2.1rem;font-weight:800;color:white;text-shadow:0 2px 10px rgba(0,0,0,0.25);">🌿 {tr('hero')}</h1>
+  <p style="margin:0;font-size:1.05rem;font-weight:600;color:#a7f3d0;">{active_sub}</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -1416,7 +1500,7 @@ with mode_photo_tab:
                 st.session_state.img_bytes = buf.getvalue()
 
                 with st.spinner(tr("running")):
-                    top5, top1_idx, is_ood, max_prob, norm_entropy = predict_top5_ensemble(image)
+                    top5, top1_idx, is_ood, max_prob, norm_entropy = predict_top5_active_model(image)
                     st.session_state.top5 = top5
                     st.session_state.is_ood = is_ood
                     st.session_state.ood_override = False
@@ -1576,6 +1660,8 @@ with mode_search_tab:
         unsafe_allow_html=True,
     )
 
+    all_scope_label = tr("filter_all_morocco_750") if selected_model_key == "morocco_750" else tr("filter_all_global_4001")
+
     sc1, sc2 = st.columns([2.4, 1.0], gap="medium")
     with sc1:
         search_query = st.text_input(
@@ -1587,7 +1673,7 @@ with mode_search_tab:
     with sc2:
         scope_opt = st.selectbox(
             "Scope",
-            [tr("filter_all"), tr("filter_morocco")],
+            [all_scope_label, tr("filter_morocco")],
             index=0,
             key="reverse_search_scope",
             label_visibility="collapsed"
@@ -1600,6 +1686,8 @@ with mode_search_tab:
             m_mask = m_mask | filtered_df["documented_in_morocco_sahara"].apply(is_truthy)
         if "documented_in_morocco_national_covid" in filtered_df.columns:
             m_mask = m_mask | filtered_df["documented_in_morocco_national_covid"].apply(is_truthy)
+        if "found_in_morocco" in filtered_df.columns:
+            m_mask = m_mask | filtered_df["found_in_morocco"].apply(is_truthy)
         filtered_df = filtered_df[m_mask]
 
     q_clean = search_query.strip().lower()
@@ -1650,11 +1738,13 @@ with mode_search_tab:
         chems_single = get_chemical_compounds(selected_sp)
         render_full_botanical_profile(selected_sp, None, page_dir, chems_single)
 
+# ==========================================
+# تذييل الصفحة المبسط (تنبيه الذكاء الاصطناعي فقط)
+# ==========================================
 st.markdown(
-    f'<div dir="{page_dir}" style="text-align:center;font-size:.85rem;color:#94a3b8;margin-top:40px;'
-    f'border-top:1px solid rgba(255,255,255,0.08);padding-top:18px;">'
-    f'{tr("academic")}<br>'
-    f'{tr("dataset")} • <b>Version 4.0 (Morocco Flora 750 Ensemble AI + Smart Search + Morocco Map)</b>'
+    f'<div dir="{page_dir}" style="text-align:center;font-size:.86rem;color:#94a3b8;margin-top:36px;'
+    f'border-top:1px solid rgba(255,255,255,0.08);padding-top:16px;">'
+    f'{tr("footer_disclaimer")}'
     f'</div>',
     unsafe_allow_html=True,
 )
