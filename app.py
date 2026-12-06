@@ -14,6 +14,12 @@ from PIL import Image, ImageOps
 import tensorflow as tf
 from huggingface_hub import hf_hub_download
 
+try:
+    from streamlit_cropper import st_cropper
+    HAS_CROPPER = True
+except ImportError:
+    HAS_CROPPER = False
+
 st.set_page_config(
     page_title="Morocco Flora AI",
     page_icon="🌿",
@@ -64,17 +70,20 @@ TEXT = {
         "camera_tab": "📷 Take Photo",
         "upload": "Upload plant image",
         "capture": "Capture plant photo",
+        "crop_toggle": "✂️ Crop Plant / Isolate Background",
+        "crop_hint": "Drag the green box edges to frame the leaf or flower closely before clicking Analyse.",
+        "crop_zoom_fallback": "🔍 Center Zoom / Crop (%)",
         "ready_img": "✅ Image Ready",
         "analyse": "📊  |  Analyse Plant  ➔",
         "upload_first": "Please upload or capture a plant photo first.",
         "running": "🌿 Analysing plant image & generating visual attention map...",
         "fetching": "🧪 Retrieving chemical compounds from PubChem...",
         "ood_title": "⚠️ Low Confidence / Out-of-Distribution Image Detected",
-        "ood_body": "This image does not clearly match any of the trained plant species in the active model (it may be a non-plant object, a blurry photo, or an unindexed species). Try uploading a clearer close-up of the leaves or flowers.",
+        "ood_body": "This image does not clearly match any of the trained plant species in the active model (it may be a non-plant object, a blurry photo, or an unindexed species). Try cropping closer to the leaves or flowers.",
         "ood_override": "👁️ Show Closest Species Match Anyway",
         "top5_title": "🎯 Top 5 Predicted Species",
         "gradcam_title": "🔍 AI Visual Attention (Grad-CAM Explainability)",
-        "gradcam_orig": "Original Input",
+        "gradcam_orig": "Analysed Input",
         "gradcam_heat": "Model Focus Heatmap (Leaves / Flowers)",
         "gradcam_desc": "Warm regions (red/yellow) highlight the exact botanical structures that drove the neural network's prediction.",
         "ref_gallery": "🖼️ Visual Reference Comparison (iNaturalist / Wikipedia)",
@@ -134,17 +143,20 @@ TEXT = {
         "camera_tab": "📷 Prendre une photo",
         "upload": "Importer une image de plante",
         "capture": "Photographier une plante",
+        "crop_toggle": "✂️ Recadrer la plante / Isoler l'arrière-plan",
+        "crop_hint": "Ajustez le cadre vert autour de la feuille ou de la fleur avant d'analyser.",
+        "crop_zoom_fallback": "🔍 Zoom / Recadrage central (%)",
         "ready_img": "✅ Image prête",
         "analyse": "📊  |  Analyser la plante  ➔",
         "upload_first": "Veuillez importer ou prendre une photo d’une plante.",
         "running": "🌿 Analyse de la plante et génération de la carte Grad-CAM...",
         "fetching": "🧪 Récupération des composés chimiques (PubChem)...",
         "ood_title": "⚠️ Image hors distribution / Confiance trop faible",
-        "ood_body": "Cette image ne correspond clairement à aucune espèce entraînée dans le modèle actif. Essayez une photo nette des feuilles ou fleurs.",
+        "ood_body": "Cette image ne correspond clairement à aucune espèce entraînée dans le modèle actif. Essayez de recadrer plus près des feuilles ou fleurs.",
         "ood_override": "👁️ Afficher quand même l’espèce la plus proche",
         "top5_title": "🎯 Top 5 des espèces prédites",
         "gradcam_title": "🔍 Attention visuelle de l’IA (Grad-CAM)",
-        "gradcam_orig": "Image d’origine",
+        "gradcam_orig": "Image analysée",
         "gradcam_heat": "Zones de décision (Feuilles / Fleurs)",
         "gradcam_desc": "Les zones chaudes (rouge/jaune) montrent les structures botaniques utilisées par le réseau de neurones.",
         "ref_gallery": "🖼️ Comparaison visuelle (iNaturalist / Wikipédia)",
@@ -204,17 +216,20 @@ TEXT = {
         "camera_tab": "📷 التقاط صورة",
         "upload": "ارفع صورة النبتة",
         "capture": "التقط صورة للنبتة",
+        "crop_toggle": "✂️ قص النبتة وعزل الخلفية",
+        "crop_hint": "اسحب حدود المربع الأخضر لتحديد الورقة أو الزهرة بدقة قبل الضغط على تحليل النبتة.",
+        "crop_zoom_fallback": "🔍 تقريب وقص مركز الصورة (%)",
         "ready_img": "✅ الصورة جاهزة",
         "analyse": "📊  |  تحليل النبتة  ➔",
         "upload_first": "يرجى رفع صورة النبتة أو التقاطها أولاً.",
         "running": "🌿 جارٍ تحليل النبتة وتوليد خريطة التركيز البصري...",
         "fetching": "🧪 جارٍ جلب المركبات الكيميائية من PubChem...",
         "ood_title": "⚠️ تنبيه: الصورة خارج النطاق أو غير واضحة",
-        "ood_body": "هذه الصورة لا تطابق بشكل موثوق أياً من الأنواع المدرَّبة في النموذج الحالي. يُرجى رفع صورة أوضح للأوراق أو الأزهار.",
+        "ood_body": "هذه الصورة لا تطابق بشكل موثوق أياً من الأنواع المدرَّبة في النموذج الحالي. جرّب تفعيل خيار قص النبتة لتحديد الأوراق أو الأزهار بوضوح.",
         "ood_override": "👁️ عرض أقرب تخمين على أي حال",
         "top5_title": "🎯 أكثر 5 أنواع متوقعة",
         "gradcam_title": "🔍 تفسير قرار الذكاء الاصطناعي (خريطة تركيز Grad-CAM)",
-        "gradcam_orig": "الصورة الأصلية",
+        "gradcam_orig": "الصورة المحلَّلة",
         "gradcam_heat": "مناطق تركيز النموذج (الأوراق / الأزهار)",
         "gradcam_desc": "المناطق الدافئة (الأحمر والأصفر) تُظهر أجزاء النبتة التي اعتمد عليها النموذج لاتخاذ قراره.",
         "ref_gallery": "🖼️ صور مرجعية للمقارنة البصرية (iNaturalist / Wikipedia)",
@@ -681,9 +696,6 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ==========================================
-# الشريط العلوي: اسم التطبيق + اختيار النموذج + اللغة
-# ==========================================
 for k in ("top5", "feedback_sent", "img_bytes", "chemicals", "ref_photos", "is_ood", "ood_override", "gradcam_pair", "prev_model_key"):
     if k not in st.session_state:
         st.session_state[k] = None
@@ -710,13 +722,12 @@ with top_mid:
     selected_model_key = st.selectbox(
         "Model",
         model_keys,
-        index=0,  # الافتراضي هو النموذج المغربي 750
+        index=0,
         format_func=lambda k: MODELS[k][LANG],
         key="active_model_selector",
         label_visibility="collapsed"
     )
 
-# تصفير نتائج التحليل السابقة عند التبديل بين النموذجين لتجنب التداخل
 if st.session_state.prev_model_key is not None and st.session_state.prev_model_key != selected_model_key:
     for k in ("top5", "feedback_sent", "chemicals", "ref_photos", "is_ood", "ood_override", "gradcam_pair"):
         st.session_state[k] = None
@@ -916,9 +927,6 @@ def build_gradcam_extractor(model_eff):
         head_layer = None
     return grad_model, head_layer
 
-# ==========================================
-# 1. تحميل النموذج المغربي (750 نوعاً) — معزول ومستقل بالكامل
-# ==========================================
 @st.cache_resource(show_spinner="⏳ جاري تحميل نموذج النباتات المغربية (750)...")
 def load_morocco_assets():
     base_dir = Path(__file__).resolve().parent
@@ -948,9 +956,6 @@ def load_morocco_assets():
     grad_model, head_layer = build_gradcam_extractor(model_eff)
     return model_eff, model_cnx, all_species, df, lookup, ref_urls, grad_model, head_layer
 
-# ==========================================
-# 2. تحميل النموذج العالمي (4,001 نوع) — يُحمَّل فقط عند اختياره
-# ==========================================
 @st.cache_resource(show_spinner="⏳ جاري تحميل نموذج النباتات العالمية (4,001)...")
 def load_global_assets():
     base_dir = Path(__file__).resolve().parent
@@ -1141,20 +1146,39 @@ def get_reference_photo_url(species_key: str):
     mapped = ref_urls_map.get(species_key) or ref_urls_map.get(clean_sp) or ""
     return get_reference_photo_url_cached(species_key, mapped)
 
+# ==========================================
+# التنبؤ المحسّن بـ 4-View TTA (الصورة الكاملة + القص المركزي 80% + الانعكاس)
+# ==========================================
 def predict_top5_active_model(img: Image.Image):
     rgb = img.convert("RGB")
+    w, h = rgb.size
+
     img_224 = rgb.resize((224, 224))
     flip_224 = ImageOps.mirror(img_224)
+
+    margin_w = int(w * 0.10)
+    margin_h = int(h * 0.10)
+    if (w - 2 * margin_w) >= 32 and (h - 2 * margin_h) >= 32:
+        center_crop = rgb.crop((margin_w, margin_h, w - margin_w, h - margin_h)).resize((224, 224))
+    else:
+        center_crop = img_224
+    center_flip = ImageOps.mirror(center_crop)
+
     batch_224 = np.stack([
         np.array(img_224, dtype=np.float32),
         np.array(flip_224, dtype=np.float32),
+        np.array(center_crop, dtype=np.float32),
+        np.array(center_flip, dtype=np.float32),
     ], axis=0)
 
-    probs_eff = np.mean(model_effnet.predict(batch_224, verbose=0), axis=0)
+    tta_weights = np.array([0.30, 0.25, 0.25, 0.20], dtype=np.float32)
+
+    preds_eff = model_effnet.predict(batch_224, verbose=0)
+    probs_eff = np.tensordot(tta_weights, preds_eff, axes=(0, 0))
 
     if selected_model_key == "morocco_750" and model_convnext is not None:
-        probs_cnx = np.mean(model_convnext.predict(batch_224, verbose=0), axis=0)
-        # نفس معادلة الدمج الأصلية للنموذج المغربي دون أي تغيير
+        preds_cnx = model_convnext.predict(batch_224, verbose=0)
+        probs_cnx = np.tensordot(tta_weights, preds_cnx, axes=(0, 0))
         probs = 0.65 * probs_cnx + 0.35 * probs_eff
         top5_idx = np.argsort(probs)[::-1][:5]
         top5 = [(all_species[i], float(probs[i])) for i in top5_idx]
@@ -1447,9 +1471,6 @@ def render_full_botanical_profile(best_sp_raw: str, best_prob: float, page_dir: 
 page_dir = "rtl" if LANG == "ar" else "ltr"
 active_sub = tr("sub_morocco_750") if selected_model_key == "morocco_750" else tr("sub_global_4001")
 
-# ==========================================
-# ترويسة الصفحة المبسطة (اسم النموذج فقط بشكل منسق)
-# ==========================================
 st.markdown(f"""
 <div class="hero-box" dir="{page_dir}">
   <h1 style="margin:0 0 6px 0;font-size:2.1rem;font-weight:800;color:white;text-shadow:0 2px 10px rgba(0,0,0,0.25);">🌿 {tr('hero')}</h1>
@@ -1475,37 +1496,68 @@ with mode_photo_tab:
             camera = st.camera_input(tr("capture"), label_visibility="collapsed")
         img_source = uploaded or camera
 
+        working_image = None
         if img_source:
-            image = Image.open(img_source)
-            image = ImageOps.exif_transpose(image)
-            prev_buf = _io.BytesIO()
-            image.convert("RGB").save(prev_buf, format="JPEG", quality=90)
-            prev_b64 = base64.b64encode(prev_buf.getvalue()).decode("utf-8")
-            st.markdown(f"""
-            <div class="preview-wrapper">
-              <div class="ready-pill">{tr("ready_img")}</div>
-              <img src="data:image/jpeg;base64,{prev_b64}" alt="Plant Preview" />
-            </div>
-            """, unsafe_allow_html=True)
+            base_image = ImageOps.exif_transpose(Image.open(img_source)).convert("RGB")
+            enable_crop = st.checkbox(tr("crop_toggle"), value=False, key="enable_plant_crop")
+
+            if enable_crop:
+                if HAS_CROPPER:
+                    st.markdown(
+                        f'<div dir="{page_dir}" style="font-size:0.82rem;color:#a7f3d0;margin-bottom:6px;">{html.escape(tr("crop_hint"))}</div>',
+                        unsafe_allow_html=True,
+                    )
+                    cropped_res = st_cropper(
+                        base_image,
+                        realtime_update=True,
+                        box_color="#4ade80",
+                        aspect_ratio=None,
+                        return_type="image",
+                    )
+                    working_image = cropped_res.convert("RGB") if cropped_res is not None else base_image
+                else:
+                    zoom_pct = st.slider(tr("crop_zoom_fallback"), min_value=40, max_value=100, value=75, step=5)
+                    w, h = base_image.size
+                    cw, ch = int(w * zoom_pct / 100.0), int(h * zoom_pct / 100.0)
+                    left, top = (w - cw) // 2, (h - ch) // 2
+                    working_image = base_image.crop((left, top, left + cw, top + ch))
+                    prev_buf = _io.BytesIO()
+                    working_image.save(prev_buf, format="JPEG", quality=90)
+                    prev_b64 = base64.b64encode(prev_buf.getvalue()).decode("utf-8")
+                    st.markdown(f"""
+                    <div class="preview-wrapper">
+                      <div class="ready-pill">{tr("ready_img")}</div>
+                      <img src="data:image/jpeg;base64,{prev_b64}" alt="Cropped Preview" />
+                    </div>
+                    """, unsafe_allow_html=True)
+            else:
+                working_image = base_image
+                prev_buf = _io.BytesIO()
+                working_image.save(prev_buf, format="JPEG", quality=90)
+                prev_b64 = base64.b64encode(prev_buf.getvalue()).decode("utf-8")
+                st.markdown(f"""
+                <div class="preview-wrapper">
+                  <div class="ready-pill">{tr("ready_img")}</div>
+                  <img src="data:image/jpeg;base64,{prev_b64}" alt="Plant Preview" />
+                </div>
+                """, unsafe_allow_html=True)
 
         st.markdown("<div style='height:4px;'></div>", unsafe_allow_html=True)
         if st.button(tr("analyse"), key="analyse_btn", width="stretch"):
-            if img_source is None:
+            if working_image is None:
                 st.warning(tr("upload_first"))
             else:
-                image = Image.open(img_source)
-                image = ImageOps.exif_transpose(image)
                 buf = _io.BytesIO()
-                image.convert("RGB").save(buf, format="JPEG", quality=90)
+                working_image.save(buf, format="JPEG", quality=90)
                 st.session_state.img_bytes = buf.getvalue()
 
                 with st.spinner(tr("running")):
-                    top5, top1_idx, is_ood, max_prob, norm_entropy = predict_top5_active_model(image)
+                    top5, top1_idx, is_ood, max_prob, norm_entropy = predict_top5_active_model(working_image)
                     st.session_state.top5 = top5
                     st.session_state.is_ood = is_ood
                     st.session_state.ood_override = False
                     st.session_state.feedback_sent = False
-                    st.session_state.gradcam_pair = generate_gradcam_overlay(image, top1_idx)
+                    st.session_state.gradcam_pair = generate_gradcam_overlay(working_image, top1_idx)
 
                 with st.spinner(tr("fetching")):
                     st.session_state.chemicals = get_chemical_compounds(display_sci_name(top5[0][0]))
@@ -1738,9 +1790,6 @@ with mode_search_tab:
         chems_single = get_chemical_compounds(selected_sp)
         render_full_botanical_profile(selected_sp, None, page_dir, chems_single)
 
-# ==========================================
-# تذييل الصفحة المبسط (تنبيه الذكاء الاصطناعي فقط)
-# ==========================================
 st.markdown(
     f'<div dir="{page_dir}" style="text-align:center;font-size:.86rem;color:#94a3b8;margin-top:36px;'
     f'border-top:1px solid rgba(255,255,255,0.08);padding-top:16px;">'
