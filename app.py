@@ -5,12 +5,13 @@ import html
 import base64
 import io as _io
 import time
+import textwrap
 from pathlib import Path
 import numpy as np
 import pandas as pd
 import matplotlib.cm as cm
 import streamlit as st
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageDraw, ImageFont
 import tensorflow as tf
 from huggingface_hub import hf_hub_download
 
@@ -65,18 +66,30 @@ TEXT = {
         "map_title": "🗺️ Geographical Distribution in Morocco",
         "map_regions_lbl": "Detected Ecological Regions:",
         "map_not_native": "Global species (Not documented in local Moroccan flora studies)",
-        "input": "📸 Input Plant Image",
-        "upload_tab": "📁 Upload File",
+        "input": "📸 Input Plant Image(s)",
+        "upload_tab": "📁 Upload Photo(s)",
         "camera_tab": "📷 Take Photo",
-        "upload": "Upload plant image",
+        "upload": "Upload one or multiple photos of the same plant (leaf, flower, stem)",
+        "multi_hint": "💡 Tip: You can select multiple photos of the same plant (leaf + flower) for Multi-Organ Fusion.",
+        "fusion_ready": "✅ {n} Photos Ready (Multi-Organ Fusion)",
+        "fusion_badge": "🧬 Multi-Organ Fusion ({n} photos)",
+        "geo_label": "📍 Observation Region (Optional Geo-Prior)",
+        "geo_all": "🌍 Auto / All Regions (No Geo-Bias)",
+        "geo_rif": "⛰️ Rif & Northern Morocco",
+        "geo_atlantic": "🌊 Atlantic Plains & Plateaus",
+        "geo_middle_atlas": "🌲 Middle Atlas & Oriental",
+        "geo_high_atlas": "🏔️ High Atlas Mountains",
+        "geo_souss": "🌵 Souss-Massa & Anti-Atlas",
+        "geo_sahara": "🏜️ Moroccan Sahara & Southern Provinces",
+        "geo_badge": "📍 Geo-Prior Active: {reg}",
         "capture": "Capture plant photo",
         "crop_toggle": "✂️ Crop Plant / Isolate Background",
         "crop_hint": "Drag the green box edges to frame the leaf or flower closely before clicking Analyse.",
         "crop_zoom_fallback": "🔍 Center Zoom / Crop (%)",
         "ready_img": "✅ Image Ready",
         "analyse": "📊  |  Analyse Plant  ➔",
-        "upload_first": "Please upload or capture a plant photo first.",
-        "running": "🌿 Analysing plant image & generating visual attention map...",
+        "upload_first": "Please upload or capture at least one plant photo first.",
+        "running": "🌿 Analysing plant image(s) & generating visual attention map...",
         "fetching": "🧪 Retrieving chemical compounds from PubChem...",
         "ood_title": "⚠️ Low Confidence / Out-of-Distribution Image Detected",
         "ood_body": "This image does not clearly match any of the trained plant species in the active model (it may be a non-plant object, a blurry photo, or an unindexed species). Try cropping closer to the leaves or flowers.",
@@ -106,6 +119,9 @@ TEXT = {
         "safe_banner": "✅ No toxicity alerts recorded in integrated Moroccan or PFAF records.",
         "chemicals": "Chemical Compounds (PubChem)",
         "chem_note": "Chemical compound names are kept in their standard scientific form.",
+        "export_sec": "📤 Share & Export Botanical Card",
+        "export_png": "🖼️ Download Card as Image (PNG)",
+        "export_pdf": "📄 Download Card as PDF",
         "evaluate": "🎯 Evaluate Model Prediction",
         "evaluate_help": "Is the model's top prediction accurate for this plant?",
         "yes": "✅ Yes, Prediction is Correct",
@@ -118,7 +134,7 @@ TEXT = {
         "saved": "Correction saved! Thank you for helping improve the dataset 🎉",
         "save_error": "Error saving feedback: ",
         "ready": "Ready to Analyse",
-        "ready_help": "Upload or capture a plant photo and click <b>Analyse Plant</b>",
+        "ready_help": "Upload or capture one or more plant photos and click <b>Analyse Plant</b>",
         "footer_disclaimer": "⚠️ This model can make mistakes. Please verify its answers and double-check important botanical or medical information."
     },
     "fr": {
@@ -138,17 +154,29 @@ TEXT = {
         "map_title": "🗺️ Répartition Géographique au Maroc",
         "map_regions_lbl": "Régions écologiques détectées :",
         "map_not_native": "Espèce mondiale (Non répertoriée dans la flore locale marocaine)",
-        "input": "📸 Image de la plante",
-        "upload_tab": "📁 Importer un fichier",
+        "input": "📸 Image(s) de la plante",
+        "upload_tab": "📁 Importer photo(s)",
         "camera_tab": "📷 Prendre une photo",
-        "upload": "Importer une image de plante",
+        "upload": "Importer une ou plusieurs photos de la même plante (feuille, fleur, tige)",
+        "multi_hint": "💡 Astuce : Sélectionnez plusieurs photos de la même plante (feuille + fleur) pour la fusion multi-organes.",
+        "fusion_ready": "✅ {n} photos prêtes (Fusion Multi-Organes)",
+        "fusion_badge": "🧬 Fusion Multi-Organes ({n} photos)",
+        "geo_label": "📍 Région d'observation (Geo-Prior optionnel)",
+        "geo_all": "🌍 Automatique / Toutes régions",
+        "geo_rif": "⛰️ Rif & Nord du Maroc",
+        "geo_atlantic": "🌊 Plaines Atlantiques & Plateaux",
+        "geo_middle_atlas": "🌲 Moyen Atlas & Oriental",
+        "geo_high_atlas": "🏔️ Haut Atlas",
+        "geo_souss": "🌵 Souss-Massa & Anti-Atlas",
+        "geo_sahara": "🏜️ Sahara Marocain & Provinces du Sud",
+        "geo_badge": "📍 Geo-Prior actif : {reg}",
         "capture": "Photographier une plante",
         "crop_toggle": "✂️ Recadrer la plante / Isoler l'arrière-plan",
         "crop_hint": "Ajustez le cadre vert autour de la feuille ou de la fleur avant d'analyser.",
         "crop_zoom_fallback": "🔍 Zoom / Recadrage central (%)",
         "ready_img": "✅ Image prête",
         "analyse": "📊  |  Analyser la plante  ➔",
-        "upload_first": "Veuillez importer ou prendre une photo d’une plante.",
+        "upload_first": "Veuillez importer ou prendre au moins une photo d’une plante.",
         "running": "🌿 Analyse de la plante et génération de la carte Grad-CAM...",
         "fetching": "🧪 Récupération des composés chimiques (PubChem)...",
         "ood_title": "⚠️ Image hors distribution / Confiance trop faible",
@@ -179,6 +207,9 @@ TEXT = {
         "safe_banner": "✅ Aucune alerte de toxicité enregistrée dans les bases marocaines ou PFAF.",
         "chemicals": "Composés chimiques (PubChem)",
         "chem_note": "Les noms des composés chimiques sont conservés sous leur forme scientifique normalisée.",
+        "export_sec": "📤 Partager & Exporter la Fiche Botanique",
+        "export_png": "🖼️ Télécharger la fiche en Image (PNG)",
+        "export_pdf": "📄 Télécharger la fiche en PDF",
         "evaluate": "🎯 Évaluer la prédiction du modèle",
         "evaluate_help": "La prédiction principale du modèle est-elle correcte ?",
         "yes": "✅ Oui, la prédiction est correcte",
@@ -191,7 +222,7 @@ TEXT = {
         "saved": "Correction enregistrée ! Merci pour votre contribution 🎉",
         "save_error": "Erreur lors de l’enregistrement : ",
         "ready": "Prêt à analyser",
-        "ready_help": "Importez une photo de plante puis cliquez sur <b>Analyser la plante</b>",
+        "ready_help": "Importez une ou plusieurs photos de plante puis cliquez sur <b>Analyser la plante</b>",
         "footer_disclaimer": "⚠️ Ce modèle peut commettre des erreurs. Veuillez vérifier ses réponses avant de vous y fier."
     },
     "ar": {
@@ -211,10 +242,22 @@ TEXT = {
         "map_title": "🗺️ خريطة الانتشار الجغرافي للنبتة في المغرب",
         "map_regions_lbl": "المناطق البيئية المرصودة:",
         "map_not_native": "نبتة عالمية (غير موثقة ضمن الفلورا المحلية بالمغرب)",
-        "input": "📸 صورة النبتة",
-        "upload_tab": "📁 رفع ملف",
+        "input": "📸 صورة أو صور النبتة",
+        "upload_tab": "📁 رفع صورة أو أكثر",
         "camera_tab": "📷 التقاط صورة",
-        "upload": "ارفع صورة النبتة",
+        "upload": "ارفع صورة أو عدة صور لنفس النبتة (ورقة + زهرة + ساق)",
+        "multi_hint": "💡 نصيحة: يمكنك اختيار عدة صور لنفس النبتة (ورقة + زهرة) لدمج التوقعات ورفع الدقة.",
+        "fusion_ready": "✅ {n} صور جاهزة للدمج (Multi-Organ Fusion)",
+        "fusion_badge": "🧬 دمج متعدد الأعضاء ({n} صور)",
+        "geo_label": "📍 منطقة الالتقاط (اختياري لترجيح التوقع)",
+        "geo_all": "🌍 تلقائي / جميع المناطق (بدون ترجيح)",
+        "geo_rif": "⛰️ الريف والشمال",
+        "geo_atlantic": "🌊 السهول الأطلسية والهضاب",
+        "geo_middle_atlas": "🌲 الأطلس المتوسط والشرق",
+        "geo_high_atlas": "🏔️ الأطلس الكبير",
+        "geo_souss": "🌵 سوس ماسة والأطلس الصغير",
+        "geo_sahara": "🏜️ الأقاليم الجنوبية والصحراء",
+        "geo_badge": "📍 ترجيح جغرافي مفعّل: {reg}",
         "capture": "التقط صورة للنبتة",
         "crop_toggle": "✂️ قص النبتة وعزل الخلفية",
         "crop_hint": "اسحب حدود المربع الأخضر لتحديد الورقة أو الزهرة بدقة قبل الضغط على تحليل النبتة.",
@@ -222,7 +265,7 @@ TEXT = {
         "ready_img": "✅ الصورة جاهزة",
         "analyse": "📊  |  تحليل النبتة  ➔",
         "upload_first": "يرجى رفع صورة النبتة أو التقاطها أولاً.",
-        "running": "🌿 جارٍ تحليل النبتة وتوليد خريطة التركيز البصري...",
+        "running": "🌿 جارٍ تحليل النبتة ودمج الصور وتوليد خريطة التركيز البصري...",
         "fetching": "🧪 جارٍ جلب المركبات الكيميائية من PubChem...",
         "ood_title": "⚠️ تنبيه: الصورة خارج النطاق أو غير واضحة",
         "ood_body": "هذه الصورة لا تطابق بشكل موثوق أياً من الأنواع المدرَّبة في النموذج الحالي. جرّب تفعيل خيار قص النبتة لتحديد الأوراق أو الأزهار بوضوح.",
@@ -252,6 +295,9 @@ TEXT = {
         "safe_banner": "✅ لا توجد تنبيهات سمية مسجلة في السجلات المغربية أو PFAF.",
         "chemicals": "المركبات الكيميائية الفعّالة (PubChem)",
         "chem_note": "تُترك أسماء المركبات الكيميائية بصيغتها العلمية القياسية حفاظاً على دقتها.",
+        "export_sec": "📤 مشاركة وتصدير بطاقة النبتة",
+        "export_png": "🖼️ تحميل البطاقة كصورة (PNG)",
+        "export_pdf": "📄 تحميل البطاقة كملف (PDF)",
         "evaluate": "🎯 تقييم دقة النموذج",
         "evaluate_help": "هل التوقع الأول للنموذج صحيح لهذه النبتة؟",
         "yes": "✅ نعم، التوقع صحيح",
@@ -264,7 +310,7 @@ TEXT = {
         "saved": "تم حفظ التصحيح بنجاح! شكراً لمساهمتك في تحسين قاعدة البيانات 🎉",
         "save_error": "خطأ أثناء حفظ الملاحظة: ",
         "ready": "جاهز للتحليل",
-        "ready_help": "ارفع صورة النبتة من الجهة الجانبية ثم اضغط على <b>تحليل النبتة</b>",
+        "ready_help": "ارفع صورة أو عدة صور للنبتة من الجهة الجانبية ثم اضغط على <b>تحليل النبتة</b>",
         "footer_disclaimer": "⚠️ قد يرتكب هذا النموذج أخطاءً. يُرجى التحقق من إجابته والتأكد من المعلومات قبل الاعتماد عليها."
     }
 }
@@ -366,6 +412,17 @@ st.markdown("""
   .model-card-primary:hover {
       transform: translateY(-3px);
       border-color: #4ade80;
+  }
+  .active-boost-pill {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin: 0 6px 10px 0;
   }
   .bar-wrap {
       margin: 8px 0 10px 0;
@@ -489,7 +546,7 @@ st.markdown("""
       font-size: 0.80rem;
   }
 
-  .stButton>button {
+  .stButton>button, [data-testid="stDownloadButton"]>button {
       border-radius: 14px !important;
       font-weight: 700 !important;
       background: rgba(30, 41, 59, 0.88) !important;
@@ -500,13 +557,13 @@ st.markdown("""
       width: 100% !important;
       cursor: pointer !important;
   }
-  .stButton>button:hover {
+  .stButton>button:hover, [data-testid="stDownloadButton"]>button:hover {
       background: linear-gradient(135deg, #16a34a, #15803d) !important;
       border-color: #4ade80 !important;
       transform: translateY(-3px) !important;
       box-shadow: 0 12px 24px -4px rgba(34, 197, 94, 0.48) !important;
   }
-  .stButton>button:active {
+  .stButton>button:active, [data-testid="stDownloadButton"]>button:active {
       transform: translateY(1px) scale(0.98) !important;
   }
   .st-key-wrong_btn_trigger button:hover {
@@ -558,6 +615,19 @@ st.markdown("""
       display: block;
       object-fit: contain;
       max-height: 290px;
+  }
+  .multi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+  }
+  .multi-grid img {
+      width: 100%;
+      height: 125px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid rgba(74, 222, 128, 0.35);
   }
   .ready-pill {
       position: absolute;
@@ -696,7 +766,11 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-for k in ("top5", "feedback_sent", "img_bytes", "chemicals", "ref_photos", "is_ood", "ood_override", "gradcam_pair", "prev_model_key"):
+for k in (
+    "top5", "feedback_sent", "img_bytes", "chemicals", "ref_photos",
+    "is_ood", "ood_override", "gradcam_pair", "prev_model_key",
+    "used_geo_region", "used_fusion_count"
+):
     if k not in st.session_state:
         st.session_state[k] = None
 
@@ -729,7 +803,7 @@ with top_mid:
     )
 
 if st.session_state.prev_model_key is not None and st.session_state.prev_model_key != selected_model_key:
-    for k in ("top5", "feedback_sent", "chemicals", "ref_photos", "is_ood", "ood_override", "gradcam_pair"):
+    for k in ("top5", "feedback_sent", "chemicals", "ref_photos", "is_ood", "ood_override", "gradcam_pair", "used_geo_region", "used_fusion_count"):
         st.session_state[k] = None
 st.session_state.prev_model_key = selected_model_key
 
@@ -1027,6 +1101,25 @@ def infer_morocco_regions(info: dict, is_morocco_model: bool):
     is_present = len(regions) > 0
     return is_present, regions
 
+def apply_geo_prior_reweighting(probs: np.ndarray, region_code: str) -> np.ndarray:
+    if not region_code or region_code == "all":
+        return probs
+    is_ma_model = (selected_model_key == "morocco_750")
+    weights = np.ones_like(probs, dtype=np.float32)
+    for idx, sp_raw in enumerate(all_species):
+        sp_clean = display_sci_name(sp_raw)
+        info = species_lookup.get(sp_clean) or species_lookup.get(sp_raw, {})
+        _, sp_regions = infer_morocco_regions(info, is_morocco_model=is_ma_model)
+        if region_code in sp_regions:
+            weights[idx] = 1.28
+        elif len(sp_regions) > 0:
+            weights[idx] = 1.0
+        else:
+            weights[idx] = 0.90
+    reweighted = probs * weights
+    total = float(np.sum(reweighted))
+    return reweighted / total if total > 0 else probs
+
 def render_morocco_distribution_map(info: dict, lang: str, page_dir: str):
     is_present, active_regions = infer_morocco_regions(info, is_morocco_model=(selected_model_key == "morocco_750"))
 
@@ -1148,10 +1241,7 @@ def get_reference_photo_url(species_key: str):
     mapped = ref_urls_map.get(species_key) or ref_urls_map.get(clean_sp) or ""
     return get_reference_photo_url_cached(species_key, mapped)
 
-# ==========================================
-# التنبؤ المحسّن بـ 4-View TTA (الصورة الكاملة + القص المركزي 80% + الانعكاس)
-# ==========================================
-def predict_top5_active_model(img: Image.Image):
+def _predict_single_image_probs(img: Image.Image) -> np.ndarray:
     rgb = img.convert("RGB")
     w, h = rgb.size
 
@@ -1181,25 +1271,42 @@ def predict_top5_active_model(img: Image.Image):
     if selected_model_key == "morocco_750" and model_convnext is not None:
         preds_cnx = model_convnext.predict(batch_224, verbose=0)
         probs_cnx = np.tensordot(tta_weights, preds_cnx, axes=(0, 0))
-        probs = 0.65 * probs_cnx + 0.35 * probs_eff
-        top5_idx = np.argsort(probs)[::-1][:5]
-        top5 = [(all_species[i], float(probs[i])) for i in top5_idx]
-        eps = 1e-12
-        entropy = -float(np.sum(probs * np.log(probs + eps)))
-        norm_entropy = entropy / float(np.log(len(probs)))
-        max_prob = float(probs[top5_idx[0]])
-        is_ood = (max_prob < 0.16) or (norm_entropy > 0.78 and max_prob < 0.28)
-    else:
-        probs = probs_eff
-        top5_idx = np.argsort(probs)[::-1][:5]
-        top5 = [(all_species[i], float(probs[i])) for i in top5_idx]
-        eps = 1e-12
-        entropy = -float(np.sum(probs * np.log(probs + eps)))
-        norm_entropy = entropy / float(np.log(len(probs)))
-        max_prob = float(probs[top5_idx[0]])
-        is_ood = (max_prob < 0.10) or (norm_entropy > 0.85 and max_prob < 0.18)
+        return 0.65 * probs_cnx + 0.35 * probs_eff
+    return probs_eff
 
-    return top5, int(top5_idx[0]), is_ood, max_prob, norm_entropy
+# ==========================================
+# التنبؤ المحسّن بـ Multi-Organ Fusion + Geo-Prior + 4-View TTA
+# ==========================================
+def predict_top5_active_model(images: list, region_code: str = "all"):
+    per_img_probs = [_predict_single_image_probs(im) for im in images]
+
+    if len(per_img_probs) == 1:
+        raw_probs = per_img_probs[0]
+    else:
+        img_weights = np.array([0.50 + float(np.max(p)) for p in per_img_probs], dtype=np.float32)
+        img_weights /= np.sum(img_weights)
+        raw_probs = np.zeros_like(per_img_probs[0], dtype=np.float32)
+        for w_im, p_im in zip(img_weights, per_img_probs):
+            raw_probs += w_im * p_im
+
+    eps = 1e-12
+    raw_entropy = -float(np.sum(raw_probs * np.log(raw_probs + eps)))
+    norm_entropy = raw_entropy / float(np.log(len(raw_probs)))
+    raw_max_prob = float(np.max(raw_probs))
+
+    if selected_model_key == "morocco_750" and model_convnext is not None:
+        is_ood = (raw_max_prob < 0.16) or (norm_entropy > 0.78 and raw_max_prob < 0.28)
+    else:
+        is_ood = (raw_max_prob < 0.10) or (norm_entropy > 0.85 and raw_max_prob < 0.18)
+
+    final_probs = apply_geo_prior_reweighting(raw_probs, region_code)
+    top5_idx = np.argsort(final_probs)[::-1][:5]
+    top1_idx = int(top5_idx[0])
+    top5 = [(all_species[i], float(final_probs[i])) for i in top5_idx]
+    max_prob = float(final_probs[top1_idx])
+
+    best_img_idx = int(np.argmax([float(p[top1_idx]) for p in per_img_probs]))
+    return top5, top1_idx, is_ood, max_prob, norm_entropy, best_img_idx
 
 @st.cache_data(ttl=86400, show_spinner=False)
 def get_chemical_compounds(scientific_name: str):
@@ -1224,6 +1331,283 @@ def get_chemical_compounds(scientific_name: str):
         return names[:5]
     except Exception:
         return []
+
+# ==========================================
+# تصدير بطاقة النبتة كصورة PNG وملف PDF
+# ==========================================
+_AR_FORMS = {
+    "\u0621": ("\uFE80", "", "", ""),
+    "\u0622": ("\uFE81", "", "", "\uFE82"),
+    "\u0623": ("\uFE83", "", "", "\uFE84"),
+    "\u0624": ("\uFE85", "", "", "\uFE86"),
+    "\u0625": ("\uFE87", "", "", "\uFE88"),
+    "\u0626": ("\uFE89", "\uFE8B", "\uFE8C", "\uFE8A"),
+    "\u0627": ("\uFE8D", "", "", "\uFE8E"),
+    "\u0628": ("\uFE8F", "\uFE91", "\uFE92", "\uFE90"),
+    "\u0629": ("\uFE93", "", "", "\uFE94"),
+    "\u062A": ("\uFE95", "\uFE97", "\uFE98", "\uFE96"),
+    "\u062B": ("\uFE99", "\uFE9B", "\uFE9C", "\uFE9A"),
+    "\u062C": ("\uFE9D", "\uFE9F", "\uFEA0", "\uFE9E"),
+    "\u062D": ("\uFEA1", "\uFEA3", "\uFEA4", "\uFEA2"),
+    "\u062E": ("\uFEA5", "\uFEA7", "\uFEA8", "\uFEA6"),
+    "\u062F": ("\uFEA9", "", "", "\uFEAA"),
+    "\u0630": ("\uFEAB", "", "", "\uFEAC"),
+    "\u0631": ("\uFEAD", "", "", "\uFEAE"),
+    "\u0632": ("\uFEAF", "", "", "\uFEB0"),
+    "\u0633": ("\uFEB1", "\uFEB3", "\uFEB4", "\uFEB2"),
+    "\u0634": ("\uFEB5", "\uFEB7", "\uFEB8", "\uFEB6"),
+    "\u0635": ("\uFEB9", "\uFEBB", "\uFEBC", "\uFEBA"),
+    "\u0636": ("\uFEBD", "\uFEBF", "\uFEC0", "\uFEBE"),
+    "\u0637": ("\uFEC1", "\uFEC3", "\uFEC4", "\uFEC2"),
+    "\u0638": ("\uFEC5", "\uFEC7", "\uFEC8", "\uFEC6"),
+    "\u0639": ("\uFEC9", "\uFECB", "\uFECC", "\uFECA"),
+    "\u063A": ("\uFECD", "\uFECF", "\uFED0", "\uFECE"),
+    "\u0641": ("\uFED1", "\uFED3", "\uFED4", "\uFED2"),
+    "\u0642": ("\uFED5", "\uFED7", "\uFED8", "\uFED6"),
+    "\u0643": ("\uFED9", "\uFEDB", "\uFEDC", "\uFEDA"),
+    "\u0644": ("\uFEDD", "\uFEDF", "\uFEE0", "\uFEDE"),
+    "\u0645": ("\uFEE1", "\uFEE3", "\uFEE4", "\uFEE2"),
+    "\u0646": ("\uFEE5", "\uFEE7", "\uFEE8", "\uFEE6"),
+    "\u0647": ("\uFEE9", "\uFEEB", "\uFEEC", "\uFEEA"),
+    "\u0648": ("\uFEED", "", "", "\uFEEE"),
+    "\u0649": ("\uFEEF", "", "", "\uFEF0"),
+    "\u064A": ("\uFEF1", "\uFEF3", "\uFEF4", "\uFEF2"),
+}
+_LAM_ALIF = {
+    "\u0622": ("\uFEF5", "\uFEF6"),
+    "\u0623": ("\uFEF7", "\uFEF8"),
+    "\u0625": ("\uFEF9", "\uFEFA"),
+    "\u0627": ("\uFEFB", "\uFEFC"),
+}
+
+def _shape_text_for_pillow(text: str) -> str:
+    if not text:
+        return ""
+    has_ar = any("\u0600" <= ch <= "\u06FF" for ch in text)
+    if not has_ar:
+        return text
+    try:
+        import arabic_reshaper
+        from bidi.algorithm import get_display
+        return get_display(arabic_reshaper.reshape(text))
+    except ImportError:
+        pass
+
+    def _shape_ar_word(word: str) -> str:
+        chars = [c for c in word if not ("\u064B" <= c <= "\u065F")]
+        merged = []
+        i = 0
+        while i < len(chars):
+            if chars[i] == "\u0644" and i + 1 < len(chars) and chars[i + 1] in _LAM_ALIF:
+                merged.append(("LA", chars[i + 1]))
+                i += 2
+            else:
+                merged.append(("CH", chars[i]))
+                i += 1
+        out = []
+        for idx, (kind, val) in enumerate(merged):
+            prev_connects = False
+            if idx > 0:
+                pk, pv = merged[idx - 1]
+                if pk == "CH" and pv in _AR_FORMS and _AR_FORMS[pv][1]:
+                    prev_connects = True
+            next_connects = False
+            if idx + 1 < len(merged):
+                nk, nv = merged[idx + 1]
+                if nk == "LA" or (nk == "CH" and nv in _AR_FORMS):
+                    next_connects = True
+            if kind == "LA":
+                out.append(_LAM_ALIF[val][1] if prev_connects else _LAM_ALIF[val][0])
+            elif val in _AR_FORMS:
+                forms = _AR_FORMS[val]
+                if prev_connects and next_connects and forms[2]:
+                    out.append(forms[2])
+                elif prev_connects and forms[3]:
+                    out.append(forms[3])
+                elif next_connects and forms[1]:
+                    out.append(forms[1])
+                else:
+                    out.append(forms[0])
+            else:
+                out.append(val)
+        return "".join(reversed(out))
+
+    tokens = text.split(" ")
+    shaped_tokens = []
+    for tok in tokens:
+        if any("\u0600" <= c <= "\u06FF" for c in tok):
+            shaped_tokens.append(_shape_ar_word(tok))
+        else:
+            shaped_tokens.append(tok)
+    return " ".join(reversed(shaped_tokens))
+
+def _load_card_font(size: int):
+    font_paths = [
+        "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/TTF/DejaVuSans.ttf",
+        "C:/Windows/Fonts/arial.ttf",
+        "/System/Library/Fonts/Supplemental/Arial.ttf",
+    ]
+    for fp in font_paths:
+        if Path(fp).exists():
+            try:
+                return ImageFont.truetype(fp, size=size)
+            except Exception:
+                pass
+    return ImageFont.load_default()
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def build_exportable_plant_card(
+    best_sp_raw: str,
+    best_prob,
+    lang: str,
+    model_key: str,
+    chemicals: tuple,
+    plant_img_bytes: bytes = None,
+    ref_img_url: str = ""
+):
+    best_sp = display_sci_name(best_sp_raw)
+    info = species_lookup.get(best_sp) or species_lookup.get(best_sp_raw, {})
+
+    ar_name = clean_val(info.get("common_name_ar"), "")
+    fr_name = clean_val(info.get("common_name_fr"), "")
+    en_name = (
+        clean_val(info.get("common_name_en"), "")
+        or clean_val(info.get("Common Name"), "")
+        or clean_val(info.get("common_name"), "")
+    )
+    if lang == "ar" and ar_name:
+        common_txt = ar_name
+    elif lang == "fr" and fr_name:
+        common_txt = fr_name
+    else:
+        common_raw = en_name or fr_name or ar_name or "—"
+        common_txt = translate_botanical_text(common_raw, lang) if common_raw != "—" else "—"
+
+    v_s = clean_val(info.get("moroccan_vernacular_name"), "")
+    v_c = clean_val(info.get("covid_vernacular"), "")
+    vern_txt = " | ".join(dict.fromkeys([v for v in (v_s, v_c) if v])) or "—"
+    fam_txt = clean_val(info.get("Family") or info.get("family"), "—")
+    med_r = clean_val(info.get("Medicinal Rating"), "—")
+    edib_r = clean_val(info.get("Edibility Rating"), "—")
+
+    default_range = "Morocco & Mediterranean Flora" if model_key == "morocco_750" else "—"
+    raw_range = clean_val(info.get("native_range"), "") or clean_val(info.get("Native Range"), "") or default_range
+    range_txt = translate_botanical_text(raw_range, lang)
+
+    props_raw = clean_val(info.get("therapeutic_use_morocco"), "") or clean_val(info.get("Medicinal Properties") or info.get("medicinal_uses"), "—")
+    props_txt = translate_botanical_text(props_raw[:420], lang)
+
+    sahara_toxic = is_truthy(info.get("is_toxic_morocco_study", False))
+    covid_toxic = is_truthy(info.get("covid_toxic", False))
+    hazards_raw = clean_val(info.get("Known Hazards"), "")
+    is_toxic = sahara_toxic or covid_toxic or (hazards_raw and hazards_raw.lower() != "none known")
+
+    _, active_regions = infer_morocco_regions(info, is_morocco_model=(model_key == "morocco_750"))
+    reg_names = {
+        "rif": {"ar": "الريف", "fr": "Rif", "en": "Rif"},
+        "atlantic_plains": {"ar": "السهول الأطلسية", "fr": "Plaines Atlantiques", "en": "Atlantic Plains"},
+        "middle_atlas": {"ar": "الأطلس المتوسط", "fr": "Moyen Atlas", "en": "Middle Atlas"},
+        "high_atlas": {"ar": "الأطلس الكبير", "fr": "Haut Atlas", "en": "High Atlas"},
+        "souss": {"ar": "سوس ماسة", "fr": "Souss-Massa", "en": "Souss-Massa"},
+        "sahara": {"ar": "الصحراء المغربية", "fr": "Sahara", "en": "Sahara"},
+    }
+    regions_str = ", ".join(reg_names[r][lang] for r in reg_names if r in active_regions) or "—"
+
+    W, H = 920, 1180
+    card = Image.new("RGB", (W, H), "#071120")
+    draw = ImageDraw.Draw(card)
+
+    f_title = _load_card_font(30)
+    f_sub = _load_card_font(18)
+    f_sci = _load_card_font(26)
+    f_sec = _load_card_font(19)
+    f_body = _load_card_font(17)
+    f_small = _load_card_font(14)
+
+    # Header
+    draw.rounded_rectangle([28, 24, W - 28, 126], radius=22, fill="#064e3b", outline="#34d399", width=2)
+    draw.text((54, 42), "Morocco Flora AI", fill="#ffffff", font=f_title)
+    sub_model = MODELS[model_key][lang]
+    draw.text((54, 84), _shape_text_for_pillow(sub_model), fill="#a7f3d0", font=f_sub)
+
+    # Plant Thumbnail
+    thumb = None
+    if plant_img_bytes:
+        try:
+            thumb = Image.open(_io.BytesIO(plant_img_bytes)).convert("RGB")
+        except Exception:
+            thumb = None
+    if thumb is None and ref_img_url:
+        try:
+            req = urllib.request.Request(ref_img_url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=6) as resp:
+                thumb = Image.open(_io.BytesIO(resp.read())).convert("RGB")
+        except Exception:
+            thumb = None
+
+    draw.rounded_rectangle([28, 146, W - 28, 412], radius=20, fill="#0f172a", outline="#334155", width=2)
+    if thumb is not None:
+        thumb_fit = ImageOps.fit(thumb, (230, 230), method=Image.Resampling.LANCZOS)
+        card.paste(thumb_fit, (48, 164))
+    else:
+        draw.rounded_rectangle([48, 164, 278, 394], radius=14, fill="#1e293b", outline="#4ade80", width=1)
+        draw.text((115, 268), "Flora AI", fill="#6ee7b7", font=f_sec)
+
+    tx = 304
+    draw.text((tx, 164), best_sp, fill="#4ade80", font=f_sci)
+    draw.text((tx, 206), _shape_text_for_pillow(f"{TEXT[lang]['common']}: {common_txt}"), fill="#f8fafc", font=f_body)
+    draw.text((tx, 242), _shape_text_for_pillow(f"{TEXT[lang]['vernacular']}: {vern_txt}"), fill="#fde68a", font=f_body)
+    draw.text((tx, 278), _shape_text_for_pillow(f"{TEXT[lang]['family']}: {fam_txt}"), fill="#cbd5e1", font=f_body)
+    rating_line = f"Medicinal: {med_r}/5   |   Edibility: {edib_r}/5"
+    if best_prob is not None:
+        rating_line += f"   |   Top-1: {best_prob*100:.1f}%"
+    draw.text((tx, 316), rating_line, fill="#6ee7b7", font=f_body)
+
+    # Safety Banner
+    y = 432
+    if is_toxic:
+        draw.rounded_rectangle([28, y, W - 28, y + 66], radius=16, fill="#7f1d1d", outline="#f87171", width=2)
+        draw.text((50, y + 20), _shape_text_for_pillow(TEXT[lang]["toxic_banner"]), fill="#fef2f2", font=f_sec)
+    else:
+        draw.rounded_rectangle([28, y, W - 28, y + 66], radius=16, fill="#064e3b", outline="#34d399", width=2)
+        draw.text((50, y + 20), _shape_text_for_pillow(TEXT[lang]["safe_banner"]), fill="#a7f3d0", font=f_body)
+
+    # Distribution & Native Range
+    y = 518
+    draw.rounded_rectangle([28, y, W - 28, y + 148], radius=18, fill="#0f172a", outline="#334155", width=2)
+    draw.text((50, y + 16), _shape_text_for_pillow(TEXT[lang]["map_title"]), fill="#6ee7b7", font=f_sec)
+    draw.text((50, y + 52), _shape_text_for_pillow(f"{TEXT[lang]['map_regions_lbl']} {regions_str}"), fill="#f1f5f9", font=f_body)
+    wrapped_range = textwrap.wrap(range_txt, width=68)[:2]
+    for idx_r, rline in enumerate(wrapped_range):
+        draw.text((50, y + 86 + idx_r * 26), _shape_text_for_pillow(rline), fill="#cbd5e1", font=f_small)
+
+    # Medicinal Properties
+    y = 686
+    draw.rounded_rectangle([28, y, W - 28, y + 260], radius=18, fill="#0f172a", outline="#334155", width=2)
+    draw.text((50, y + 16), _shape_text_for_pillow(TEXT[lang]["properties"]), fill="#6ee7b7", font=f_sec)
+    wrapped_props = textwrap.wrap(props_txt, width=66)[:7]
+    for idx_p, pline in enumerate(wrapped_props):
+        draw.text((50, y + 54 + idx_p * 27), _shape_text_for_pillow(pline), fill="#f1f5f9", font=f_body)
+
+    # Chemical Compounds
+    y = 966
+    draw.rounded_rectangle([28, y, W - 28, y + 125], radius=18, fill="#0f172a", outline="#334155", width=2)
+    draw.text((50, y + 14), _shape_text_for_pillow(TEXT[lang]["chemicals"]), fill="#38bdf8", font=f_sec)
+    chem_str = "  •  ".join(chemicals[:4]) if chemicals else "—"
+    wrapped_chem = textwrap.wrap(chem_str, width=72)[:2]
+    for idx_c, cline in enumerate(wrapped_chem):
+        draw.text((50, y + 50 + idx_c * 26), cline, fill="#bae6fd", font=f_small)
+
+    # Footer
+    draw.text((50, 1118), _shape_text_for_pillow(TEXT[lang]["footer_disclaimer"]), fill="#94a3b8", font=f_small)
+
+    png_buf = _io.BytesIO()
+    card.save(png_buf, format="PNG")
+    pdf_buf = _io.BytesIO()
+    card.save(pdf_buf, format="PDF", resolution=150.0)
+    return png_buf.getvalue(), pdf_buf.getvalue()
 
 def save_correction_to_github(wrong: str, correct: str, img_bytes: bytes):
     token = st.secrets.get("GITHUB_TOKEN", "")
@@ -1277,7 +1661,15 @@ def save_correction_to_github(wrong: str, correct: str, img_bytes: bytes):
     with urllib.request.urlopen(req2) as r:
         return json.loads(r.read())["html_url"]
 
-def render_full_botanical_profile(best_sp_raw: str, best_prob: float, page_dir: str, chemicals: list):
+def render_full_botanical_profile(
+    best_sp_raw: str,
+    best_prob: float,
+    page_dir: str,
+    chemicals: list,
+    plant_img_bytes: bytes = None,
+    ref_img_url: str = "",
+    key_prefix: str = "photo"
+):
     best_sp = display_sci_name(best_sp_raw)
     info = species_lookup.get(best_sp) or species_lookup.get(best_sp_raw, {})
 
@@ -1477,6 +1869,42 @@ def render_full_botanical_profile(best_sp_raw: str, best_prob: float, page_dir: 
             unsafe_allow_html=True,
         )
 
+    # تصدير بطاقة النبتة كصورة PNG أو ملف PDF
+    st.markdown(
+        f'<div dir="{page_dir}" class="plant-section-heading">'
+        f'<span class="section-mark">📤</span>{html.escape(tr("export_sec"))}</div>',
+        unsafe_allow_html=True,
+    )
+    png_bytes, pdf_bytes = build_exportable_plant_card(
+        best_sp_raw=best_sp_raw,
+        best_prob=best_prob,
+        lang=LANG,
+        model_key=selected_model_key,
+        chemicals=tuple(chemicals or []),
+        plant_img_bytes=plant_img_bytes,
+        ref_img_url=ref_img_url or get_reference_photo_url(best_sp_raw),
+    )
+    safe_slug = best_sp.replace(" ", "_")
+    ex1, ex2 = st.columns(2, gap="medium")
+    with ex1:
+        st.download_button(
+            label=tr("export_png"),
+            data=png_bytes,
+            file_name=f"{safe_slug}_card.png",
+            mime="image/png",
+            key=f"dl_png_{key_prefix}_{safe_slug}",
+            use_container_width=True,
+        )
+    with ex2:
+        st.download_button(
+            label=tr("export_pdf"),
+            data=pdf_bytes,
+            file_name=f"{safe_slug}_card.pdf",
+            mime="application/pdf",
+            key=f"dl_pdf_{key_prefix}_{safe_slug}",
+            use_container_width=True,
+        )
+
 page_dir = "rtl" if LANG == "ar" else "ltr"
 active_sub = tr("sub_morocco_750") if selected_model_key == "morocco_750" else tr("sub_global_4001")
 
@@ -1496,18 +1924,26 @@ with mode_photo_tab:
         st.markdown(f'<div dir="{page_dir}"><h4>{tr("input")}</h4></div>', unsafe_allow_html=True)
         tab_up, tab_cam = st.tabs([tr("upload_tab"), tr("camera_tab")])
         with tab_up:
-            uploaded = st.file_uploader(
+            uploaded_files = st.file_uploader(
                 tr("upload"),
                 type=["jpg", "jpeg", "png", "webp", "jfif"],
+                accept_multiple_files=True,
                 label_visibility="collapsed"
+            )
+            st.markdown(
+                f'<div dir="{page_dir}" style="font-size:0.78rem;color:#94a3b8;margin-top:4px;">{html.escape(tr("multi_hint"))}</div>',
+                unsafe_allow_html=True,
             )
         with tab_cam:
             camera = st.camera_input(tr("capture"), label_visibility="collapsed")
-        img_source = uploaded or camera
 
-        working_image = None
-        if img_source:
-            base_image = ImageOps.exif_transpose(Image.open(img_source)).convert("RGB")
+        img_sources = list(uploaded_files) if uploaded_files else []
+        if camera is not None:
+            img_sources.append(camera)
+
+        working_images = []
+        if len(img_sources) == 1:
+            base_image = ImageOps.exif_transpose(Image.open(img_sources[0])).convert("RGB")
             enable_crop = st.checkbox(tr("crop_toggle"), value=False, key="enable_plant_crop")
 
             if enable_crop:
@@ -1523,15 +1959,15 @@ with mode_photo_tab:
                         aspect_ratio=None,
                         return_type="image",
                     )
-                    working_image = cropped_res.convert("RGB") if cropped_res is not None else base_image
+                    single_img = cropped_res.convert("RGB") if cropped_res is not None else base_image
                 else:
                     zoom_pct = st.slider(tr("crop_zoom_fallback"), min_value=40, max_value=100, value=75, step=5)
                     w, h = base_image.size
                     cw, ch = int(w * zoom_pct / 100.0), int(h * zoom_pct / 100.0)
                     left, top = (w - cw) // 2, (h - ch) // 2
-                    working_image = base_image.crop((left, top, left + cw, top + ch))
+                    single_img = base_image.crop((left, top, left + cw, top + ch))
                     prev_buf = _io.BytesIO()
-                    working_image.save(prev_buf, format="JPEG", quality=90)
+                    single_img.save(prev_buf, format="JPEG", quality=90)
                     prev_b64 = base64.b64encode(prev_buf.getvalue()).decode("utf-8")
                     st.markdown(f"""
                     <div class="preview-wrapper">
@@ -1540,9 +1976,9 @@ with mode_photo_tab:
                     </div>
                     """, unsafe_allow_html=True)
             else:
-                working_image = base_image
+                single_img = base_image
                 prev_buf = _io.BytesIO()
-                working_image.save(prev_buf, format="JPEG", quality=90)
+                single_img.save(prev_buf, format="JPEG", quality=90)
                 prev_b64 = base64.b64encode(prev_buf.getvalue()).decode("utf-8")
                 st.markdown(f"""
                 <div class="preview-wrapper">
@@ -1550,23 +1986,69 @@ with mode_photo_tab:
                   <img src="data:image/jpeg;base64,{prev_b64}" alt="Plant Preview" />
                 </div>
                 """, unsafe_allow_html=True)
+            working_images = [single_img]
+
+        elif len(img_sources) > 1:
+            thumbs_html = []
+            for src in img_sources[:6]:
+                im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
+                working_images.append(im)
+                t_buf = _io.BytesIO()
+                im.resize((220, 220)).save(t_buf, format="JPEG", quality=82)
+                t_b64 = base64.b64encode(t_buf.getvalue()).decode("utf-8")
+                thumbs_html.append(f'<img src="data:image/jpeg;base64,{t_b64}" alt="Plant Organ" />')
+            fusion_lbl = tr("fusion_ready").format(n=len(working_images))
+            st.markdown(
+                f'<div class="preview-wrapper" style="background:rgba(15,23,42,0.9);">'
+                f'<div style="color:#4ade80;font-size:0.84rem;font-weight:800;margin-bottom:4px;">{html.escape(fusion_lbl)}</div>'
+                f'<div class="multi-grid">{"".join(thumbs_html)}</div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+
+        GEO_OPTIONS = {
+            "all": tr("geo_all"),
+            "rif": tr("geo_rif"),
+            "atlantic_plains": tr("geo_atlantic"),
+            "middle_atlas": tr("geo_middle_atlas"),
+            "high_atlas": tr("geo_high_atlas"),
+            "souss": tr("geo_souss"),
+            "sahara": tr("geo_sahara"),
+        }
+        st.markdown(
+            f'<div dir="{page_dir}" style="font-size:0.83rem;font-weight:700;color:#a7f3d0;margin:8px 0 4px 0;">{html.escape(tr("geo_label"))}</div>',
+            unsafe_allow_html=True,
+        )
+        selected_geo_region = st.selectbox(
+            "GeoPriorRegion",
+            list(GEO_OPTIONS.keys()),
+            index=0,
+            format_func=lambda k: GEO_OPTIONS[k],
+            key="geo_prior_region_select",
+            label_visibility="collapsed",
+        )
 
         st.markdown("<div style='height:4px;'></div>", unsafe_allow_html=True)
         if st.button(tr("analyse"), key="analyse_btn", width="stretch"):
-            if working_image is None:
+            if not working_images:
                 st.warning(tr("upload_first"))
             else:
-                buf = _io.BytesIO()
-                working_image.save(buf, format="JPEG", quality=90)
-                st.session_state.img_bytes = buf.getvalue()
-
                 with st.spinner(tr("running")):
-                    top5, top1_idx, is_ood, max_prob, norm_entropy = predict_top5_active_model(working_image)
+                    top5, top1_idx, is_ood, max_prob, norm_entropy, best_img_idx = predict_top5_active_model(
+                        working_images, region_code=selected_geo_region
+                    )
+                    best_visual_img = working_images[best_img_idx]
+                    buf = _io.BytesIO()
+                    best_visual_img.save(buf, format="JPEG", quality=90)
+                    st.session_state.img_bytes = buf.getvalue()
+
                     st.session_state.top5 = top5
                     st.session_state.is_ood = is_ood
                     st.session_state.ood_override = False
                     st.session_state.feedback_sent = False
-                    st.session_state.gradcam_pair = generate_gradcam_overlay(working_image, top1_idx)
+                    st.session_state.used_geo_region = selected_geo_region
+                    st.session_state.used_fusion_count = len(working_images)
+                    st.session_state.gradcam_pair = generate_gradcam_overlay(best_visual_img, top1_idx)
 
                 with st.spinner(tr("fetching")):
                     st.session_state.chemicals = get_chemical_compounds(display_sci_name(top5[0][0]))
@@ -1593,6 +2075,17 @@ with mode_photo_tab:
                     st.session_state.ood_override = True
                     st.rerun()
             else:
+                boost_badges = []
+                if (st.session_state.used_fusion_count or 1) > 1:
+                    boost_badges.append(
+                        f'<span class="active-boost-pill">{html.escape(tr("fusion_badge").format(n=st.session_state.used_fusion_count))}</span>'
+                    )
+                if st.session_state.used_geo_region and st.session_state.used_geo_region != "all":
+                    geo_name_lbl = GEO_OPTIONS.get(st.session_state.used_geo_region, "")
+                    boost_badges.append(
+                        f'<span class="active-boost-pill">{html.escape(tr("geo_badge").format(reg=geo_name_lbl))}</span>'
+                    )
+
                 bars_parts = []
                 for idx, (sp_raw, prob) in enumerate(top5):
                     fill_cls = "bar-fill-top" if idx == 0 else "bar-fill-sub"
@@ -1605,9 +2098,11 @@ with mode_photo_tab:
                         f'</div>'
                     )
 
+                badges_row = f'<div>{"".join(boost_badges)}</div>' if boost_badges else ""
                 st.markdown(
                     f'<div class="model-card-primary" dir="{page_dir}">'
-                    f'<div style="font-size:1.15rem;font-weight:800;color:#f8fafc;margin-bottom:12px;">{tr("top5_title")}</div>'
+                    f'<div style="font-size:1.15rem;font-weight:800;color:#f8fafc;margin-bottom:8px;">{tr("top5_title")}</div>'
+                    f'{badges_row}'
                     f'{"".join(bars_parts)}'
                     f'</div>',
                     unsafe_allow_html=True,
@@ -1663,7 +2158,16 @@ with mode_photo_tab:
                                 unsafe_allow_html=True,
                             )
 
-                render_full_botanical_profile(best_sp_raw, best_prob, page_dir, st.session_state.chemicals or [])
+                top_ref_url = ref_photos[0][2] if ref_photos else ""
+                render_full_botanical_profile(
+                    best_sp_raw,
+                    best_prob,
+                    page_dir,
+                    st.session_state.chemicals or [],
+                    plant_img_bytes=st.session_state.img_bytes,
+                    ref_img_url=top_ref_url,
+                    key_prefix="photo",
+                )
 
                 st.markdown(
                     f'<div class="feedback-box" dir="{page_dir}">'
@@ -1805,7 +2309,15 @@ with mode_search_tab:
                 )
 
         chems_single = get_chemical_compounds(selected_sp)
-        render_full_botanical_profile(selected_sp, None, page_dir, chems_single)
+        render_full_botanical_profile(
+            selected_sp,
+            None,
+            page_dir,
+            chems_single,
+            plant_img_bytes=None,
+            ref_img_url=ref_url_single,
+            key_prefix="search",
+        )
 
 st.markdown(
     f'<div dir="{page_dir}" style="text-align:center;font-size:.86rem;color:#94a3b8;margin-top:36px;'
