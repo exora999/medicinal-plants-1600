@@ -6,9 +6,11 @@ import base64
 import io as _io
 import time
 import textwrap
+import re
 from pathlib import Path
 import numpy as np
 import pandas as pd
+import matplotlib
 import matplotlib.cm as cm
 import streamlit as st
 from PIL import Image, ImageOps, ImageDraw, ImageFont
@@ -1333,7 +1335,7 @@ def get_chemical_compounds(scientific_name: str):
         return []
 
 # ==========================================
-# تصدير بطاقة النبتة كصورة PNG وملف PDF
+# تصدير بطاقة النبتة كصورة PNG وملف PDF بخط عربي واضح
 # ==========================================
 _AR_FORMS = {
     "\u0621": ("\uFE80", "", "", ""),
@@ -1380,7 +1382,26 @@ _LAM_ALIF = {
     "\u0627": ("\uFEFB", "\uFEFC"),
 }
 
+_EMOJI_RE = re.compile(
+    "["
+    "\U0001F1E0-\U0001F1FF"
+    "\U0001F300-\U0001F9FF"
+    "\U0001FA00-\U0001FAFF"
+    "\U00002600-\U000027BF"
+    "\U0000FE00-\U0000FE0F"
+    "\u200d"
+    "]+",
+    flags=re.UNICODE,
+)
+
+def _strip_emojis_for_card(text: str) -> str:
+    if not text:
+        return ""
+    cleaned = _EMOJI_RE.sub("", str(text))
+    return re.sub(r"\s{2,}", " ", cleaned).strip()
+
 def _shape_text_for_pillow(text: str) -> str:
+    text = _strip_emojis_for_card(text)
     if not text:
         return ""
     has_ar = any("\u0600" <= ch <= "\u06FF" for ch in text)
@@ -1433,29 +1454,86 @@ def _shape_text_for_pillow(text: str) -> str:
         return "".join(reversed(out))
 
     tokens = text.split(" ")
-    shaped_tokens = []
+    runs = []
     for tok in tokens:
         if any("\u0600" <= c <= "\u06FF" for c in tok):
-            shaped_tokens.append(_shape_ar_word(tok))
+            runs.append(("AR", _shape_ar_word(tok)))
         else:
-            shaped_tokens.append(tok)
-    return " ".join(reversed(shaped_tokens))
+            if runs and runs[-1][0] == "LTR":
+                runs[-1] = ("LTR", runs[-1][1] + " " + tok)
+            else:
+                runs.append(("LTR", tok))
+    return " ".join(val for _, val in reversed(runs))
 
-def _load_card_font(size: int):
-    font_paths = [
-        "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "/usr/share/fonts/TTF/DejaVuSans.ttf",
-        "C:/Windows/Fonts/arial.ttf",
-        "/System/Library/Fonts/Supplemental/Arial.ttf",
-    ]
-    for fp in font_paths:
-        if Path(fp).exists():
+@st.cache_resource(show_spinner=False)
+def _ensure_arabic_font_files():
+    cache_dir = Path("/tmp/morocco_flora_fonts")
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    reg_target = cache_dir / "Tajawal-Regular.ttf"
+    bold_target = cache_dir / "Tajawal-Bold.ttf"
+
+    urls = {
+        reg_target: "https://raw.githubusercontent.com/google/fonts/main/ofl/tajawal/Tajawal-Regular.ttf",
+        bold_target: "https://raw.githubusercontent.com/google/fonts/main/ofl/tajawal/Tajawal-Bold.ttf",
+    }
+    for dest, url in urls.items():
+        if not dest.exists() or dest.stat().st_size < 20000:
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=6) as resp:
+                    data = resp.read()
+                if len(data) > 20000:
+                    dest.write_bytes(data)
+            except Exception:
+                pass
+    return str(reg_target) if reg_target.exists() else "", str(bold_target) if bold_target.exists() else ""
+
+def _load_card_font(size: int, bold: bool = False):
+    taj_reg, taj_bold = _ensure_arabic_font_files()
+    mpl_ttf_dir = Path(matplotlib.__file__).resolve().parent / "mpl-data" / "fonts" / "ttf"
+
+    candidates = []
+    if bold:
+        if taj_bold:
+            candidates.append(taj_bold)
+        if taj_reg:
+            candidates.append(taj_reg)
+        candidates.extend([
+            str(mpl_ttf_dir / "DejaVuSans-Bold.ttf"),
+            str(mpl_ttf_dir / "DejaVuSans.ttf"),
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "C:/Windows/Fonts/arialbd.ttf",
+        ])
+    else:
+        if taj_reg:
+            candidates.append(taj_reg)
+        candidates.extend([
+            str(mpl_ttf_dir / "DejaVuSans.ttf"),
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "C:/Windows/Fonts/arial.ttf",
+        ])
+
+    for fp in candidates:
+        if fp and Path(fp).exists():
             try:
                 return ImageFont.truetype(fp, size=size)
             except Exception:
                 pass
-    return ImageFont.load_default()
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
+
+def _draw_aligned_text(draw: ImageDraw.ImageDraw, x_left: int, x_right: int, y: int, text: str, font, fill: str, is_rtl: bool, shape: bool = True):
+    rendered = _shape_text_for_pillow(text) if shape else _strip_emojis_for_card(text)
+    if not rendered:
+        return
+    if is_rtl:
+        w = draw.textlength(rendered, font=font)
+        draw.text((max(x_left, x_right - w), y), rendered, fill=fill, font=font)
+    else:
+        draw.text((x_left, y), rendered, fill=fill, font=font)
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def build_exportable_plant_card(
@@ -1467,6 +1545,7 @@ def build_exportable_plant_card(
     plant_img_bytes: bytes = None,
     ref_img_url: str = ""
 ):
+    is_rtl = (lang == "ar")
     best_sp = display_sci_name(best_sp_raw)
     info = species_lookup.get(best_sp) or species_lookup.get(best_sp_raw, {})
 
@@ -1513,24 +1592,24 @@ def build_exportable_plant_card(
         "souss": {"ar": "سوس ماسة", "fr": "Souss-Massa", "en": "Souss-Massa"},
         "sahara": {"ar": "الصحراء المغربية", "fr": "Sahara", "en": "Sahara"},
     }
-    regions_str = ", ".join(reg_names[r][lang] for r in reg_names if r in active_regions) or "—"
+    regions_str = " - ".join(reg_names[r][lang] for r in reg_names if r in active_regions) or "—"
 
-    W, H = 920, 1180
+    W, H = 1000, 1280
     card = Image.new("RGB", (W, H), "#071120")
     draw = ImageDraw.Draw(card)
 
-    f_title = _load_card_font(30)
-    f_sub = _load_card_font(18)
-    f_sci = _load_card_font(26)
-    f_sec = _load_card_font(19)
-    f_body = _load_card_font(17)
-    f_small = _load_card_font(14)
+    f_title = _load_card_font(32, bold=True)
+    f_sub = _load_card_font(20, bold=False)
+    f_sci = _load_card_font(28, bold=True)
+    f_sec = _load_card_font(21, bold=True)
+    f_body = _load_card_font(19, bold=False)
+    f_small = _load_card_font(16, bold=False)
 
     # Header
-    draw.rounded_rectangle([28, 24, W - 28, 126], radius=22, fill="#064e3b", outline="#34d399", width=2)
-    draw.text((54, 42), "Morocco Flora AI", fill="#ffffff", font=f_title)
-    sub_model = MODELS[model_key][lang]
-    draw.text((54, 84), _shape_text_for_pillow(sub_model), fill="#a7f3d0", font=f_sub)
+    draw.rounded_rectangle([32, 26, W - 32, 134], radius=22, fill="#064e3b", outline="#34d399", width=2)
+    _draw_aligned_text(draw, 58, W - 58, 40, "Morocco Flora AI", f_title, "#ffffff", is_rtl=False, shape=False)
+    sub_model = _strip_emojis_for_card(MODELS[model_key][lang])
+    _draw_aligned_text(draw, 58, W - 58, 86, sub_model, f_sub, "#a7f3d0", is_rtl=is_rtl, shape=True)
 
     # Plant Thumbnail
     thumb = None
@@ -1547,61 +1626,80 @@ def build_exportable_plant_card(
         except Exception:
             thumb = None
 
-    draw.rounded_rectangle([28, 146, W - 28, 412], radius=20, fill="#0f172a", outline="#334155", width=2)
+    draw.rounded_rectangle([32, 154, W - 32, 434], radius=20, fill="#0f172a", outline="#334155", width=2)
+    img_x = (W - 292) if is_rtl else 52
     if thumb is not None:
-        thumb_fit = ImageOps.fit(thumb, (230, 230), method=Image.Resampling.LANCZOS)
-        card.paste(thumb_fit, (48, 164))
+        thumb_fit = ImageOps.fit(thumb, (240, 240), method=Image.Resampling.LANCZOS)
+        card.paste(thumb_fit, (img_x, 174))
     else:
-        draw.rounded_rectangle([48, 164, 278, 394], radius=14, fill="#1e293b", outline="#4ade80", width=1)
-        draw.text((115, 268), "Flora AI", fill="#6ee7b7", font=f_sec)
+        draw.rounded_rectangle([img_x, 174, img_x + 240, 414], radius=14, fill="#1e293b", outline="#4ade80", width=1)
+        draw.text((img_x + 75, 282), "Flora AI", fill="#6ee7b7", font=f_sec)
 
-    tx = 304
-    draw.text((tx, 164), best_sp, fill="#4ade80", font=f_sci)
-    draw.text((tx, 206), _shape_text_for_pillow(f"{TEXT[lang]['common']}: {common_txt}"), fill="#f8fafc", font=f_body)
-    draw.text((tx, 242), _shape_text_for_pillow(f"{TEXT[lang]['vernacular']}: {vern_txt}"), fill="#fde68a", font=f_body)
-    draw.text((tx, 278), _shape_text_for_pillow(f"{TEXT[lang]['family']}: {fam_txt}"), fill="#cbd5e1", font=f_body)
+    info_left = 56 if is_rtl else 318
+    info_right = (W - 318) if is_rtl else (W - 56)
+
+    _draw_aligned_text(draw, info_left, info_right, 174, best_sp, f_sci, "#4ade80", is_rtl=is_rtl, shape=False)
+    _draw_aligned_text(
+        draw, info_left, info_right, 222,
+        f"{_strip_emojis_for_card(TEXT[lang]['common'])}: {common_txt}",
+        f_body, "#f8fafc", is_rtl=is_rtl, shape=True
+    )
+    _draw_aligned_text(
+        draw, info_left, info_right, 262,
+        f"{_strip_emojis_for_card(TEXT[lang]['vernacular'])}: {vern_txt}",
+        f_body, "#fde68a", is_rtl=is_rtl, shape=True
+    )
+    _draw_aligned_text(
+        draw, info_left, info_right, 302,
+        f"{_strip_emojis_for_card(TEXT[lang]['family'])}: {fam_txt}",
+        f_body, "#cbd5e1", is_rtl=is_rtl, shape=True
+    )
     rating_line = f"Medicinal: {med_r}/5   |   Edibility: {edib_r}/5"
     if best_prob is not None:
         rating_line += f"   |   Top-1: {best_prob*100:.1f}%"
-    draw.text((tx, 316), rating_line, fill="#6ee7b7", font=f_body)
+    _draw_aligned_text(draw, info_left, info_right, 344, rating_line, f_body, "#6ee7b7", is_rtl=is_rtl, shape=False)
 
     # Safety Banner
-    y = 432
+    y = 454
     if is_toxic:
-        draw.rounded_rectangle([28, y, W - 28, y + 66], radius=16, fill="#7f1d1d", outline="#f87171", width=2)
-        draw.text((50, y + 20), _shape_text_for_pillow(TEXT[lang]["toxic_banner"]), fill="#fef2f2", font=f_sec)
+        draw.rounded_rectangle([32, y, W - 32, y + 70], radius=16, fill="#7f1d1d", outline="#f87171", width=2)
+        _draw_aligned_text(draw, 56, W - 56, y + 20, _strip_emojis_for_card(TEXT[lang]["toxic_banner"]), f_sec, "#fef2f2", is_rtl=is_rtl, shape=True)
     else:
-        draw.rounded_rectangle([28, y, W - 28, y + 66], radius=16, fill="#064e3b", outline="#34d399", width=2)
-        draw.text((50, y + 20), _shape_text_for_pillow(TEXT[lang]["safe_banner"]), fill="#a7f3d0", font=f_body)
+        draw.rounded_rectangle([32, y, W - 32, y + 70], radius=16, fill="#064e3b", outline="#34d399", width=2)
+        _draw_aligned_text(draw, 56, W - 56, y + 21, _strip_emojis_for_card(TEXT[lang]["safe_banner"]), f_body, "#a7f3d0", is_rtl=is_rtl, shape=True)
 
     # Distribution & Native Range
-    y = 518
-    draw.rounded_rectangle([28, y, W - 28, y + 148], radius=18, fill="#0f172a", outline="#334155", width=2)
-    draw.text((50, y + 16), _shape_text_for_pillow(TEXT[lang]["map_title"]), fill="#6ee7b7", font=f_sec)
-    draw.text((50, y + 52), _shape_text_for_pillow(f"{TEXT[lang]['map_regions_lbl']} {regions_str}"), fill="#f1f5f9", font=f_body)
-    wrapped_range = textwrap.wrap(range_txt, width=68)[:2]
+    y = 544
+    draw.rounded_rectangle([32, y, W - 32, y + 162], radius=18, fill="#0f172a", outline="#334155", width=2)
+    _draw_aligned_text(draw, 56, W - 56, y + 16, _strip_emojis_for_card(TEXT[lang]["map_title"]), f_sec, "#6ee7b7", is_rtl=is_rtl, shape=True)
+    _draw_aligned_text(
+        draw, 56, W - 56, y + 54,
+        f"{_strip_emojis_for_card(TEXT[lang]['map_regions_lbl'])} {regions_str}",
+        f_body, "#f1f5f9", is_rtl=is_rtl, shape=True
+    )
+    wrapped_range = textwrap.wrap(_strip_emojis_for_card(range_txt), width=66)[:2]
     for idx_r, rline in enumerate(wrapped_range):
-        draw.text((50, y + 86 + idx_r * 26), _shape_text_for_pillow(rline), fill="#cbd5e1", font=f_small)
+        _draw_aligned_text(draw, 56, W - 56, y + 92 + idx_r * 28, rline, f_small, "#cbd5e1", is_rtl=is_rtl, shape=True)
 
     # Medicinal Properties
-    y = 686
-    draw.rounded_rectangle([28, y, W - 28, y + 260], radius=18, fill="#0f172a", outline="#334155", width=2)
-    draw.text((50, y + 16), _shape_text_for_pillow(TEXT[lang]["properties"]), fill="#6ee7b7", font=f_sec)
-    wrapped_props = textwrap.wrap(props_txt, width=66)[:7]
+    y = 726
+    draw.rounded_rectangle([32, y, W - 32, y + 286], radius=18, fill="#0f172a", outline="#334155", width=2)
+    _draw_aligned_text(draw, 56, W - 56, y + 16, _strip_emojis_for_card(TEXT[lang]["properties"]), f_sec, "#6ee7b7", is_rtl=is_rtl, shape=True)
+    wrapped_props = textwrap.wrap(_strip_emojis_for_card(props_txt), width=64)[:7]
     for idx_p, pline in enumerate(wrapped_props):
-        draw.text((50, y + 54 + idx_p * 27), _shape_text_for_pillow(pline), fill="#f1f5f9", font=f_body)
+        _draw_aligned_text(draw, 56, W - 56, y + 56 + idx_p * 30, pline, f_body, "#f1f5f9", is_rtl=is_rtl, shape=True)
 
-    # Chemical Compounds
-    y = 966
-    draw.rounded_rectangle([28, y, W - 28, y + 125], radius=18, fill="#0f172a", outline="#334155", width=2)
-    draw.text((50, y + 14), _shape_text_for_pillow(TEXT[lang]["chemicals"]), fill="#38bdf8", font=f_sec)
-    chem_str = "  •  ".join(chemicals[:4]) if chemicals else "—"
-    wrapped_chem = textwrap.wrap(chem_str, width=72)[:2]
+    # Chemical Compounds (Always LTR scientific names)
+    y = 1032
+    draw.rounded_rectangle([32, y, W - 32, y + 136], radius=18, fill="#0f172a", outline="#334155", width=2)
+    _draw_aligned_text(draw, 56, W - 56, y + 16, _strip_emojis_for_card(TEXT[lang]["chemicals"]), f_sec, "#38bdf8", is_rtl=is_rtl, shape=True)
+    chem_str = "  |  ".join(chemicals[:4]) if chemicals else "—"
+    wrapped_chem = textwrap.wrap(chem_str, width=74)[:2]
     for idx_c, cline in enumerate(wrapped_chem):
-        draw.text((50, y + 50 + idx_c * 26), cline, fill="#bae6fd", font=f_small)
+        _draw_aligned_text(draw, 56, W - 56, y + 54 + idx_c * 28, cline, f_small, "#bae6fd", is_rtl=False, shape=False)
 
     # Footer
-    draw.text((50, 1118), _shape_text_for_pillow(TEXT[lang]["footer_disclaimer"]), fill="#94a3b8", font=f_small)
+    _draw_aligned_text(draw, 56, W - 56, 1196, _strip_emojis_for_card(TEXT[lang]["footer_disclaimer"]), f_small, "#94a3b8", is_rtl=is_rtl, shape=True)
 
     png_buf = _io.BytesIO()
     card.save(png_buf, format="PNG")
