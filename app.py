@@ -882,9 +882,11 @@ def prepare_species_dataframe(csv_path: str):
             lookup[display_sci_name(cname)] = row_dict
 
     search_cols = [
-        "scientific_name", "class_name", "Common Name", "common_name", "common_name_en", "common_name_fr",
+        "scientific_name", "class_name", "Common Name", "common_name",
+        "common_name_en", "common_name_fr", "common_name_ar",
         "Family", "family", "moroccan_vernacular_name", "covid_vernacular",
-        "therapeutic_use_morocco", "Medicinal Properties", "medicinal_uses", "Native Range"
+        "therapeutic_use_morocco", "Medicinal Properties", "medicinal_uses",
+        "native_range", "Native Range", "description"
     ]
     existing_cols = [c for c in search_cols if c in df.columns]
 
@@ -998,7 +1000,7 @@ def infer_morocco_regions(info: dict, is_morocco_model: bool):
     sahara_doc = is_truthy(info.get("documented_in_morocco_sahara", False))
     covid_doc = is_truthy(info.get("documented_in_morocco_national_covid", False))
     found_ma = is_truthy(info.get("found_in_morocco", False))
-    native_range = clean_val(info.get("Native Range"), "").lower()
+    native_range = (clean_val(info.get("native_range"), "") or clean_val(info.get("Native Range"), "")).lower()
     use_mor = clean_val(info.get("therapeutic_use_morocco"), "").lower()
 
     regions = set()
@@ -1325,14 +1327,20 @@ def render_full_botanical_profile(best_sp_raw: str, best_prob: float, page_dir: 
             vernacular_parts.append(f"{v_c} (وطني)")
     vernacular_str = " | ".join(vernacular_parts) if vernacular_parts else "—"
 
-    common_raw = clean_val(
-        info.get("Common Name")
-        or info.get("common_name")
-        or (info.get("common_name_fr") if LANG == "fr" else info.get("common_name_en"))
-        or info.get("common_name_en")
-        or info.get("common_name_fr")
+    ar_name = clean_val(info.get("common_name_ar"), "")
+    fr_name = clean_val(info.get("common_name_fr"), "")
+    en_name = (
+        clean_val(info.get("common_name_en"), "")
+        or clean_val(info.get("Common Name"), "")
+        or clean_val(info.get("common_name"), "")
     )
-    common_tr = translate_botanical_text(common_raw, LANG) if common_raw != "—" else "—"
+    if LANG == "ar" and ar_name:
+        common_tr = ar_name
+    elif LANG == "fr" and fr_name:
+        common_tr = fr_name
+    else:
+        common_raw = en_name or fr_name or ar_name or "—"
+        common_tr = translate_botanical_text(common_raw, LANG) if common_raw != "—" else "—"
     fam_val = clean_val(info.get("Family") or info.get("family"))
 
     id_c1, id_c2 = st.columns(2, gap="medium")
@@ -1423,7 +1431,8 @@ def render_full_botanical_profile(best_sp_raw: str, best_prob: float, page_dir: 
     med_r = clean_val(info.get("Medicinal Rating"))
     edib_r = clean_val(info.get("Edibility Rating"))
     default_range = "Morocco & Mediterranean / North African Flora" if selected_model_key == "morocco_750" else "—"
-    range_val = translate_botanical_text(clean_val(info.get("Native Range"), default_range), LANG)
+    raw_range = clean_val(info.get("native_range"), "") or clean_val(info.get("Native Range"), "") or default_range
+    range_val = translate_botanical_text(raw_range, LANG)
     props_val = translate_botanical_text(clean_val(info.get("Medicinal Properties") or info.get("medicinal_uses")), LANG)
 
     p_c1, p_c2 = st.columns(2, gap="medium")
@@ -1762,7 +1771,15 @@ with mode_search_tab:
             v1 = clean_val(row.get("moroccan_vernacular_name"), "")
             v2 = clean_val(row.get("covid_vernacular"), "")
             vern = " / ".join(dict.fromkeys([v for v in (v1, v2) if v]))
-            lbl = f"{sp_name}  —  🇲🇦 {vern}" if vern else sp_name
+            ar_common = clean_val(row.get("common_name_ar"), "") if LANG == "ar" else ""
+            if vern and ar_common and ar_common not in vern:
+                lbl = f"{sp_name}  —  🇲🇦 {vern} ({ar_common})"
+            elif vern:
+                lbl = f"{sp_name}  —  🇲🇦 {vern}"
+            elif ar_common:
+                lbl = f"{sp_name}  —  {ar_common}"
+            else:
+                lbl = sp_name
             display_options.append(lbl)
             label_to_sp[lbl] = sp_name
 
