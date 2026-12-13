@@ -4,6 +4,7 @@ import json
 import html
 import urllib.request
 import urllib.error
+import urllib.parse
 import pandas as pd
 import streamlit as st
 
@@ -17,8 +18,8 @@ ASSISTANT_TEXT = {
         "input_placeholder": "اكتب سؤالك حول النباتات هنا (مثال: ما هي فوائد أزير وطريقة تحضيره؟)...",
         "clear_btn": "🗑️ مسح المحادثة",
         "thinking": "🌿 جارٍ صياغة الإجابة العلمية...",
-        "no_api_warn": "⚠️ لم يتم العثور على مفتاح API (GEMINI_API_KEY أو GROQ_API_KEY) في إعدادات التطبيق (Secrets). أضف المفتاح لتفعيل الإجابات الذكية الكاملة.",
-        "api_err": "⚠️ تعذر الاتصال بخادم الذكاء الاصطناعي حالياً. يرجى المحاولة مرة أخرى بعد لحظات.",
+        "no_api_warn": "⚠️ لم يتم العثور على مفتاح API (`GEMINI_API_KEY` أو `GROQ_API_KEY`) في إعدادات Streamlit Secrets.",
+        "api_err": "⚠️ تعذر الاتصال بخادم الذكاء الاصطناعي حالياً.",
         "q1_plant": "💊 ما هي الفوائد الطبية والاستعمالات التقليدية لهذه النبتة؟",
         "q2_plant": "🧪 ما هي أهم مركباتها الكيميائية الفعالة؟",
         "q3_plant": "⚠️ هل لها أضرار جانبية أو موانع استعمال؟",
@@ -37,8 +38,8 @@ ASSISTANT_TEXT = {
         "input_placeholder": "Posez votre question sur les plantes ici (ex. Quels sont les bienfaits du romarin ?)...",
         "clear_btn": "🗑️ Effacer la discussion",
         "thinking": "🌿 Rédaction de la réponse botanique...",
-        "no_api_warn": "⚠️ Aucune clé API (GEMINI_API_KEY ou GROQ_API_KEY) détectée dans Streamlit Secrets.",
-        "api_err": "⚠️ Impossible de joindre le serveur IA pour le moment. Veuillez réessayer.",
+        "no_api_warn": "⚠️ Aucune clé API (`GEMINI_API_KEY` ou `GROQ_API_KEY`) détectée dans Streamlit Secrets.",
+        "api_err": "⚠️ Impossible de joindre le serveur IA pour le moment.",
         "q1_plant": "💊 Quels sont les bienfaits médicinaux de cette plante ?",
         "q2_plant": "🧪 Quels sont ses principaux composés chimiques actifs ?",
         "q3_plant": "⚠️ Existe-t-il des risques de toxicité ou contre-indications ?",
@@ -57,8 +58,8 @@ ASSISTANT_TEXT = {
         "input_placeholder": "Ask your plant-related question here (e.g., What are the benefits of rosemary?)...",
         "clear_btn": "🗑️ Clear Chat",
         "thinking": "🌿 Generating detailed botanical response...",
-        "no_api_warn": "⚠️ No API key (GEMINI_API_KEY or GROQ_API_KEY) found in Streamlit Secrets.",
-        "api_err": "⚠️ Could not reach the AI service right now. Please try again shortly.",
+        "no_api_warn": "⚠️ No API key (`GEMINI_API_KEY` or `GROQ_API_KEY`) found in Streamlit Secrets.",
+        "api_err": "⚠️ Could not reach the AI service right now.",
         "q1_plant": "💊 What are the medicinal benefits and traditional uses of this plant?",
         "q2_plant": "🧪 What are its main active chemical compounds?",
         "q3_plant": "⚠️ Are there any toxicity risks or contraindications?",
@@ -195,17 +196,31 @@ def _retrieve_relevant_db_context(query: str, species_df: pd.DataFrame, species_
 
     return "\n\n---\n\n".join(blocks)
 
+def _clean_secret_val(val) -> str:
+    if not val:
+        return ""
+    return str(val).strip().strip('"').strip("'").strip()
+
 def _get_api_keys():
     gemini_key = ""
     groq_key = ""
     try:
-        gemini_key = st.secrets.get("GEMINI_API_KEY", "") or st.secrets.get("GOOGLE_API_KEY", "")
-        groq_key = st.secrets.get("GROQ_API_KEY", "")
+        for k in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "gemini_api_key", "google_api_key"):
+            if k in st.secrets and st.secrets[k]:
+                gemini_key = _clean_secret_val(st.secrets[k])
+                break
+        for k in ("GROQ_API_KEY", "groq_api_key"):
+            if k in st.secrets and st.secrets[k]:
+                groq_key = _clean_secret_val(st.secrets[k])
+                break
     except Exception:
         pass
-    gemini_key = gemini_key or os.environ.get("GEMINI_API_KEY", "") or os.environ.get("GOOGLE_API_KEY", "")
-    groq_key = groq_key or os.environ.get("GROQ_API_KEY", "")
-    return str(gemini_key).strip(), str(groq_key).strip()
+
+    if not gemini_key:
+        gemini_key = _clean_secret_val(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
+    if not groq_key:
+        groq_key = _clean_secret_val(os.environ.get("GROQ_API_KEY"))
+    return gemini_key, groq_key
 
 def _build_system_prompt(lang: str, db_context: str, fixed_species: str = "") -> str:
     lang_instruction = {
@@ -220,7 +235,7 @@ def _build_system_prompt(lang: str, db_context: str, fixed_species: str = "") ->
         "You are FloraMind AI, an expert botanical, phytochemical, and Moroccan ethnobotanical AI assistant inside the 'Morocco Flora AI' platform.\n\n"
         "STRICT DOMAIN RULE (CRITICAL):\n"
         "- You MUST ONLY answer questions related to plants, trees, herbs, flowers, botany, plant taxonomy, phytochemistry, medicinal plants, traditional herbal remedies, plant toxicity, agriculture, and plant care.\n"
-        "- If the user asks ANY question outside the plant/botanical domain (such as programming, code, math, general chat, politics, sports, movies, cooking non-plant recipes, or unrelated topics), you MUST refuse politely by replying ONLY with this exact message and nothing else:\n"
+        "- If the user asks ANY question outside the plant/botanical domain (such as greetings alone without plant context, programming, code, math, general chat, politics, sports, movies, or unrelated topics), you MUST refuse politely by replying ONLY with this exact message and nothing else:\n"
         f"{out_of_scope_msg}\n"
         "- NEVER output programming code, JSON, HTML tags, or model attribution footers.\n\n"
         "COMPLETENESS & QUALITY RULE (CRITICAL):\n"
@@ -239,7 +254,7 @@ def _build_system_prompt(lang: str, db_context: str, fixed_species: str = "") ->
 
     return prompt
 
-def _call_gemini_rest(api_key: str, system_prompt: str, messages: list) -> str:
+def _call_gemini_rest(api_key: str, system_prompt: str, messages: list):
     contents = []
     for m in messages[-8:]:
         role = "user" if m["role"] == "user" else "model"
@@ -259,8 +274,24 @@ def _call_gemini_rest(api_key: str, system_prompt: str, messages: list) -> str:
         }
     }
 
-    for model_name in ("gemini-2.5-flash", "gemini-2.0-flash"):
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+    encoded_key = urllib.parse.quote(api_key, safe="")
+    if api_key.startswith("AQ."):
+        endpoints = [
+            f"https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key={encoded_key}",
+            f"https://aiplatform.googleapis.com/v1beta1/publishers/google/models/gemini-2.5-flash:generateContent?key={encoded_key}",
+            f"https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash-lite:generateContent?key={encoded_key}",
+            f"https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.0-flash:generateContent?key={encoded_key}",
+            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={encoded_key}",
+        ]
+    else:
+        endpoints = [
+            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={encoded_key}",
+            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key={encoded_key}",
+            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={encoded_key}",
+        ]
+
+    last_error = ""
+    for url in endpoints:
         req = urllib.request.Request(
             url,
             data=json.dumps(payload).encode("utf-8"),
@@ -275,12 +306,22 @@ def _call_gemini_rest(api_key: str, system_prompt: str, messages: list) -> str:
                 parts = candidates[0].get("content", {}).get("parts", [])
                 answer = "".join(p.get("text", "") for p in parts).strip()
                 if answer:
-                    return answer
-        except Exception:
-            continue
-    return ""
+                    return answer, ""
+            last_error = "Gemini: Empty response"
+        except urllib.error.HTTPError as e:
+            try:
+                err_json = json.loads(e.read().decode("utf-8", errors="ignore"))
+                detail = err_json.get("error", {}).get("message", str(e))
+            except Exception:
+                detail = str(e)
+            last_error = f"HTTP {e.code}: {detail}"
+            if e.code in (401, 403):
+                break
+        except Exception as e:
+            last_error = str(e)
+    return "", last_error
 
-def _call_groq_rest(api_key: str, system_prompt: str, messages: list) -> str:
+def _call_groq_rest(api_key: str, system_prompt: str, messages: list):
     chat_msgs = [{"role": "system", "content": system_prompt}]
     for m in messages[-8:]:
         chat_msgs.append({
@@ -302,7 +343,7 @@ def _call_groq_rest(api_key: str, system_prompt: str, messages: list) -> str:
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
-            "User-Agent": "MoroccoFloraAI/1.0"
+            "User-Agent": "MoroccoFloraAI/2.1"
         },
         method="POST"
     )
@@ -313,10 +354,17 @@ def _call_groq_rest(api_key: str, system_prompt: str, messages: list) -> str:
         if choices:
             answer = choices[0].get("message", {}).get("content", "").strip()
             if answer:
-                return answer
-    except Exception:
-        pass
-    return ""
+                return answer, ""
+        return "", "Groq: Empty response"
+    except urllib.error.HTTPError as e:
+        try:
+            err_json = json.loads(e.read().decode("utf-8", errors="ignore"))
+            detail = err_json.get("error", {}).get("message", str(e))
+        except Exception:
+            detail = str(e)
+        return "", f"Groq HTTP {e.code}: {detail}"
+    except Exception as e:
+        return "", f"Groq: {str(e)}"
 
 def _generate_assistant_reply(
     user_query: str,
@@ -340,13 +388,25 @@ def _generate_assistant_reply(
     )
     system_prompt = _build_system_prompt(lang=lang, db_context=db_context, fixed_species=fixed_species)
 
+    errors = []
     reply = ""
     if gemini_key:
-        reply = _call_gemini_rest(gemini_key, system_prompt, history)
+        reply, g_err = _call_gemini_rest(gemini_key, system_prompt, history)
+        if g_err:
+            errors.append(g_err)
     if not reply and groq_key:
-        reply = _call_groq_rest(groq_key, system_prompt, history)
+        reply, q_err = _call_groq_rest(groq_key, system_prompt, history)
+        if q_err:
+            errors.append(q_err)
+
     if not reply:
-        return _t(lang, "api_err")
+        err_details = " | ".join(errors) if errors else "Unknown network error"
+        return (
+            f"{_t(lang, 'api_err')}\n\n"
+            f'<div dir="ltr" style="font-size:0.8rem;color:#fca5a5;background:rgba(127,29,29,0.35);'
+            f'border:1px solid rgba(248,113,113,0.4);border-radius:10px;padding:8px 12px;margin-top:6px;">'
+            f'Details: {html.escape(err_details)}</div>'
+        )
 
     reply = re.sub(r"```[\s\S]*?```", "", reply).strip()
     return reply
@@ -372,31 +432,34 @@ def _render_chat_interface(
             if st.button(qp, key=f"{widget_prefix}_qp_{idx}", use_container_width=True):
                 triggered_prompt = qp
 
-    for msg in st.session_state[chat_state_key]:
-        avatar = "🧑" if msg["role"] == "user" else "🌿"
-        with st.chat_message(msg["role"], avatar=avatar):
-            st.markdown(f'<div dir="{page_dir}">{msg["content"]}</div>', unsafe_allow_html=True)
+    chat_container = st.container()
+    with chat_container:
+        for msg in st.session_state[chat_state_key]:
+            avatar = "🧑" if msg["role"] == "user" else "🌿"
+            with st.chat_message(msg["role"], avatar=avatar):
+                st.markdown(f'<div dir="{page_dir}">{msg["content"]}</div>', unsafe_allow_html=True)
 
     user_input = st.chat_input(_t(lang, "input_placeholder"), key=f"{widget_prefix}_input")
     active_question = triggered_prompt or user_input
 
     if active_question:
         st.session_state[chat_state_key].append({"role": "user", "content": active_question})
-        with st.chat_message("user", avatar="🧑"):
-            st.markdown(f'<div dir="{page_dir}">{html.escape(active_question)}</div>', unsafe_allow_html=True)
+        with chat_container:
+            with st.chat_message("user", avatar="🧑"):
+                st.markdown(f'<div dir="{page_dir}">{html.escape(active_question)}</div>', unsafe_allow_html=True)
 
-        with st.chat_message("assistant", avatar="🌿"):
-            with st.spinner(_t(lang, "thinking")):
-                answer = _generate_assistant_reply(
-                    user_query=active_question,
-                    history=st.session_state[chat_state_key],
-                    lang=lang,
-                    species_df=species_df,
-                    species_lookup=species_lookup,
-                    aliases_map=aliases_map,
-                    fixed_species=fixed_species
-                )
-            st.markdown(f'<div dir="{page_dir}">{answer}</div>', unsafe_allow_html=True)
+            with st.chat_message("assistant", avatar="🌿"):
+                with st.spinner(_t(lang, "thinking")):
+                    answer = _generate_assistant_reply(
+                        user_query=active_question,
+                        history=st.session_state[chat_state_key],
+                        lang=lang,
+                        species_df=species_df,
+                        species_lookup=species_lookup,
+                        aliases_map=aliases_map,
+                        fixed_species=fixed_species
+                    )
+                st.markdown(f'<div dir="{page_dir}">{answer}</div>', unsafe_allow_html=True)
 
         st.session_state[chat_state_key].append({"role": "assistant", "content": answer})
         if triggered_prompt:
