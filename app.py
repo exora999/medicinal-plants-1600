@@ -2390,7 +2390,7 @@ with mode_search_tab:
                 st.markdown(
                     f'<div class="ref-card">'
                     f'<img src="{html.escape(ref_url_single)}" style="height:230px;" alt="{html.escape(selected_sp)}"/>'
-                    f'<div class="ref-caption" dir="ltr"><i>{html.escape(selected_sp)}</i> (iNaturalist / Wikipedia Reference)</div>'
+                    f'<div class="ref-caption" dir="ltr"><i>{html.escape(selected_sp)} V2.4</i> (iNaturalist / Wikipedia Reference)</div>'
                     f'</div>',
                     unsafe_allow_html=True,
                 )
