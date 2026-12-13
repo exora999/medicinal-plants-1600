@@ -121,6 +121,14 @@ TEXT = {
         "safe_banner": "✅ No toxicity alerts recorded in integrated Moroccan or PFAF records.",
         "chemicals": "Chemical Compounds (PubChem)",
         "chem_note": "Chemical compound names are kept in their standard scientific form.",
+        "chat_title": "🤖 Botanical AI Assistant (Ask about this plant)",
+        "chat_welcome": "Ask me anything about **{sp}** — traditional Moroccan uses, safety warnings, regions in Morocco, or active chemical compounds.",
+        "chat_placeholder": "Ask a question about this plant (in English, Français, العربية, or Darija)...",
+        "chat_send": "Send ➔",
+        "chat_clear": "🗑️ Clear Chat",
+        "chat_q1": "🌿 Traditional & medicinal uses?",
+        "chat_q2": "⚠️ Is this plant toxic or unsafe?",
+        "chat_q3": "🗺️ Where does it grow in Morocco?",
         "export_sec": "📤 Share & Export Botanical Card",
         "export_png": "🖼️ Download Card as Image (PNG)",
         "export_pdf": "📄 Download Card as PDF",
@@ -137,7 +145,7 @@ TEXT = {
         "save_error": "Error saving feedback: ",
         "ready": "Ready to Analyse",
         "ready_help": "Upload or capture one or more plant photos and click <b>Analyse Plant</b>",
-        "footer_disclaimer": "⚠️ This model can make mistakes. Please verify its answers and double-check important botanical or medical information. V2.4"
+        "footer_disclaimer": "⚠️ This model can make mistakes. Please verify its answers and double-check important botanical or medical information."
     },
     "fr": {
         "hero": "Morocco Flora AI",
@@ -209,6 +217,14 @@ TEXT = {
         "safe_banner": "✅ Aucune alerte de toxicité enregistrée dans les bases marocaines ou PFAF.",
         "chemicals": "Composés chimiques (PubChem)",
         "chem_note": "Les noms des composés chimiques sont conservés sous leur forme scientifique normalisée.",
+        "chat_title": "🤖 Assistant Botanique IA (Discuter de cette plante)",
+        "chat_welcome": "Posez vos questions sur **{sp}** — usages traditionnels au Maroc, précautions de toxicité, répartition ou composés chimiques.",
+        "chat_placeholder": "Posez une question sur cette plante (Français, العربية, Darija, English)...",
+        "chat_send": "Envoyer ➔",
+        "chat_clear": "🗑️ Effacer",
+        "chat_q1": "🌿 Usages traditionnels et médicinaux ?",
+        "chat_q2": "⚠️ Cette plante présente-t-elle une toxicité ?",
+        "chat_q3": "🗺️ Où pousse-t-elle au Maroc ?",
         "export_sec": "📤 Partager & Exporter la Fiche Botanique",
         "export_png": "🖼️ Télécharger la fiche en Image (PNG)",
         "export_pdf": "📄 Télécharger la fiche en PDF",
@@ -225,7 +241,7 @@ TEXT = {
         "save_error": "Erreur lors de l’enregistrement : ",
         "ready": "Prêt à analyser",
         "ready_help": "Importez une ou plusieurs photos de plante puis cliquez sur <b>Analyser la plante</b>",
-        "footer_disclaimer": "⚠️ Ce modèle peut commettre des erreurs. Veuillez vérifier ses réponses avant de vous y fier. V2.4"
+        "footer_disclaimer": "⚠️ Ce modèle peut commettre des erreurs. Veuillez vérifier ses réponses avant de vous y fier."
     },
     "ar": {
         "hero": "نظام التعرّف على النباتات",
@@ -297,6 +313,14 @@ TEXT = {
         "safe_banner": "✅ لا توجد تنبيهات سمية مسجلة في السجلات المغربية أو PFAF.",
         "chemicals": "المركبات الكيميائية الفعّالة (PubChem)",
         "chem_note": "تُترك أسماء المركبات الكيميائية بصيغتها العلمية القياسية حفاظاً على دقتها.",
+        "chat_title": "🤖 المساعد النباتي الذكي (اسأل عن هذه النبتة)",
+        "chat_welcome": "مرحباً! يمكنك سؤالي بالدارجة المغربية أو العربية أو الفرنسية عن نبتة **{sp}** — استعمالاتها التقليدية، محاذير السمية، مناطق تواجدها في المغرب، أو مركباتها الكيميائية.",
+        "chat_placeholder": "اكتب سؤالك حول هذه النبتة (بالدارجة، العربية، الفرنسية، أو الإنجليزية)...",
+        "chat_send": "إرسال ➔",
+        "chat_clear": "🗑️ مسح المحادثة",
+        "chat_q1": "🌿 ما هي استعمالاتها التقليدية والطبية؟",
+        "chat_q2": "⚠️ هل هذه النبتة سامة أو لها أضرار؟",
+        "chat_q3": "🗺️ أين تنمو في المغرب وما مركباتها؟",
         "export_sec": "📤 مشاركة وتصدير بطاقة النبتة",
         "export_png": "🖼️ تحميل البطاقة كصورة (PNG)",
         "export_pdf": "📄 تحميل البطاقة كملف (PDF)",
@@ -313,7 +337,7 @@ TEXT = {
         "save_error": "خطأ أثناء حفظ الملاحظة: ",
         "ready": "جاهز للتحليل",
         "ready_help": "ارفع صورة أو عدة صور للنبتة من الجهة الجانبية ثم اضغط على <b>تحليل النبتة</b>",
-        "footer_disclaimer": "⚠️ قد يرتكب هذا النموذج أخطاءً. يُرجى التحقق من إجابته والتأكد من المعلومات قبل الاعتماد عليها. V2.4"
+        "footer_disclaimer": "⚠️ قد يرتكب هذا النموذج أخطاءً. يُرجى التحقق من إجابته والتأكد من المعلومات قبل الاعتماد عليها."
     }
 }
 
@@ -547,6 +571,27 @@ st.markdown("""
       margin: 4px 5px 4px 0;
       font-size: 0.80rem;
   }
+  .chat-bubble-user {
+      background: linear-gradient(135deg, rgba(6, 95, 70, 0.72), rgba(15, 118, 110, 0.55));
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      border-radius: 16px;
+      padding: 11px 16px;
+      margin: 8px 0;
+      color: #f8fafc;
+      font-size: 0.94rem;
+      line-height: 1.65;
+  }
+  .chat-bubble-bot {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 13px 17px;
+      margin: 8px 0;
+      color: #e2e8f0;
+      font-size: 0.94rem;
+      line-height: 1.72;
+      white-space: pre-wrap;
+  }
 
   .stButton>button, [data-testid="stDownloadButton"]>button {
       border-radius: 14px !important;
@@ -771,10 +816,10 @@ st.markdown("""
 for k in (
     "top5", "feedback_sent", "img_bytes", "chemicals", "ref_photos",
     "is_ood", "ood_override", "gradcam_pair", "prev_model_key",
-    "used_geo_region", "used_fusion_count"
+    "used_geo_region", "used_fusion_count", "plant_chat_histories"
 ):
     if k not in st.session_state:
-        st.session_state[k] = None
+        st.session_state[k] = {} if k == "plant_chat_histories" else None
 
 top_left, top_mid, top_right = st.columns([2.2, 1.35, 0.95])
 with top_left:
@@ -1078,8 +1123,17 @@ def infer_morocco_regions(info: dict, is_morocco_model: bool):
     found_ma = is_truthy(info.get("found_in_morocco", False))
     native_range = (clean_val(info.get("native_range"), "") or clean_val(info.get("Native Range"), "")).lower()
     use_mor = clean_val(info.get("therapeutic_use_morocco"), "").lower()
+    gbif_raw = clean_val(info.get("gbif_morocco_regions"), "")
 
+    valid_region_codes = {"rif", "atlantic_plains", "middle_atlas", "high_atlas", "souss", "sahara"}
     regions = set()
+
+    if gbif_raw:
+        for code in gbif_raw.split(","):
+            c = code.strip()
+            if c in valid_region_codes:
+                regions.add(c)
+
     if sahara_doc or any(k in native_range for k in ("sahara", "desert", "arid", "mauritania")):
         regions.add("sahara")
         regions.add("souss")
@@ -1091,7 +1145,8 @@ def infer_morocco_regions(info: dict, is_morocco_model: bool):
         regions.add("atlantic_plains")
         regions.add("middle_atlas")
     if "morocco" in native_range or "maroc" in native_range or found_ma:
-        regions.update(["high_atlas", "souss", "rif", "atlantic_plains"])
+        if not regions:
+            regions.update(["high_atlas", "souss", "rif", "atlantic_plains"])
     if covid_doc and not regions:
         regions.update(["rif", "atlantic_plains", "middle_atlas", "high_atlas", "souss"])
     if "souss" in use_mor or "anti-atlas" in native_range:
@@ -1333,6 +1388,274 @@ def get_chemical_compounds(scientific_name: str):
         return names[:5]
     except Exception:
         return []
+
+def get_plant_chemicals_fast(species_raw: str) -> list:
+    clean_sp = display_sci_name(species_raw)
+    info = species_lookup.get(clean_sp) or species_lookup.get(species_raw, {})
+    cached_str = clean_val(info.get("pubchem_compounds"), "")
+    if cached_str:
+        return [c.strip() for c in cached_str.split("|") if c.strip()][:5]
+    return get_chemical_compounds(clean_sp)
+
+def _build_plant_context_prompt(best_sp: str, info: dict, chemicals: list, lang: str) -> str:
+    v_s = clean_val(info.get("moroccan_vernacular_name"), "")
+    v_c = clean_val(info.get("covid_vernacular"), "")
+    vern_txt = " | ".join(dict.fromkeys([v for v in (v_s, v_c) if v])) or "None recorded"
+    fam_txt = clean_val(info.get("Family") or info.get("family"), "Unknown")
+    med_r = clean_val(info.get("Medicinal Rating"), "N/A")
+    edib_r = clean_val(info.get("Edibility Rating"), "N/A")
+    range_txt = clean_val(info.get("native_range"), "") or clean_val(info.get("Native Range"), "Unknown")
+    desc_txt = clean_val(info.get("description"), "")
+    mor_use = clean_val(info.get("therapeutic_use_morocco"), "")
+    mor_part = clean_val(info.get("part_used_morocco"), "")
+    mor_prep = clean_val(info.get("preparation_morocco"), "")
+    cov_part = clean_val(info.get("covid_part"), "")
+    cov_mode = clean_val(info.get("covid_use_mode"), "")
+    pfaf_props = clean_val(info.get("Medicinal Properties") or info.get("medicinal_uses"), "")
+
+    sahara_toxic = is_truthy(info.get("is_toxic_morocco_study", False))
+    covid_toxic = is_truthy(info.get("covid_toxic", False))
+    hazards_raw = clean_val(info.get("Known Hazards"), "")
+    is_toxic = sahara_toxic or covid_toxic or (hazards_raw and hazards_raw.lower() != "none known")
+
+    _, active_regions = infer_morocco_regions(info, is_morocco_model=(selected_model_key == "morocco_750"))
+    regions_str = ", ".join(sorted(active_regions)) if active_regions else "Not documented locally"
+    chems_str = ", ".join(chemicals) if chemicals else "None listed"
+
+    return (
+        f"You are the Morocco Flora AI Botanical Assistant. Answer the user's question clearly, concisely, and accurately in the same language the user writes in (Moroccan Darija, Modern Standard Arabic, French, or English; default interface language: {lang}).\n"
+        f"Ground your answer in this verified plant record:\n"
+        f"- Scientific Name: {best_sp}\n"
+        f"- Moroccan Vernacular Name: {vern_txt}\n"
+        f"- Botanical Family: {fam_txt}\n"
+        f"- Ecological Regions in Morocco: {regions_str}\n"
+        f"- Native Range: {range_txt}\n"
+        f"- Description: {desc_txt}\n"
+        f"- Medicinal Rating (0-5): {med_r} | Edibility Rating (0-5): {edib_r}\n"
+        f"- Moroccan Sahara Study -> Part: {mor_part} | Preparation: {mor_prep} | Therapeutic Use: {mor_use}\n"
+        f"- Moroccan National Study -> Part: {cov_part} | Mode: {cov_mode}\n"
+        f"- PFAF Medicinal Properties: {pfaf_props}\n"
+        f"- Chemical Compounds (PubChem): {chems_str}\n"
+        f"- Toxicity Alert Active: {is_toxic} | Known Hazards: {hazards_raw}\n\n"
+        f"STRICT SAFETY GUARDRAILS:\n"
+        f"1. Never prescribe medical dosages, diagnose diseases, or encourage internal consumption of any toxic or hazardous plant.\n"
+        f"2. If Toxicity Alert Active is True or Known Hazards exist, prominently warn the user about toxicity risks.\n"
+        f"3. Remind the user to consult a qualified healthcare professional or botanist before medicinal use."
+    )
+
+def _offline_botanical_fallback(best_sp: str, info: dict, chemicals: list, question: str, lang: str) -> str:
+    q = question.lower()
+    v_s = clean_val(info.get("moroccan_vernacular_name"), "")
+    v_c = clean_val(info.get("covid_vernacular"), "")
+    vern_txt = " | ".join(dict.fromkeys([v for v in (v_s, v_c) if v])) or "—"
+    fam_txt = clean_val(info.get("Family") or info.get("family"), "—")
+    sahara_toxic = is_truthy(info.get("is_toxic_morocco_study", False))
+    covid_toxic = is_truthy(info.get("covid_toxic", False))
+    hazards_raw = clean_val(info.get("Known Hazards"), "")
+    is_toxic = sahara_toxic or covid_toxic or (hazards_raw and hazards_raw.lower() != "none known")
+
+    _, active_regions = infer_morocco_regions(info, is_morocco_model=(selected_model_key == "morocco_750"))
+    reg_names = {
+        "rif": {"ar": "الريف والشمال", "fr": "Rif & Nord", "en": "Rif & North"},
+        "atlantic_plains": {"ar": "السهول الأطلسية", "fr": "Plaines Atlantiques", "en": "Atlantic Plains"},
+        "middle_atlas": {"ar": "الأطلس المتوسط والشرق", "fr": "Moyen Atlas & Oriental", "en": "Middle Atlas & East"},
+        "high_atlas": {"ar": "الأطلس الكبير", "fr": "Haut Atlas", "en": "High Atlas"},
+        "souss": {"ar": "سوس ماسة والأطلس الصغير", "fr": "Souss-Massa & Anti-Atlas", "en": "Souss-Massa & Anti-Atlas"},
+        "sahara": {"ar": "الصحراء المغربية", "fr": "Sahara Marocain", "en": "Moroccan Sahara"},
+    }
+    regions_lbl = "، ".join(reg_names[r][lang] for r in reg_names if r in active_regions) or "—"
+
+    props_raw = clean_val(info.get("therapeutic_use_morocco"), "") or clean_val(info.get("Medicinal Properties") or info.get("medicinal_uses"), "—")
+    props_tr = translate_botanical_text(props_raw[:550], lang) if props_raw != "—" else "—"
+    hazards_tr = translate_botanical_text(hazards_raw, lang) if hazards_raw else ""
+    chems_str = ", ".join(chemicals) if chemicals else "—"
+
+    if lang == "ar":
+        tox_line = f"🚨 تنبيه سمية: نعم ({hazards_tr or 'مصنفة سامة في الدراسات المغربية'})." if is_toxic else "✅ لم تُسجّل تنبيهات سمية مباشرة في السجلات المدمجة، مع ضرورة الحذر واستشارة مختص."
+        if any(w in q for w in ("سم", "سام", "ضرر", "خطر", "toxic", "safe", "danger")):
+            return f"بخصوص سلامة نبتة {best_sp} ({vern_txt}):\n{tox_line}"
+        if any(w in q for w in ("اين", "أين", "مغرب", "منطق", "كيمياء", "مركب", "where", "region", "chem")):
+            return f"📍 مناطق تواجد {best_sp} في المغرب: {regions_lbl}\n🧪 المركبات الكيميائية (PubChem): {chems_str}"
+        return (
+            f"🌿 {best_sp} | الاسم المغربي: {vern_txt} | العائلة: {fam_txt}\n"
+            f"💊 الاستعمالات المسجلة: {props_tr}\n"
+            f"📍 الانتشار بالمغرب: {regions_lbl}\n"
+            f"{tox_line}"
+        )
+    elif lang == "fr":
+        tox_line = f"🚨 Alerte toxicité : Oui ({hazards_tr or 'classée toxique dans les études marocaines'})." if is_toxic else "✅ Aucune alerte de toxicité enregistrée dans les bases intégrées."
+        if any(w in q for w in ("tox", "danger", "risque", "safe")):
+            return f"Sécurité pour {best_sp} ({vern_txt}) :\n{tox_line}"
+        if any(w in q for w in ("maroc", "région", "où", "chim", "compos")):
+            return f"📍 Répartition au Maroc ({best_sp}) : {regions_lbl}\n🧪 Composés chimiques : {chems_str}"
+        return (
+            f"🌿 {best_sp} | Nom marocain : {vern_txt} | Famille : {fam_txt}\n"
+            f"💊 Usages documentés : {props_tr}\n"
+            f"📍 Régions au Maroc : {regions_lbl}\n"
+            f"{tox_line}"
+        )
+    else:
+        tox_line = f"🚨 Toxicity Alert: Yes ({hazards_tr or 'flagged toxic in Moroccan ethnobotanical studies'})." if is_toxic else "✅ No toxicity alerts recorded in integrated databases."
+        if any(w in q for w in ("tox", "safe", "danger", "hazard", "poison")):
+            return f"Safety profile for {best_sp} ({vern_txt}):\n{tox_line}"
+        if any(w in q for w in ("where", "morocco", "region", "grow", "chem", "compound")):
+            return f"📍 Regions in Morocco ({best_sp}): {regions_lbl}\n🧪 Chemical Compounds: {chems_str}"
+        return (
+            f"🌿 {best_sp} | Moroccan Name: {vern_txt} | Family: {fam_txt}\n"
+            f"💊 Documented Uses: {props_tr}\n"
+            f"📍 Distribution in Morocco: {regions_lbl}\n"
+            f"{tox_line}"
+        )
+
+def query_botanical_assistant(best_sp_raw: str, chemicals: list, chat_history: list, user_question: str, lang: str) -> str:
+    best_sp = display_sci_name(best_sp_raw)
+    info = species_lookup.get(best_sp) or species_lookup.get(best_sp_raw, {})
+    sys_prompt = _build_plant_context_prompt(best_sp, info, chemicals, lang)
+
+    gemini_key = ""
+    groq_key = ""
+    try:
+        gemini_key = st.secrets.get("GEMINI_API_KEY", "")
+        groq_key = st.secrets.get("GROQ_API_KEY", "")
+    except Exception:
+        pass
+
+    if gemini_key:
+        try:
+            contents = []
+            for turn in chat_history[-6:]:
+                role = "user" if turn["role"] == "user" else "model"
+                contents.append({"role": role, "parts": [{"text": turn["content"]}]})
+            contents.append({"role": "user", "parts": [{"text": user_question}]})
+
+            payload = {
+                "systemInstruction": {"parts": [{"text": sys_prompt}]},
+                "contents": contents,
+                "generationConfig": {"temperature": 0.35, "maxOutputTokens": 650},
+            }
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={urllib.parse.quote(gemini_key)}"
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=18) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            candidates = data.get("candidates", [])
+            if candidates:
+                parts = candidates[0].get("content", {}).get("parts", [])
+                reply = "".join(p.get("text", "") for p in parts).strip()
+                if reply:
+                    return reply
+        except Exception:
+            pass
+
+    if groq_key:
+        try:
+            messages = [{"role": "system", "content": sys_prompt}]
+            for turn in chat_history[-6:]:
+                messages.append({"role": turn["role"], "content": turn["content"]})
+            messages.append({"role": "user", "content": user_question})
+
+            payload = {
+                "model": "llama-3.3-70b-versatile",
+                "messages": messages,
+                "temperature": 0.35,
+                "max_tokens": 650,
+            }
+            req = urllib.request.Request(
+                "https://api.groq.com/openai/v1/chat/completions",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "Authorization": f"Bearer {groq_key}",
+                    "Content-Type": "application/json",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=18) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            choices = data.get("choices", [])
+            if choices:
+                reply = choices[0].get("message", {}).get("content", "").strip()
+                if reply:
+                    return reply
+        except Exception:
+            pass
+
+    return _offline_botanical_fallback(best_sp, info, chemicals, user_question, lang)
+
+def render_botanical_chatbot_section(best_sp_raw: str, chemicals: list, page_dir: str, key_prefix: str):
+    best_sp = display_sci_name(best_sp_raw)
+    chat_key = f"{key_prefix}_{selected_model_key}_{best_sp}"
+
+    if st.session_state.plant_chat_histories is None:
+        st.session_state.plant_chat_histories = {}
+    if chat_key not in st.session_state.plant_chat_histories:
+        st.session_state.plant_chat_histories[chat_key] = []
+
+    history = st.session_state.plant_chat_histories[chat_key]
+
+    st.markdown(
+        f'<div dir="{page_dir}" class="plant-section-heading">'
+        f'<span class="section-mark">🤖</span>{html.escape(tr("chat_title"))}</div>',
+        unsafe_allow_html=True,
+    )
+
+    welcome_txt = tr("chat_welcome").format(sp=best_sp)
+    st.markdown(
+        f'<div dir="{page_dir}" class="chat-bubble-bot">{html.escape(welcome_txt).replace("**", "")}</div>',
+        unsafe_allow_html=True,
+    )
+
+    qc1, qc2, qc3 = st.columns(3, gap="small")
+    quick_prompt = None
+    with qc1:
+        if st.button(tr("chat_q1"), key=f"q1_{chat_key}", use_container_width=True):
+            quick_prompt = tr("chat_q1")
+    with qc2:
+        if st.button(tr("chat_q2"), key=f"q2_{chat_key}", use_container_width=True):
+            quick_prompt = tr("chat_q2")
+    with qc3:
+        if st.button(tr("chat_q3"), key=f"q3_{chat_key}", use_container_width=True):
+            quick_prompt = tr("chat_q3")
+
+    if history:
+        for msg in history:
+            if msg["role"] == "user":
+                st.markdown(
+                    f'<div dir="{page_dir}" class="chat-bubble-user">🧑 {html.escape(msg["content"])}</div>',
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown(
+                    f'<div dir="{page_dir}" class="chat-bubble-bot">🌿 {html.escape(msg["content"])}</div>',
+                    unsafe_allow_html=True,
+                )
+
+    with st.form(key=f"chat_form_{chat_key}", clear_on_submit=True):
+        in_col, btn_col = st.columns([4.2, 1.0], gap="small")
+        with in_col:
+            user_text = st.text_input(
+                "ChatPrompt",
+                placeholder=tr("chat_placeholder"),
+                label_visibility="collapsed",
+            )
+        with btn_col:
+            submitted = st.form_submit_button(tr("chat_send"), use_container_width=True)
+
+    active_question = quick_prompt or (user_text.strip() if submitted and user_text.strip() else None)
+    if active_question:
+        reply = query_botanical_assistant(best_sp_raw, chemicals, history, active_question, LANG)
+        history.append({"role": "user", "content": active_question})
+        history.append({"role": "assistant", "content": reply})
+        st.session_state.plant_chat_histories[chat_key] = history
+        st.rerun()
+
+    if history:
+        if st.button(tr("chat_clear"), key=f"clr_{chat_key}"):
+            st.session_state.plant_chat_histories[chat_key] = []
+            st.rerun()
 
 _AR_FORMS = {
     "\u0621": ("\uFE80", "", "", ""),
@@ -1957,6 +2280,8 @@ def render_full_botanical_profile(
             unsafe_allow_html=True,
         )
 
+    render_botanical_chatbot_section(best_sp_raw, chemicals, page_dir, key_prefix)
+
     st.markdown(
         f'<div dir="{page_dir}" class="plant-section-heading">'
         f'<span class="section-mark">📤</span>{html.escape(tr("export_sec"))}</div>',
@@ -2138,7 +2463,7 @@ with mode_photo_tab:
                     st.session_state.gradcam_pair = generate_gradcam_overlay(best_visual_img, top1_idx)
 
                 with st.spinner(tr("fetching")):
-                    st.session_state.chemicals = get_chemical_compounds(display_sci_name(top5[0][0]))
+                    st.session_state.chemicals = get_plant_chemicals_fast(top5[0][0])
                     st.session_state.ref_photos = [
                         (sp_name, prob, get_reference_photo_url(sp_name))
                         for sp_name, prob in top5[:3]
@@ -2395,7 +2720,7 @@ with mode_search_tab:
                     unsafe_allow_html=True,
                 )
 
-        chems_single = get_chemical_compounds(selected_sp)
+        chems_single = get_plant_chemicals_fast(selected_sp)
         render_full_botanical_profile(
             selected_sp,
             None,
