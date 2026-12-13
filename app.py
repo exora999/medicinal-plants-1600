@@ -16,7 +16,11 @@ import streamlit as st
 from PIL import Image, ImageOps, ImageDraw, ImageFont
 import tensorflow as tf
 from huggingface_hub import hf_hub_download
-
+from floramind_assistant import (
+    get_assistant_tab_label,
+    render_plant_chatbot_section,
+    render_general_assistant_tab,
+)
 try:
     from streamlit_cropper import st_cropper
     HAS_CROPPER = True
@@ -2017,6 +2021,249 @@ def render_full_botanical_profile(
             use_container_width=True,
         )
 
+    render_plant_chatbot_section(
+        species_raw=best_sp_raw,
+        lang=LANG,
+        page_dir=page_dir,
+        species_df=species_df,
+        species_lookup=species_lookup,
+        aliases_map=ARABIC_MOROCCAN_ALIASES,
+        key_prefix=key_prefix,
+    )
+    best_sp = display_sci_name(best_sp_raw)
+    info = species_lookup.get(best_sp) or species_lookup.get(best_sp_raw, {})
+
+    sahara_doc = is_truthy(info.get("documented_in_morocco_sahara", False)) or (
+        is_truthy(info.get("found_in_morocco", False)) and clean_val(info.get("therapeutic_use_morocco"), "") != ""
+    )
+    sahara_toxic = is_truthy(info.get("is_toxic_morocco_study", False))
+    covid_doc = is_truthy(info.get("documented_in_morocco_national_covid", False))
+    covid_toxic = is_truthy(info.get("covid_toxic", False))
+    hazards_raw = clean_val(info.get("Known Hazards"), "")
+
+    toxic_msgs = []
+    if sahara_toxic:
+        toxic_msgs.append("• دراسة الصحراء المغربية: مصنفة كنبتة سامة في الاستعمال التقليدي المحلي.")
+    if covid_toxic:
+        toxic_msgs.append("• الدراسة الوطنية المغربية: ورد تحذير من سميتها.")
+    if hazards_raw and hazards_raw.lower() != "none known":
+        hazards_tr = translate_botanical_text(hazards_raw, LANG)
+        toxic_msgs.append(f"• PFAF: {hazards_tr}")
+
+    if toxic_msgs:
+        joined_tox = "<br>".join(html.escape(m) for m in toxic_msgs)
+        st.markdown(
+            f'<div class="toxic-alert-box" dir="{page_dir}">'
+            f'<div style="font-weight:800;font-size:1.02rem;margin-bottom:6px;">{tr("toxic_banner")}</div>'
+            f'<div style="font-size:0.93rem;line-height:1.65;">{joined_tox}</div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(f'<div class="safe-alert-box" dir="{page_dir}">{tr("safe_banner")}</div>', unsafe_allow_html=True)
+
+    st.markdown(
+        f'<div dir="{page_dir}" class="plant-section-heading">'
+        f'<span class="section-mark">🌿</span>{html.escape(tr("plant_id"))}</div>',
+        unsafe_allow_html=True,
+    )
+
+    vernacular_parts = []
+    if sahara_doc:
+        v_s = clean_val(info.get("moroccan_vernacular_name"), "")
+        if v_s:
+            vernacular_parts.append(f"{v_s} (الصحراء)")
+    if covid_doc:
+        v_c = clean_val(info.get("covid_vernacular"), "")
+        if v_c:
+            vernacular_parts.append(f"{v_c} (وطني)")
+    vernacular_str = " | ".join(vernacular_parts) if vernacular_parts else "—"
+
+    ar_name = clean_val(info.get("common_name_ar"), "")
+    fr_name = clean_val(info.get("common_name_fr"), "")
+    en_name = (
+        clean_val(info.get("common_name_en"), "")
+        or clean_val(info.get("Common Name"), "")
+        or clean_val(info.get("common_name"), "")
+    )
+    if LANG == "ar" and ar_name:
+        common_tr = ar_name
+    elif LANG == "fr" and fr_name:
+        common_tr = fr_name
+    else:
+        common_raw = en_name or fr_name or ar_name or "—"
+        common_tr = translate_botanical_text(common_raw, LANG) if common_raw != "—" else "—"
+    fam_val = clean_val(info.get("Family") or info.get("family"))
+
+    id_c1, id_c2 = st.columns(2, gap="medium")
+    with id_c1:
+        st.markdown(
+            f'<div dir="{page_dir}" class="plant-info-card">'
+            f'<div class="plant-info-title">{tr("scientific")}</div>'
+            f'<div class="plant-info-value"><i dir="ltr">{html.escape(best_sp)}</i></div></div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            f'<div dir="{page_dir}" class="plant-info-card">'
+            f'<div class="plant-info-title">{tr("vernacular")}</div>'
+            f'<div class="plant-info-value">{html.escape(vernacular_str)}</div></div>',
+            unsafe_allow_html=True,
+        )
+    with id_c2:
+        st.markdown(
+            f'<div dir="{page_dir}" class="plant-info-card">'
+            f'<div class="plant-info-title">{tr("common")}</div>'
+            f'<div class="plant-info-value">{html.escape(common_tr)}</div></div>',
+            unsafe_allow_html=True,
+        )
+        if best_prob is not None:
+            st.markdown(
+                f'<div dir="{page_dir}" class="plant-info-card">'
+                f'<div class="plant-info-title">{tr("confidence")}</div>'
+                f'<div class="plant-info-value"><span dir="ltr" style="color:#4ade80;font-weight:800;">{best_prob*100:.1f}%</span></div></div>',
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown(
+                f'<div dir="{page_dir}" class="plant-info-card">'
+                f'<div class="plant-info-title">{tr("family")}</div>'
+                f'<div class="plant-info-value" dir="ltr">{html.escape(fam_val)}</div></div>',
+                unsafe_allow_html=True,
+            )
+
+    render_morocco_distribution_map(info, LANG, page_dir)
+
+    st.markdown(
+        f'<div dir="{page_dir}" class="plant-section-heading">'
+        f'<span class="section-mark">🇲🇦</span>{html.escape(tr("morocco_sec"))}</div>',
+        unsafe_allow_html=True,
+    )
+    if sahara_doc or covid_doc:
+        m_cols = st.columns(2 if (sahara_doc and covid_doc) else 1, gap="medium")
+        col_i = 0
+        if sahara_doc:
+            s_txt = (
+                f"الجزء المستعمل: {clean_val(info.get('part_used_morocco'))}\n"
+                f"التحضير: {clean_val(info.get('preparation_morocco'))}\n"
+                f"الاستعمال العلاجي: {clean_val(info.get('therapeutic_use_morocco'))}"
+            )
+            with m_cols[col_i]:
+                st.markdown(
+                    f'<div dir="{page_dir}" class="plant-info-card">'
+                    f'<div class="plant-info-title">{tr("sahara_lbl")}</div>'
+                    f'<div class="plant-info-value">{html.escape(s_txt)}</div></div>',
+                    unsafe_allow_html=True,
+                )
+            col_i += 1
+        if covid_doc:
+            c_txt = (
+                f"الجزء المستعمل: {clean_val(info.get('covid_part'))}\n"
+                f"طريقة الاستعمال: {clean_val(info.get('covid_use_mode'))}\n"
+                f"عدد الاستشهادات: {clean_val(info.get('covid_ntc'))}"
+            )
+            with m_cols[col_i]:
+                st.markdown(
+                    f'<div dir="{page_dir}" class="plant-info-card">'
+                    f'<div class="plant-info-title">{tr("covid_lbl")}</div>'
+                    f'<div class="plant-info-value">{html.escape(c_txt)}</div></div>',
+                    unsafe_allow_html=True,
+                )
+    else:
+        st.markdown(
+            f'<div dir="{page_dir}" class="plant-info-card">'
+            f'<div class="plant-info-value">{html.escape(tr("not_morocco"))}</div></div>',
+            unsafe_allow_html=True,
+        )
+
+    st.markdown(
+        f'<div dir="{page_dir}" class="plant-section-heading">'
+        f'<span class="section-mark">📋</span>{html.escape(tr("plant_info"))}</div>',
+        unsafe_allow_html=True,
+    )
+    med_r = clean_val(info.get("Medicinal Rating"))
+    edib_r = clean_val(info.get("Edibility Rating"))
+    default_range = "Morocco & Mediterranean / North African Flora" if selected_model_key == "morocco_750" else "—"
+    raw_range = clean_val(info.get("native_range"), "") or clean_val(info.get("Native Range"), "") or default_range
+    range_val = translate_botanical_text(raw_range, LANG)
+    props_val = translate_botanical_text(clean_val(info.get("Medicinal Properties") or info.get("medicinal_uses")), LANG)
+
+    p_c1, p_c2 = st.columns(2, gap="medium")
+    with p_c1:
+        st.markdown(
+            f'<div dir="{page_dir}" class="plant-info-card">'
+            f'<div class="plant-info-title">{tr("family")}</div>'
+            f'<div class="plant-info-value" dir="ltr">{html.escape(fam_val)}</div></div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            f'<div dir="{page_dir}" class="plant-info-card">'
+            f'<div class="plant-info-title">{tr("range")}</div>'
+            f'<div class="plant-info-value">{html.escape(range_val)}</div></div>',
+            unsafe_allow_html=True,
+        )
+    with p_c2:
+        st.markdown(
+            f'<div dir="{page_dir}" class="plant-info-card">'
+            f'<div class="plant-info-title">{tr("med_rating")} &bull; {tr("edib_rating")}</div>'
+            f'<div class="plant-info-value" dir="ltr">Medicinal: {html.escape(med_r)} / 5  |  Edibility: {html.escape(edib_r)} / 5</div></div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            f'<div dir="{page_dir}" class="plant-info-card">'
+            f'<div class="plant-info-title">{tr("properties")}</div>'
+            f'<div class="plant-info-value">{html.escape(props_val[:1800])}</div></div>',
+            unsafe_allow_html=True,
+        )
+
+    if chemicals:
+        st.markdown(
+            f'<div dir="{page_dir}" class="plant-section-heading">'
+            f'<span class="section-mark">🧪</span>{html.escape(tr("chemicals"))}</div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            f'<div dir="{page_dir}" class="chemical-panel">'
+            f'<div style="color:#94a3b8;font-size:.86rem;margin-bottom:8px;">{html.escape(tr("chem_note"))}</div>'
+            + " ".join(f'<span dir="ltr" class="chemical-pill">{html.escape(str(n))}</span>' for n in chemicals)
+            + '</div>',
+            unsafe_allow_html=True,
+        )
+
+    st.markdown(
+        f'<div dir="{page_dir}" class="plant-section-heading">'
+        f'<span class="section-mark">📤</span>{html.escape(tr("export_sec"))}</div>',
+        unsafe_allow_html=True,
+    )
+    png_bytes, pdf_bytes = build_exportable_plant_card(
+        best_sp_raw=best_sp_raw,
+        best_prob=best_prob,
+        lang=LANG,
+        model_key=selected_model_key,
+        chemicals=tuple(chemicals or []),
+        plant_img_bytes=plant_img_bytes,
+        ref_img_url=ref_img_url or get_reference_photo_url(best_sp_raw),
+    )
+    safe_slug = best_sp.replace(" ", "_")
+    ex1, ex2 = st.columns(2, gap="medium")
+    with ex1:
+        st.download_button(
+            label=tr("export_png"),
+            data=png_bytes,
+            file_name=f"{safe_slug}_card.png",
+            mime="image/png",
+            key=f"dl_png_{key_prefix}_{safe_slug}",
+            use_container_width=True,
+        )
+    with ex2:
+        st.download_button(
+            label=tr("export_pdf"),
+            data=pdf_bytes,
+            file_name=f"{safe_slug}_card.pdf",
+            mime="application/pdf",
+            key=f"dl_pdf_{key_prefix}_{safe_slug}",
+            use_container_width=True,
+        )
+
 page_dir = "rtl" if LANG == "ar" else "ltr"
 active_sub = tr("sub_morocco_750") if selected_model_key == "morocco_750" else tr("sub_global_4001")
 
@@ -2339,7 +2586,14 @@ with mode_search_tab:
         f'<span class="section-mark">🔎</span>{html.escape(tr("search_header"))}</div>',
         unsafe_allow_html=True,
     )
-
+with mode_ai_tab:
+    render_general_assistant_tab(
+        lang=LANG,
+        page_dir=page_dir,
+        species_df=species_df,
+        species_lookup=species_lookup,
+        aliases_map=ARABIC_MOROCCAN_ALIASES,
+    )
     all_scope_label = tr("filter_all_morocco_750") if selected_model_key == "morocco_750" else tr("filter_all_global_4001")
 
     sc1, sc2 = st.columns([2.4, 1.0], gap="medium")
