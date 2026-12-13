@@ -57,6 +57,23 @@ TEXT = {
         "sub_global_4001": "Global Flora Model (4,001 Species)",
         "mode_photo": "📸 Identify by Photo (AI)",
         "mode_search": "🔎 Search by Name or Use",
+        "mode_assistant": "🤖 AI Botanical Assistant",
+        "asst_hero_title": "🤖 Morocco Flora AI — Smart Botanical Assistant",
+        "asst_hero_sub": "Ask about any plant in the world, Moroccan medicinal herbs, toxicity warnings, or general botanical science — powered by our 750/4,001 database + live web search.",
+        "asst_badge_db": "🧬 750 & 4,001 Flora Database Connected",
+        "asst_badge_web": "🌐 Live Web Search Enabled",
+        "asst_badge_lang": "🗣️ Darija • العربية • Français • English",
+        "asst_welcome_title": "👋 Welcome! How can I help you today?",
+        "asst_welcome_body": "You can greet me, ask about any Moroccan or global plant (even species outside our dataset), compare herbs, or check safety and chemical compounds.",
+        "asst_sugg_1": "👋 Hello! What can you help me with here?",
+        "asst_sugg_2": "🌿 What are the benefits and Moroccan regions of Rosemary (Azir)?",
+        "asst_sugg_3": "🌍 Tell me everything about Moringa oleifera and its uses",
+        "asst_sugg_4": "⚠️ Which toxic plants in Morocco should people be careful about?",
+        "asst_placeholder": "Message Morocco Flora AI (ask about any plant, symptom, or say hello)...",
+        "asst_send": "Send ➔",
+        "asst_clear": "🔄 New Conversation",
+        "asst_thinking": "🌿 Searching botanical database & live web knowledge...",
+        "asst_sources": "🌐 Web Sources",
         "search_header": "🔎 Smart Botanical & Moroccan Vernacular Search",
         "search_placeholder": "Type Moroccan Darija name (e.g., أزير, فليو, الشيبة, أركان), scientific name, or medicinal use (e.g., cough, antiseptic)...",
         "filter_all_morocco_750": "🇲🇦 All 750 Moroccan Flora Species",
@@ -153,6 +170,23 @@ TEXT = {
         "sub_global_4001": "Modèle Flore Mondiale (4 001 Espèces)",
         "mode_photo": "📸 Identifier par Photo (IA)",
         "mode_search": "🔎 Rechercher par Nom ou Usage",
+        "mode_assistant": "🤖 Assistant Botanique IA",
+        "asst_hero_title": "🤖 Morocco Flora AI — Assistant Botanique Intelligent",
+        "asst_hero_sub": "Posez vos questions sur n'importe quelle plante du monde, les herbes médicinales marocaines ou la toxicité — propulsé par notre base de données + recherche web en direct.",
+        "asst_badge_db": "🧬 Base de 750 & 4 001 Espèces Connectée",
+        "asst_badge_web": "🌐 Recherche Web en Direct Activée",
+        "asst_badge_lang": "🗣️ Darija • العربية • Français • English",
+        "asst_welcome_title": "👋 Bonjour ! Comment puis-je vous aider ?",
+        "asst_welcome_body": "Saluez-moi, interrogez-moi sur n'importe quelle plante marocaine ou mondiale (même hors base), comparez des espèces ou vérifiez leur sécurité.",
+        "asst_sugg_1": "👋 Bonjour ! Que peux-tu faire pour moi ici ?",
+        "asst_sugg_2": "🌿 Quels sont les bienfaits et régions au Maroc du Romarin (Azir) ?",
+        "asst_sugg_3": "🌍 Parle-moi en détail du Moringa oleifera et de ses usages",
+        "asst_sugg_4": "⚠️ Quelles sont les plantes toxiques au Maroc à éviter ?",
+        "asst_placeholder": "Écrivez à Morocco Flora AI (posez une question sur une plante ou dites bonjour)...",
+        "asst_send": "Envoyer ➔",
+        "asst_clear": "🔄 Nouvelle discussion",
+        "asst_thinking": "🌿 Recherche dans la base botanique et sur Internet...",
+        "asst_sources": "🌐 Sources Web",
         "search_header": "🔎 Recherche Botanique & Vernaculaire Marocaine",
         "search_placeholder": "Tapez un nom marocain (ex. أزير, فليو, الشيبة, أركان), nom scientifique, ou usage médical (ex. cough, antiseptic)...",
         "filter_all_morocco_750": "🇲🇦 Toutes les 750 Espèces Marocaines",
@@ -249,6 +283,23 @@ TEXT = {
         "sub_global_4001": "نموذج النباتات العالمية (4,001 نوع)",
         "mode_photo": "📸 التعرّف بالصورة (ذكاء اصطناعي)",
         "mode_search": "🔎 البحث بالاسم المغربي أو العالمي",
+        "mode_assistant": "🤖 المساعد النباتي الذكي",
+        "asst_hero_title": "🤖 المساعد النباتي الذكي — Morocco Flora AI",
+        "asst_hero_sub": "تحدّث معي واسأل عن أي نبتة في المغرب أو العالم، فوائدها الطبية، محاذير سميتها، أو أي موضوع نباتي — مدعوم بقاعدة البيانات والبحث الحي في الإنترنت.",
+        "asst_badge_db": "🧬 متصل بقاعدة 750 و 4,001 نبتة",
+        "asst_badge_web": "🌐 بحث حي ومباشر في الإنترنت",
+        "asst_badge_lang": "🗣️ الدارجة • العربية • Français • English",
+        "asst_welcome_title": "👋 مرحباً بك! كيف يمكنني مساعدتك اليوم؟",
+        "asst_welcome_body": "يمكنك إلقاء التحية أو سؤالي عن أي نبتة مغربية أو عالمية (حتى لو لم تكن في قاعدة البيانات)، وسأبحث لك وأقدّم إجابة شاملة وموثقة.",
+        "asst_sugg_1": "👋 السلام عليكم! شنو تقدر دير معايا فهاد التطبيق؟",
+        "asst_sugg_2": "🌿 شنو هي فوائد أزير (إكليل الجبل) ومناطق تواجده في المغرب؟",
+        "asst_sugg_3": "🌍 عرّفني بنبتة المورينغا (Moringa oleifera) واستعمالاتها الصحية",
+        "asst_sugg_4": "⚠️ شنو هي أشهر النباتات السامة في المغرب اللي خاص نحذرو منها؟",
+        "asst_placeholder": "اكتب رسالتك أو سؤالك عن أي نبتة (بالدارجة، العربية، الفرنسية، أو الإنجليزية)...",
+        "asst_send": "إرسال ➔",
+        "asst_clear": "🔄 محادثة جديدة",
+        "asst_thinking": "🌿 جارٍ البحث في قاعدة البيانات النباتية والإنترنت...",
+        "asst_sources": "🌐 مصادر البحث من الإنترنت",
         "search_header": "🔎 البحث الذكي بالاسم المغربي أو الاستعمال العلاجي",
         "search_placeholder": "اكتب الاسم بالدارجة (مثل: أزير، فليو، الشيبة، الزعتر، أركان) أو الاسم العلمي أو المرض (مثل: cough, stomach)...",
         "filter_all_morocco_750": "🇲🇦 جميع الأنواع المغربية (750 نوعاً)",
@@ -415,6 +466,81 @@ st.markdown("""
   }
   .hero-box:hover {
       border-color: rgba(74, 222, 128, 0.55);
+  }
+  .asst-studio-banner {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.94) 0%, rgba(6, 78, 59, 0.68) 55%, rgba(14, 116, 144, 0.52) 100%);
+      border: 1.5px solid rgba(52, 211, 153, 0.42);
+      border-radius: 22px;
+      padding: 22px 26px;
+      margin: 8px 0 18px 0;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.38);
+  }
+  .asst-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+  }
+  .asst-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(74, 222, 128, 0.38);
+      color: #a7f3d0;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.80rem;
+      font-weight: 700;
+  }
+  .asst-empty-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.72));
+      border: 1px dashed rgba(52, 211, 153, 0.38);
+      border-radius: 20px;
+      padding: 24px 26px;
+      margin: 10px 0 16px 0;
+      text-align: center;
+  }
+  .asst-msg-user-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin: 12px 0;
+  }
+  .asst-msg-user {
+      max-width: 82%;
+      background: linear-gradient(135deg, #065f46, #0f766e);
+      border: 1px solid rgba(74, 222, 128, 0.48);
+      border-radius: 20px 20px 4px 20px;
+      padding: 13px 18px;
+      color: #ffffff;
+      font-size: 0.97rem;
+      line-height: 1.68;
+      box-shadow: 0 8px 22px rgba(6, 78, 59, 0.35);
+      white-space: pre-wrap;
+  }
+  [dir="rtl"] .asst-msg-user {
+      border-radius: 20px 20px 20px 4px;
+  }
+  .asst-bot-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6ee7b7;
+      border-radius: 999px;
+      padding: 4px 13px;
+      font-size: 0.80rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+  }
+  div[data-testid="stChatMessage"] {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.84)) !important;
+      border: 1px solid rgba(56, 189, 248, 0.28) !important;
+      border-radius: 20px !important;
+      padding: 16px 20px !important;
+      margin: 10px 0 !important;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32) !important;
   }
   .ood-alert-box {
       background: linear-gradient(135deg, rgba(120, 53, 15, 0.88), rgba(146, 64, 14, 0.72));
@@ -593,7 +719,7 @@ st.markdown("""
       white-space: pre-wrap;
   }
 
-  .stButton>button, [data-testid="stDownloadButton"]>button {
+  .stButton>button, [data-testid="stDownloadButton"]>button, [data-testid="stFormSubmitButton"]>button {
       border-radius: 14px !important;
       font-weight: 700 !important;
       background: rgba(30, 41, 59, 0.88) !important;
@@ -604,7 +730,7 @@ st.markdown("""
       width: 100% !important;
       cursor: pointer !important;
   }
-  .stButton>button:hover, [data-testid="stDownloadButton"]>button:hover {
+  .stButton>button:hover, [data-testid="stDownloadButton"]>button:hover, [data-testid="stFormSubmitButton"]>button:hover {
       background: linear-gradient(135deg, #16a34a, #15803d) !important;
       border-color: #4ade80 !important;
       transform: translateY(-3px) !important;
@@ -816,10 +942,16 @@ st.markdown("""
 for k in (
     "top5", "feedback_sent", "img_bytes", "chemicals", "ref_photos",
     "is_ood", "ood_override", "gradcam_pair", "prev_model_key",
-    "used_geo_region", "used_fusion_count", "plant_chat_histories"
+    "used_geo_region", "used_fusion_count", "plant_chat_histories",
+    "general_chat_history"
 ):
     if k not in st.session_state:
-        st.session_state[k] = {} if k == "plant_chat_histories" else None
+        if k == "plant_chat_histories":
+            st.session_state[k] = {}
+        elif k == "general_chat_history":
+            st.session_state[k] = []
+        else:
+            st.session_state[k] = None
 
 top_left, top_mid, top_right = st.columns([2.2, 1.35, 0.95])
 with top_left:
@@ -866,6 +998,12 @@ def is_truthy(val) -> bool:
     if val is None or (isinstance(val, float) and np.isnan(val)):
         return False
     return str(val).strip().lower() in ("true", "1", "yes", "vrai")
+
+def _normalize_search_text(text: str) -> str:
+    s = str(text or "").lower().strip()
+    s = re.sub(r"[أإآ]", "ا", s)
+    s = s.replace("ة", "ه").replace("ى", "ي")
+    return s
 
 def _split_text_chunks(text: str, max_len: int = 1300):
     chunks = []
@@ -927,54 +1065,54 @@ ARABIC_MOROCCAN_ALIASES = {
     "artemisia absinthium": "الشيبة شيبة chiba absinthe",
     "artemisia arborescens": "الشيبة شيبة chiba",
     "artemisia herba-alba": "الشيح شيح chih",
-    "rosmarinus officinalis": "أزير ازير إكليل الجبل اكليل الجبل azir",
-    "salvia rosmarinus": "أزير ازير إكليل الجبل azir",
-    "mentha pulegium": "فليو fliou",
-    "mentha spicata": "النعناع نعناع naanaa",
+    "rosmarinus officinalis": "أزير ازير إكليل الجبل اكليل الجبل azir romarin rosemary",
+    "salvia rosmarinus": "أزير ازير إكليل الجبل azir romarin rosemary",
+    "mentha pulegium": "فليو fliou pouliot",
+    "mentha spicata": "النعناع نعناع naanaa menthe",
     "mentha piperita": "النعناع الفلفلي نعناع",
-    "thymus": "الزعتر زعتر زعيترة zaatar zaitra",
-    "origanum": "الزعتر زعيترة مرددوش zaatar",
+    "thymus": "الزعتر زعتر زعيترة zaatar zaitra thym thyme",
+    "origanum": "الزعتر زعيترة مرددوش zaatar origan",
     "peganum harmala": "الحرمل حرمل harmel",
     "aloe vera": "الصبار صبار ألوفيرا",
-    "lavandula": "الخزامى خزامى khzama",
-    "salvia officinalis": "السالمية سالمية الميرمية salmiya",
+    "lavandula": "الخزامى خزامى khzama lavande lavender",
+    "salvia officinalis": "السالمية سالمية الميرمية salmiya sauge",
     "alpinia officinarum": "خنجلان خولنجان khoudenjal",
-    "zingiber officinale": "سكنجبير الزنجبيل زنجبيل skenjbir",
-    "curcuma longa": "الخرقوم خرقوم كركم kherkoum",
-    "cinnamomum": "القرفة قرفة karfa",
-    "syzygium aromaticum": "القرنفل قرنفل عود النوار qronfel",
-    "trigonella foenum-graecum": "الحلبة حلبة helba",
-    "nigella sativa": "السانوج الحبة السوداء حبة البركة sanouj",
-    "linum usitatissimum": "زريعة الكتان كتان zriat lktan",
+    "zingiber officinale": "سكنجبير الزنجبيل زنجبيل skenjbir gingembre ginger",
+    "curcuma longa": "الخرقوم خرقوم كركم kherkoum curcuma turmeric",
+    "cinnamomum": "القرفة قرفة karfa cannelle cinnamon",
+    "syzygium aromaticum": "القرنفل قرنفل عود النوار qronfel girofle",
+    "trigonella foenum-graecum": "الحلبة حلبة helba fenugrec",
+    "nigella sativa": "السانوج الحبة السوداء حبة البركة sanouj nigelle",
+    "linum usitatissimum": "زريعة الكتان كتان zriat lktan lin",
     "lepidium sativum": "حب الرشاد رشاد hab rchad",
-    "foeniculum vulgare": "النافع نافع البسباس nafaa",
-    "pimpinella anisum": "حبة حلاوة ينسون habbat hlawa",
-    "cuminum cyminum": "الكمون كمون kamoun",
-    "coriandrum sativum": "القزبر قزبر kosbor",
-    "petroselinum crispum": "المعدنوس معدنوس maadnous",
-    "ocimum basilicum": "الحبق حبق ريحان hbaq",
-    "matricaria chamomilla": "البابونج بابونج babounj",
-    "verbena officinalis": "اللويزة لويزة lwiza",
-    "aloysia citrodora": "اللويزة لويزة lwiza",
-    "juniperus": "العرعار عرعار araar",
-    "capparis spinosa": "الكبار كبار kabbar",
-    "euphorbia": "الدغموس دغموس daghmous",
-    "ziziphus lotus": "السدرة النبق سدر sedra",
-    "argania spinosa": "أركان اركان أرغان argan",
-    "sideroxylon spinosum": "أركان اركان أرغان argan",
-    "olea europaea": "الزيتون زيتون zitoun",
-    "punica granatum": "الرمان رمان romman",
-    "ficus carica": "الكرموس التين تين karmos",
-    "urtica dioica": "الحريكة حريكة القراص harriga",
-    "malva": "البقولة الخبيزة خبيزة bakoula",
-    "portulaca oleracea": "الرجلة رجلة rejla",
-    "laurus nobilis": "ورقة سيدنا موسى الرند rand",
-    "myrtus communis": "الريحان ريحان rihan",
-    "pistacia lentiscus": "الضرو ضرو drou",
-    "ceratonia siliqua": "الخروب خروب kharroub",
-    "opuntia ficus-indica": "الهندية الصبار هندية hendiya",
-    "allium sativum": "الثومة ثوم touma",
-    "allium cepa": "البصلة بصل basla",
+    "foeniculum vulgare": "النافع نافع البسباس nafaa fenouil",
+    "pimpinella anisum": "حبة حلاوة ينسون habbat hlawa anis",
+    "cuminum cyminum": "الكمون كمون kamoun cumin",
+    "coriandrum sativum": "القزبر قزبر kosbor coriandre",
+    "petroselinum crispum": "المعدنوس معدنوس maadnous persil",
+    "ocimum basilicum": "الحبق حبق ريحان hbaq basilic",
+    "matricaria chamomilla": "البابونج بابونج babounj camomille",
+    "verbena officinalis": "اللويزة لويزة lwiza verveine",
+    "aloysia citrodora": "اللويزة لويزة lwiza verveine",
+    "juniperus": "العرعار عرعار araar genevrier",
+    "capparis spinosa": "الكبار كبار kabbar caprier",
+    "euphorbia": "الدغموس دغموس daghmous euphorbe",
+    "ziziphus lotus": "السدرة النبق سدر sedra jujubier",
+    "argania spinosa": "أركان اركان أرغان argan arganier",
+    "sideroxylon spinosum": "أركان اركان أرغان argan arganier",
+    "olea europaea": "الزيتون زيتون zitoun olivier",
+    "punica granatum": "الرمان رمان romman grenadier",
+    "ficus carica": "الكرموس التين تين karmos figuier",
+    "urtica dioica": "الحريكة حريكة القراص harriga ortie",
+    "malva": "البقولة الخبيزة خبيزة bakoula mauve",
+    "portulaca oleracea": "الرجلة رجلة rejla pourpier",
+    "laurus nobilis": "ورقة سيدنا موسى الرند rand laurier",
+    "myrtus communis": "الريحان ريحان rihan myrte",
+    "pistacia lentiscus": "الضرو ضرو drou lentisque",
+    "ceratonia siliqua": "الخروب خروب kharroub caroubier",
+    "opuntia ficus-indica": "الهندية الصبار هندية hendiya figue de barbarie",
+    "allium sativum": "الثومة ثوم touma ail",
+    "allium cepa": "البصلة بصل basla oignon",
 }
 
 def prepare_species_dataframe(csv_path: str):
@@ -1015,7 +1153,8 @@ def prepare_species_dataframe(csv_path: str):
         base_txt = " | ".join(str(row[c]) for c in existing_cols if pd.notna(row[c])).lower()
         sci = str(row.get("scientific_name", "")).lower()
         extra = [v for k, v in ARABIC_MOROCCAN_ALIASES.items() if k in sci]
-        return base_txt + (" | " + " ".join(extra) if extra else "")
+        full = base_txt + (" | " + " ".join(extra) if extra else "")
+        return _normalize_search_text(full)
 
     df["_search_blob"] = df.apply(_enrich_search_row, axis=1)
     return df, lookup
@@ -1397,14 +1536,18 @@ def get_plant_chemicals_fast(species_raw: str) -> list:
         return [c.strip() for c in cached_str.split("|") if c.strip()][:5]
     return get_chemical_compounds(clean_sp)
 
-def _build_plant_context_prompt(best_sp: str, info: dict, chemicals: list, lang: str) -> str:
+def _format_species_record_for_llm(info: dict, chemicals: list = None) -> str:
+    sci = clean_val(info.get("scientific_name"), "Unknown")
     v_s = clean_val(info.get("moroccan_vernacular_name"), "")
     v_c = clean_val(info.get("covid_vernacular"), "")
     vern_txt = " | ".join(dict.fromkeys([v for v in (v_s, v_c) if v])) or "None recorded"
+    ar_n = clean_val(info.get("common_name_ar"), "")
+    fr_n = clean_val(info.get("common_name_fr"), "")
+    en_n = clean_val(info.get("common_name_en") or info.get("Common Name"), "")
     fam_txt = clean_val(info.get("Family") or info.get("family"), "Unknown")
     med_r = clean_val(info.get("Medicinal Rating"), "N/A")
     edib_r = clean_val(info.get("Edibility Rating"), "N/A")
-    range_txt = clean_val(info.get("native_range"), "") or clean_val(info.get("Native Range"), "Unknown")
+    range_txt = clean_val(info.get("native_range") or info.get("Native Range"), "Unknown")
     desc_txt = clean_val(info.get("description"), "")
     mor_use = clean_val(info.get("therapeutic_use_morocco"), "")
     mor_part = clean_val(info.get("part_used_morocco"), "")
@@ -1420,23 +1563,211 @@ def _build_plant_context_prompt(best_sp: str, info: dict, chemicals: list, lang:
 
     _, active_regions = infer_morocco_regions(info, is_morocco_model=(selected_model_key == "morocco_750"))
     regions_str = ", ".join(sorted(active_regions)) if active_regions else "Not documented locally"
+
+    if chemicals is None:
+        cached_c = clean_val(info.get("pubchem_compounds"), "")
+        chemicals = [c.strip() for c in cached_c.split("|") if c.strip()][:5] if cached_c else []
     chems_str = ", ".join(chemicals) if chemicals else "None listed"
 
     return (
-        f"You are the Morocco Flora AI Botanical Assistant. Answer the user's question clearly, concisely, and accurately in the same language the user writes in (Moroccan Darija, Modern Standard Arabic, French, or English; default interface language: {lang}).\n"
-        f"Ground your answer in this verified plant record:\n"
-        f"- Scientific Name: {best_sp}\n"
-        f"- Moroccan Vernacular Name: {vern_txt}\n"
+        f"[Database Record: {sci}]\n"
+        f"- Common Names: AR={ar_n or '—'} | FR={fr_n or '—'} | EN={en_n or '—'}\n"
+        f"- Moroccan Vernacular (Darija): {vern_txt}\n"
         f"- Botanical Family: {fam_txt}\n"
         f"- Ecological Regions in Morocco: {regions_str}\n"
         f"- Native Range: {range_txt}\n"
-        f"- Description: {desc_txt}\n"
-        f"- Medicinal Rating (0-5): {med_r} | Edibility Rating (0-5): {edib_r}\n"
-        f"- Moroccan Sahara Study -> Part: {mor_part} | Preparation: {mor_prep} | Therapeutic Use: {mor_use}\n"
+        f"- Description: {desc_txt[:350]}\n"
+        f"- Ratings -> Medicinal: {med_r}/5 | Edibility: {edib_r}/5\n"
+        f"- Moroccan Sahara Study -> Part: {mor_part} | Preparation: {mor_prep} | Use: {mor_use}\n"
         f"- Moroccan National Study -> Part: {cov_part} | Mode: {cov_mode}\n"
-        f"- PFAF Medicinal Properties: {pfaf_props}\n"
-        f"- Chemical Compounds (PubChem): {chems_str}\n"
-        f"- Toxicity Alert Active: {is_toxic} | Known Hazards: {hazards_raw}\n\n"
+        f"- PFAF Medicinal Properties: {pfaf_props[:500]}\n"
+        f"- Active Chemical Compounds: {chems_str}\n"
+        f"- Toxicity Alert Active: {is_toxic} | Known Hazards: {hazards_raw}"
+    )
+
+def _find_matching_species_in_query(query: str, max_hits: int = 3) -> list:
+    norm_q = _normalize_search_text(query)
+    if len(norm_q) < 2:
+        return []
+
+    stopwords = {
+        "السلام", "عليكم", "مرحبا", "اهلا", "صباح", "مساء", "الخير", "كيف", "حالك",
+        "شنو", "ماهي", "ما", "هي", "هو", "فوائد", "نبته", "عشبه", "نبات", "اعشاب",
+        "بغيت", "نعرف", "معلومات", "على", "عن", "في", "المغرب", "هل", "توجد", "سامه",
+        "what", "are", "the", "benefits", "plant", "herb", "about", "tell", "hello",
+        "bonjour", "salut", "quelles", "sont", "plante", "herbe", "maroc", "avec"
+    }
+    raw_tokens = re.findall(r"[\w\-]{3,}", norm_q)
+    tokens = [t for t in raw_tokens if t not in stopwords]
+
+    scored = []
+    for _, row in species_df.iterrows():
+        sci_norm = _normalize_search_text(row.get("scientific_name", ""))
+        vern_norm = _normalize_search_text(
+            f"{row.get('moroccan_vernacular_name', '')} {row.get('covid_vernacular', '')} {row.get('common_name_ar', '')}"
+        )
+        blob = str(row.get("_search_blob", ""))
+        score = 0
+        if sci_norm and len(sci_norm) >= 5 and sci_norm in norm_q:
+            score += 12
+        for tok in tokens:
+            if tok in sci_norm:
+                score += 5
+            elif tok in vern_norm:
+                score += 6
+            elif tok in blob:
+                score += 2
+        if score >= 5:
+            scored.append((score, row.to_dict()))
+
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [item[1] for item in scored[:max_hits]]
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def _fetch_live_web_botanical_context(query: str) -> tuple:
+    snippets = []
+    sources = []
+    q_clean = query.strip()[:120]
+    if not q_clean:
+        return "", []
+
+    for wiki_lang in ("en", "ar"):
+        try:
+            params = urllib.parse.urlencode({
+                "action": "query",
+                "list": "search",
+                "srsearch": q_clean,
+                "srlimit": 2,
+                "format": "json",
+            })
+            url = f"https://{wiki_lang}.wikipedia.org/w/api.php?{params}"
+            req = urllib.request.Request(url, headers={"User-Agent": "MoroccoFloraAI/1.0"})
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            for hit in data.get("query", {}).get("search", [])[:2]:
+                title = hit.get("title", "")
+                snip = re.sub(r"<[^>]+>", "", hit.get("snippet", "")).strip()
+                if title and snip:
+                    snippets.append(f"Wikipedia ({wiki_lang.upper()}) - {title}: {snip}")
+                    page_url = f"https://{wiki_lang}.wikipedia.org/wiki/{urllib.parse.quote(title.replace(' ', '_'))}"
+                    sources.append((f"Wikipedia: {title}", page_url))
+        except Exception:
+            pass
+
+    try:
+        q_enc = urllib.parse.quote(q_clean)
+        inat_url = f"https://api.inaturalist.org/v1/taxa?q={q_enc}&per_page=2"
+        req = urllib.request.Request(inat_url, headers={"User-Agent": "MoroccoFloraAI/1.0"})
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        for tax in data.get("results", [])[:2]:
+            t_name = tax.get("name", "")
+            c_name = tax.get("preferred_common_name", "")
+            wiki_sum = tax.get("wikipedia_summary", "")
+            if t_name:
+                snippets.append(f"iNaturalist Taxon: {t_name} ({c_name}) - {wiki_sum[:260]}")
+                if tax.get("wikipedia_url"):
+                    sources.append((f"iNaturalist / Wiki: {t_name}", tax["wikipedia_url"]))
+    except Exception:
+        pass
+
+    return "\n".join(snippets), sources
+
+def _call_llm_with_web_grounding(sys_prompt: str, chat_history: list, user_question: str, use_web_search: bool = True) -> tuple:
+    gemini_key = ""
+    groq_key = ""
+    try:
+        gemini_key = st.secrets.get("GEMINI_API_KEY", "")
+        groq_key = st.secrets.get("GROQ_API_KEY", "")
+    except Exception:
+        pass
+
+    contents = []
+    for turn in chat_history[-8:]:
+        role = "user" if turn["role"] == "user" else "model"
+        contents.append({"role": role, "parts": [{"text": turn["content"]}]})
+    contents.append({"role": "user", "parts": [{"text": user_question}]})
+
+    if gemini_key:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={urllib.parse.quote(gemini_key)}"
+        attempt_configs = [True, False] if use_web_search else [False]
+        for enable_google_tool in attempt_configs:
+            try:
+                payload = {
+                    "systemInstruction": {"parts": [{"text": sys_prompt}]},
+                    "contents": contents,
+                    "generationConfig": {"temperature": 0.6, "maxOutputTokens": 1400},
+                }
+                if enable_google_tool:
+                    payload["tools"] = [{"google_search": {}}]
+                req = urllib.request.Request(
+                    url,
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=24) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                candidates = data.get("candidates", [])
+                if candidates:
+                    cand = candidates[0]
+                    parts = cand.get("content", {}).get("parts", [])
+                    reply = "".join(p.get("text", "") for p in parts).strip()
+                    web_sources = []
+                    grounding = cand.get("groundingMetadata", {})
+                    for chunk in grounding.get("groundingChunks", []):
+                        web_info = chunk.get("web", {})
+                        uri = web_info.get("uri", "")
+                        title = web_info.get("title", "") or uri
+                        if uri:
+                            web_sources.append((title, uri))
+                    if reply:
+                        return reply, web_sources
+            except Exception:
+                continue
+
+    if groq_key:
+        try:
+            messages = [{"role": "system", "content": sys_prompt}]
+            for turn in chat_history[-8:]:
+                messages.append({"role": turn["role"], "content": turn["content"]})
+            messages.append({"role": "user", "content": user_question})
+
+            payload = {
+                "model": "llama-3.3-70b-versatile",
+                "messages": messages,
+                "temperature": 0.6,
+                "max_tokens": 1400,
+            }
+            req = urllib.request.Request(
+                "https://api.groq.com/openai/v1/chat/completions",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "Authorization": f"Bearer {groq_key}",
+                    "Content-Type": "application/json",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=22) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            choices = data.get("choices", [])
+            if choices:
+                reply = choices[0].get("message", {}).get("content", "").strip()
+                if reply:
+                    return reply, []
+        except Exception:
+            pass
+
+    return "", []
+
+def _build_plant_context_prompt(best_sp: str, info: dict, chemicals: list, lang: str) -> str:
+    record_block = _format_species_record_for_llm(info, chemicals)
+    return (
+        f"You are the Morocco Flora AI Smart Botanical Assistant — an intelligent, warm, conversational botanical expert like Gemini and ChatGPT.\n"
+        f"Always reply in the exact language or dialect the user uses (Moroccan Darija, Modern Standard Arabic, French, or English; default UI language: {lang}).\n"
+        f"If the user greets you (e.g. 'السلام عليكم', 'مرحبا', 'Bonjour', 'Hello'), respond warmly first before helping them.\n"
+        f"Ground your answer primarily in this verified plant record, and use your broader scientific knowledge or web search when helpful:\n\n"
+        f"{record_block}\n\n"
         f"STRICT SAFETY GUARDRAILS:\n"
         f"1. Never prescribe medical dosages, diagnose diseases, or encourage internal consumption of any toxic or hazardous plant.\n"
         f"2. If Toxicity Alert Active is True or Known Hazards exist, prominently warn the user about toxicity risks.\n"
@@ -1445,6 +1776,13 @@ def _build_plant_context_prompt(best_sp: str, info: dict, chemicals: list, lang:
 
 def _offline_botanical_fallback(best_sp: str, info: dict, chemicals: list, question: str, lang: str) -> str:
     q = question.lower()
+    if any(g in q for g in ("سلام", "مرحبا", "اهلا", "bonjour", "salut", "hello", "hi")):
+        if lang == "ar":
+            return f"وعليكم السلام ورحمة الله وبركاته! 🌿 مرحباً بك في مساعد **Morocco Flora AI**.\nأنا هنا لمساعدتك بخصوص نبتة **{best_sp}** أو أي نبتة أخرى. تفضّل بسؤالي!"
+        elif lang == "fr":
+            return f"Bonjour et bienvenue sur **Morocco Flora AI** ! 🌿 Je suis prêt à répondre à vos questions sur **{best_sp}** ou toute autre plante."
+        return f"Hello and welcome to **Morocco Flora AI**! 🌿 Ask me anything about **{best_sp}** or any other plant."
+
     v_s = clean_val(info.get("moroccan_vernacular_name"), "")
     v_c = clean_val(info.get("covid_vernacular"), "")
     vern_txt = " | ".join(dict.fromkeys([v for v in (v_s, v_c) if v])) or "—"
@@ -1472,118 +1810,113 @@ def _offline_botanical_fallback(best_sp: str, info: dict, chemicals: list, quest
 
     if lang == "ar":
         tox_line = f"🚨 تنبيه سمية: نعم ({hazards_tr or 'مصنفة سامة في الدراسات المغربية'})." if is_toxic else "✅ لم تُسجّل تنبيهات سمية مباشرة في السجلات المدمجة، مع ضرورة الحذر واستشارة مختص."
-        if any(w in q for w in ("سم", "سام", "ضرر", "خطر", "toxic", "safe", "danger")):
-            return f"بخصوص سلامة نبتة {best_sp} ({vern_txt}):\n{tox_line}"
-        if any(w in q for w in ("اين", "أين", "مغرب", "منطق", "كيمياء", "مركب", "where", "region", "chem")):
-            return f"📍 مناطق تواجد {best_sp} في المغرب: {regions_lbl}\n🧪 المركبات الكيميائية (PubChem): {chems_str}"
         return (
-            f"🌿 {best_sp} | الاسم المغربي: {vern_txt} | العائلة: {fam_txt}\n"
-            f"💊 الاستعمالات المسجلة: {props_tr}\n"
-            f"📍 الانتشار بالمغرب: {regions_lbl}\n"
-            f"{tox_line}"
+            f"🌿 **{best_sp}** | الاسم المغربي: {vern_txt} | العائلة: {fam_txt}\n\n"
+            f"* **💊 الاستعمالات المسجلة:** {props_tr}\n"
+            f"* **📍 الانتشار بالمغرب:** {regions_lbl}\n"
+            f"* **🧪 المركبات الكيميائية:** {chems_str}\n"
+            f"* **🛡️ السلامة:** {tox_line}"
         )
     elif lang == "fr":
         tox_line = f"🚨 Alerte toxicité : Oui ({hazards_tr or 'classée toxique dans les études marocaines'})." if is_toxic else "✅ Aucune alerte de toxicité enregistrée dans les bases intégrées."
-        if any(w in q for w in ("tox", "danger", "risque", "safe")):
-            return f"Sécurité pour {best_sp} ({vern_txt}) :\n{tox_line}"
-        if any(w in q for w in ("maroc", "région", "où", "chim", "compos")):
-            return f"📍 Répartition au Maroc ({best_sp}) : {regions_lbl}\n🧪 Composés chimiques : {chems_str}"
         return (
-            f"🌿 {best_sp} | Nom marocain : {vern_txt} | Famille : {fam_txt}\n"
-            f"💊 Usages documentés : {props_tr}\n"
-            f"📍 Régions au Maroc : {regions_lbl}\n"
-            f"{tox_line}"
+            f"🌿 **{best_sp}** | Nom marocain : {vern_txt} | Famille : {fam_txt}\n\n"
+            f"* **💊 Usages documentés :** {props_tr}\n"
+            f"* **📍 Régions au Maroc :** {regions_lbl}\n"
+            f"* **🧪 Composés chimiques :** {chems_str}\n"
+            f"* **🛡️ Sécurité :** {tox_line}"
         )
     else:
         tox_line = f"🚨 Toxicity Alert: Yes ({hazards_tr or 'flagged toxic in Moroccan ethnobotanical studies'})." if is_toxic else "✅ No toxicity alerts recorded in integrated databases."
-        if any(w in q for w in ("tox", "safe", "danger", "hazard", "poison")):
-            return f"Safety profile for {best_sp} ({vern_txt}):\n{tox_line}"
-        if any(w in q for w in ("where", "morocco", "region", "grow", "chem", "compound")):
-            return f"📍 Regions in Morocco ({best_sp}): {regions_lbl}\n🧪 Chemical Compounds: {chems_str}"
         return (
-            f"🌿 {best_sp} | Moroccan Name: {vern_txt} | Family: {fam_txt}\n"
-            f"💊 Documented Uses: {props_tr}\n"
-            f"📍 Distribution in Morocco: {regions_lbl}\n"
-            f"{tox_line}"
+            f"🌿 **{best_sp}** | Moroccan Name: {vern_txt} | Family: {fam_txt}\n\n"
+            f"* **💊 Documented Uses:** {props_tr}\n"
+            f"* **📍 Distribution in Morocco:** {regions_lbl}\n"
+            f"* **🧪 Chemical Compounds:** {chems_str}\n"
+            f"* **🛡️ Safety:** {tox_line}"
         )
 
 def query_botanical_assistant(best_sp_raw: str, chemicals: list, chat_history: list, user_question: str, lang: str) -> str:
     best_sp = display_sci_name(best_sp_raw)
     info = species_lookup.get(best_sp) or species_lookup.get(best_sp_raw, {})
     sys_prompt = _build_plant_context_prompt(best_sp, info, chemicals, lang)
-
-    gemini_key = ""
-    groq_key = ""
-    try:
-        gemini_key = st.secrets.get("GEMINI_API_KEY", "")
-        groq_key = st.secrets.get("GROQ_API_KEY", "")
-    except Exception:
-        pass
-
-    if gemini_key:
-        try:
-            contents = []
-            for turn in chat_history[-6:]:
-                role = "user" if turn["role"] == "user" else "model"
-                contents.append({"role": role, "parts": [{"text": turn["content"]}]})
-            contents.append({"role": "user", "parts": [{"text": user_question}]})
-
-            payload = {
-                "systemInstruction": {"parts": [{"text": sys_prompt}]},
-                "contents": contents,
-                "generationConfig": {"temperature": 0.35, "maxOutputTokens": 650},
-            }
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={urllib.parse.quote(gemini_key)}"
-            req = urllib.request.Request(
-                url,
-                data=json.dumps(payload).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=18) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            candidates = data.get("candidates", [])
-            if candidates:
-                parts = candidates[0].get("content", {}).get("parts", [])
-                reply = "".join(p.get("text", "") for p in parts).strip()
-                if reply:
-                    return reply
-        except Exception:
-            pass
-
-    if groq_key:
-        try:
-            messages = [{"role": "system", "content": sys_prompt}]
-            for turn in chat_history[-6:]:
-                messages.append({"role": turn["role"], "content": turn["content"]})
-            messages.append({"role": "user", "content": user_question})
-
-            payload = {
-                "model": "llama-3.3-70b-versatile",
-                "messages": messages,
-                "temperature": 0.35,
-                "max_tokens": 650,
-            }
-            req = urllib.request.Request(
-                "https://api.groq.com/openai/v1/chat/completions",
-                data=json.dumps(payload).encode("utf-8"),
-                headers={
-                    "Authorization": f"Bearer {groq_key}",
-                    "Content-Type": "application/json",
-                },
-                method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=18) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            choices = data.get("choices", [])
-            if choices:
-                reply = choices[0].get("message", {}).get("content", "").strip()
-                if reply:
-                    return reply
-        except Exception:
-            pass
-
+    reply, _ = _call_llm_with_web_grounding(sys_prompt, chat_history, user_question, use_web_search=True)
+    if reply:
+        return reply
     return _offline_botanical_fallback(best_sp, info, chemicals, user_question, lang)
+
+def query_general_botanical_assistant(chat_history: list, user_question: str, lang: str) -> tuple:
+    matched_records = _find_matching_species_in_query(user_question, max_hits=3)
+    db_context_blocks = [_format_species_record_for_llm(rec) for rec in matched_records]
+    db_context_str = "\n\n".join(db_context_blocks) if db_context_blocks else "No direct match in the local 750/4,001 CSV database for this query."
+
+    live_web_snippets, fallback_sources = _fetch_live_web_botanical_context(user_question)
+    web_context_str = live_web_snippets if live_web_snippets else "No pre-fetched web snippets."
+
+    sys_prompt = (
+        f"You are **Morocco Flora AI**, an intelligent, articulate, warm, and comprehensive botanical & ethnobotanical AI assistant (similar in conversational quality, depth, and clarity to Gemini and ChatGPT).\n"
+        f"LANGUAGE & TONE:\n"
+        f"- Always reply in the exact language or dialect the user writes in (Moroccan Darija, Modern Standard Arabic, French, or English; current UI language: {lang}).\n"
+        f"- Interact naturally with humans: if the user greets you (e.g., 'السلام عليكم', 'مرحبا', 'صباح الخير', 'Bonjour', 'Hi') or asks how you are or what you can do, respond warmly and naturally first, and explain how you can help them explore plants.\n"
+        f"- Give thorough, well-structured, comprehensive answers using clear headings, bullet points, and bold highlights when explaining a plant's identity, habitat, traditional Moroccan uses, medicinal properties, active compounds, and safety precautions.\n\n"
+        f"KNOWLEDGE SOURCES:\n"
+        f"1. **Local Verified Moroccan & Global Flora Database (750 Moroccan + 4,001 Global species):**\n{db_context_str}\n\n"
+        f"2. **Live Web Reference Context & Google Search:**\n{web_context_str}\n"
+        f"- If a plant or question is NOT found in the local database above, actively use your Google Search tool and broad botanical knowledge to research it and deliver a rich, accurate, well-organized answer.\n\n"
+        f"SAFETY GUARDRAILS:\n"
+        f"- Never prescribe medical dosages or diagnose illnesses.\n"
+        f"- Highlight any toxicity risks or contraindications clearly and advise consulting a qualified doctor, pharmacist, or botanist before internal medicinal use."
+    )
+
+    reply, grounding_sources = _call_llm_with_web_grounding(sys_prompt, chat_history, user_question, use_web_search=True)
+    final_sources = grounding_sources if grounding_sources else fallback_sources
+
+    if reply:
+        return reply, final_sources
+
+    q_low = user_question.lower()
+    if any(g in q_low for g in ("سلام", "مرحبا", "اهلا", "bonjour", "salut", "hello", "hi")):
+        if lang == "ar":
+            return (
+                "وعليكم السلام ورحمة الله وبركاته! 🌿 أهلاً بك في **المساعد النباتي الذكي (Morocco Flora AI)**.\n\n"
+                "يسعدني جداً مساعدتك! يمكنك سؤالي عن:\n"
+                "* **أي نبتة مغربية أو عالمية** (بالاسم الدارج مثل *أزير، فليو، الشيبة، أركان* أو بالاسم العلمي).\n"
+                "* **الاستعمالات التقليدية والطبية** ومناطق انتشار النباتات في المغرب.\n"
+                "* **درجة السمية والسلامة** والمركبات الكيميائية الفعّالة.\n\n"
+                "تفضّل بطرح سؤالك وسأبحث لك فوراً!",
+                []
+            )
+        elif lang == "fr":
+            return (
+                "Bonjour et bienvenue sur l'**Assistant Botanique IA (Morocco Flora AI)** ! 🌿\n\n"
+                "Je peux vous aider à explorer n'importe quelle plante marocaine ou mondiale, ses usages médicinaux, sa répartition au Maroc et ses précautions de sécurité. Posez-moi votre question !",
+                []
+            )
+        return (
+            "Hello and welcome to **Morocco Flora AI**! 🌿\n\n"
+            "I can help you explore any Moroccan or global plant, its medicinal properties, regional distribution in Morocco, active compounds, and safety precautions. What would you like to know?",
+            []
+        )
+
+    if matched_records:
+        best_rec = matched_records[0]
+        sp_name = display_sci_name(best_rec.get("scientific_name", ""))
+        chems = get_plant_chemicals_fast(sp_name)
+        return _offline_botanical_fallback(sp_name, best_rec, chems, user_question, lang), final_sources
+
+    if live_web_snippets:
+        translated_web = translate_botanical_text(live_web_snippets, lang)
+        return f"🌿 **نتائج البحث المعرفي:**\n\n{translated_web}", final_sources
+
+    if lang == "ar":
+        return (
+            "لم أتمكن من الاتصال بمحرك الذكاء التوليدي حالياً. يُرجى التأكد من إضافة مفتاح `GEMINI_API_KEY` في إعدادات التطبيق (`Secrets`) لتفعيل البحث الذكي الكامل في الإنترنت، أو كتابة اسم النبتة للبحث عنها في قاعدة البيانات.",
+            []
+        )
+    return (
+        "Generative AI engine is currently unreachable. Please verify `GEMINI_API_KEY` in Streamlit `Secrets` to enable full conversational & live web search capabilities.",
+        []
+    )
 
 def render_botanical_chatbot_section(best_sp_raw: str, chemicals: list, page_dir: str, key_prefix: str):
     best_sp = display_sci_name(best_sp_raw)
@@ -1628,10 +1961,10 @@ def render_botanical_chatbot_section(best_sp_raw: str, chemicals: list, page_dir
                     unsafe_allow_html=True,
                 )
             else:
-                st.markdown(
-                    f'<div dir="{page_dir}" class="chat-bubble-bot">🌿 {html.escape(msg["content"])}</div>',
-                    unsafe_allow_html=True,
-                )
+                with st.chat_message("assistant", avatar="🌿"):
+                    st.markdown(f'<div dir="{page_dir}">', unsafe_allow_html=True)
+                    st.markdown(msg["content"])
+                    st.markdown('</div>', unsafe_allow_html=True)
 
     with st.form(key=f"chat_form_{chat_key}", clear_on_submit=True):
         in_col, btn_col = st.columns([4.2, 1.0], gap="small")
@@ -2327,7 +2660,11 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-mode_photo_tab, mode_search_tab = st.tabs([tr("mode_photo"), tr("mode_search")])
+mode_photo_tab, mode_search_tab, mode_assistant_tab = st.tabs([
+    tr("mode_photo"),
+    tr("mode_search"),
+    tr("mode_assistant"),
+])
 
 with mode_photo_tab:
     col_results, col_input = st.columns([2.25, 1], gap="large")
@@ -2667,7 +3004,7 @@ with mode_search_tab:
             m_mask = m_mask | filtered_df["found_in_morocco"].apply(is_truthy)
         filtered_df = filtered_df[m_mask]
 
-    q_clean = search_query.strip().lower()
+    q_clean = _normalize_search_text(search_query)
     if q_clean:
         filtered_df = filtered_df[filtered_df["_search_blob"].str.contains(q_clean, regex=False, na=False)]
 
@@ -2730,6 +3067,103 @@ with mode_search_tab:
             ref_img_url=ref_url_single,
             key_prefix="search",
         )
+
+with mode_assistant_tab:
+    st.markdown(
+        f'<div dir="{page_dir}" class="asst-studio-banner">'
+        f'<div style="font-size:1.35rem;font-weight:800;color:#ffffff;margin-bottom:6px;">{html.escape(tr("asst_hero_title"))}</div>'
+        f'<div style="font-size:0.96rem;color:#cbd5e1;line-height:1.65;">{html.escape(tr("asst_hero_sub"))}</div>'
+        f'<div class="asst-pill-row">'
+        f'<span class="asst-status-pill">{html.escape(tr("asst_badge_db"))}</span>'
+        f'<span class="asst-status-pill">{html.escape(tr("asst_badge_web"))}</span>'
+        f'<span class="asst-status-pill">{html.escape(tr("asst_badge_lang"))}</span>'
+        f'</div>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+    if st.session_state.general_chat_history is None:
+        st.session_state.general_chat_history = []
+    gen_history = st.session_state.general_chat_history
+
+    selected_starter = None
+    if not gen_history:
+        st.markdown(
+            f'<div dir="{page_dir}" class="asst-empty-card">'
+            f'<div style="font-size:1.22rem;font-weight:800;color:#6ee7b7;margin-bottom:6px;">{html.escape(tr("asst_welcome_title"))}</div>'
+            f'<div style="font-size:0.94rem;color:#cbd5e1;max-width:740px;margin:0 auto;line-height:1.68;">{html.escape(tr("asst_welcome_body"))}</div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+        sg1, sg2 = st.columns(2, gap="medium")
+        with sg1:
+            if st.button(tr("asst_sugg_1"), key="asst_starter_1", use_container_width=True):
+                selected_starter = tr("asst_sugg_1")
+            if st.button(tr("asst_sugg_3"), key="asst_starter_3", use_container_width=True):
+                selected_starter = tr("asst_sugg_3")
+        with sg2:
+            if st.button(tr("asst_sugg_2"), key="asst_starter_2", use_container_width=True):
+                selected_starter = tr("asst_sugg_2")
+            if st.button(tr("asst_sugg_4"), key="asst_starter_4", use_container_width=True):
+                selected_starter = tr("asst_sugg_4")
+    else:
+        for turn in gen_history:
+            if turn["role"] == "user":
+                st.markdown(
+                    f'<div dir="{page_dir}" class="asst-msg-user-wrap">'
+                    f'<div class="asst-msg-user">🧑‍💻 {html.escape(turn["content"])}</div>'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
+            else:
+                with st.chat_message("assistant", avatar="🌿"):
+                    st.markdown(
+                        f'<div dir="{page_dir}" class="asst-bot-header">✨ Morocco Flora AI</div>',
+                        unsafe_allow_html=True,
+                    )
+                    st.markdown(f'<div dir="{page_dir}">', unsafe_allow_html=True)
+                    st.markdown(turn["content"])
+                    sources = turn.get("sources") or []
+                    if sources:
+                        unique_links = []
+                        seen_urls = set()
+                        for s_title, s_url in sources:
+                            if s_url and s_url not in seen_urls:
+                                seen_urls.add(s_url)
+                                unique_links.append(f"[{s_title}]({s_url})")
+                            if len(unique_links) >= 4:
+                                break
+                        if unique_links:
+                            st.markdown(f"**{tr('asst_sources')}:** " + "  •  ".join(unique_links))
+                    st.markdown('</div>', unsafe_allow_html=True)
+
+    st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+    with st.form(key="general_assistant_form", clear_on_submit=True):
+        inp_col, send_col = st.columns([4.4, 1.0], gap="small")
+        with inp_col:
+            gen_user_input = st.text_input(
+                "GeneralAssistantPrompt",
+                placeholder=tr("asst_placeholder"),
+                label_visibility="collapsed",
+            )
+        with send_col:
+            gen_submitted = st.form_submit_button(tr("asst_send"), use_container_width=True)
+
+    if gen_history:
+        _, clr_col, _ = st.columns([1.6, 1.0, 1.6])
+        with clr_col:
+            if st.button(tr("asst_clear"), key="clear_general_assistant", use_container_width=True):
+                st.session_state.general_chat_history = []
+                st.rerun()
+
+    final_gen_prompt = selected_starter or (gen_user_input.strip() if gen_submitted and gen_user_input.strip() else None)
+    if final_gen_prompt:
+        with st.spinner(tr("asst_thinking")):
+            asst_reply, asst_sources = query_general_botanical_assistant(gen_history, final_gen_prompt, LANG)
+        gen_history.append({"role": "user", "content": final_gen_prompt})
+        gen_history.append({"role": "assistant", "content": asst_reply, "sources": asst_sources})
+        st.session_state.general_chat_history = gen_history
+        st.rerun()
 
 st.markdown(
     f'<div dir="{page_dir}" style="text-align:center;font-size:.86rem;color:#94a3b8;margin-top:36px;'
