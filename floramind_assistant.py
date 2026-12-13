@@ -274,28 +274,22 @@ def _call_gemini_rest(api_key: str, system_prompt: str, messages: list):
         }
     }
 
-    encoded_key = urllib.parse.quote(api_key, safe="")
-    if api_key.startswith("AQ."):
-        endpoints = [
-            f"https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key={encoded_key}",
-            f"https://aiplatform.googleapis.com/v1beta1/publishers/google/models/gemini-2.5-flash:generateContent?key={encoded_key}",
-            f"https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash-lite:generateContent?key={encoded_key}",
-            f"https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.0-flash:generateContent?key={encoded_key}",
-            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={encoded_key}",
-        ]
-    else:
-        endpoints = [
-            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={encoded_key}",
-            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key={encoded_key}",
-            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={encoded_key}",
-        ]
+    endpoints = [
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent",
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+        "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent",
+    ]
 
     last_error = ""
     for url in endpoints:
         req = urllib.request.Request(
             url,
             data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key,
+            },
             method="POST"
         )
         try:
@@ -315,8 +309,6 @@ def _call_gemini_rest(api_key: str, system_prompt: str, messages: list):
             except Exception:
                 detail = str(e)
             last_error = f"HTTP {e.code}: {detail}"
-            if e.code in (401, 403):
-                break
         except Exception as e:
             last_error = str(e)
     return "", last_error
