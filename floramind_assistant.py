@@ -313,6 +313,41 @@ def _call_gemini_rest(api_key: str, system_prompt: str, messages: list):
             last_error = str(e)
     return "", last_error
 
+def _get_groq_candidate_models(api_key: str) -> list:
+    preferred = [
+        "meta-llama/llama-4-maverick-17b-128e-instruct",
+        "meta-llama/llama-4-scout-17b-16e-instruct",
+        "qwen/qwen3-32b",
+        "openai/gpt-oss-120b",
+        "llama-3.3-70b-versatile",
+        "llama-3.1-8b-instant",
+    ]
+    excluded_terms = ("whisper", "tts", "guard", "embed", "orpheus", "playai")
+    req = urllib.request.Request(
+        "https://api.groq.com/openai/v1/models",
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "User-Agent": "MoroccoFloraAI/2.1",
+        },
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        available = [
+            m.get("id", "")
+            for m in data.get("data", [])
+            if m.get("id") and not any(t in m.get("id", "").lower() for t in excluded_terms)
+        ]
+        if available:
+            ordered = [m for m in preferred if m in available]
+            remaining = [m for m in available if m not in ordered]
+            return ordered + remaining
+    except Exception:
+        pass
+    return preferred
+
+
 def _call_groq_rest(api_key: str, system_prompt: str, messages: list):
     chat_msgs = [{"role": "system", "content": system_prompt}]
     for m in messages[-8:]:
@@ -321,42 +356,50 @@ def _call_groq_rest(api_key: str, system_prompt: str, messages: list):
             "content": m["content"]
         })
 
-    payload = {
-        "model": "llama-3.3-70b-versatile",
-        "messages": chat_msgs,
-        "temperature": 0.45,
-        "max_tokens": 2048
-    }
-
     url = "https://api.groq.com/openai/v1/chat/completions"
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {api_key}",
-            "User-Agent": "MoroccoFloraAI/2.1"
-        },
-        method="POST"
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=25) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        choices = data.get("choices", [])
-        if choices:
-            answer = choices[0].get("message", {}).get("content", "").strip()
-            if answer:
-                return answer, ""
-        return "", "Groq: Empty response"
-    except urllib.error.HTTPError as e:
+    models_to_try = _get_groq_candidate_models(api_key)[:5]
+    errors = []
+
+    for model_name in models_to_try:
+        payload = {
+            "model": model_name,
+            "messages": chat_msgs,
+            "temperature": 0.45,
+            "max_tokens": 2048
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}",
+                "User-Agent": "MoroccoFloraAI/2.1"
+            },
+            method="POST"
+        )
         try:
-            err_json = json.loads(e.read().decode("utf-8", errors="ignore"))
-            detail = err_json.get("error", {}).get("message", str(e))
-        except Exception:
-            detail = str(e)
-        return "", f"Groq HTTP {e.code}: {detail}"
-    except Exception as e:
-        return "", f"Groq: {str(e)}"
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            choices = data.get("choices", [])
+            if choices:
+                answer = choices[0].get("message", {}).get("content", "").strip()
+                answer = re.sub(r"<think>[\s\S]*?</think>", "", answer).strip()
+                if answer:
+                    return answer, ""
+            errors.append(f"Groq ({model_name}): Empty response")
+        except urllib.error.HTTPError as e:
+            try:
+                err_json = json.loads(e.read().decode("utf-8", errors="ignore"))
+                detail = err_json.get("error", {}).get("message", str(e))
+            except Exception:
+                detail = str(e)
+            errors.append(f"Groq HTTP {e.code} ({model_name}): {detail}")
+            if e.code == 401:
+                break
+        except Exception as e:
+            errors.append(f"Groq ({model_name}): {str(e)}")
+
+    return "", " | ".join(errors)
 
 def _generate_assistant_reply(
     user_query: str,
