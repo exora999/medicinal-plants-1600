@@ -137,7 +137,7 @@ TEXT = {
         "save_error": "Error saving feedback: ",
         "ready": "Ready to Analyse",
         "ready_help": "Upload or capture one or more plant photos and click <b>Analyse Plant</b>",
-        "footer_disclaimer": "⚠️ This model can make mistakes. Please verify its answers and double-check important botanical or medical information."
+        "footer_disclaimer": "⚠️ This model can make mistakes. Please verify its answers and double-check important botanical or medical information. V2.4"
     },
     "fr": {
         "hero": "Morocco Flora AI",
@@ -225,7 +225,7 @@ TEXT = {
         "save_error": "Erreur lors de l’enregistrement : ",
         "ready": "Prêt à analyser",
         "ready_help": "Importez une ou plusieurs photos de plante puis cliquez sur <b>Analyser la plante</b>",
-        "footer_disclaimer": "⚠️ Ce modèle peut commettre des erreurs. Veuillez vérifier ses réponses avant de vous y fier."
+        "footer_disclaimer": "⚠️ Ce modèle peut commettre des erreurs. Veuillez vérifier ses réponses avant de vous y fier. V2.4"
     },
     "ar": {
         "hero": "نظام التعرّف على النباتات",
@@ -313,7 +313,7 @@ TEXT = {
         "save_error": "خطأ أثناء حفظ الملاحظة: ",
         "ready": "جاهز للتحليل",
         "ready_help": "ارفع صورة أو عدة صور للنبتة من الجهة الجانبية ثم اضغط على <b>تحليل النبتة</b>",
-        "footer_disclaimer": "⚠️ قد يرتكب هذا النموذج أخطاءً. يُرجى التحقق من إجابته والتأكد من المعلومات قبل الاعتماد عليها."
+        "footer_disclaimer": "⚠️ قد يرتكب هذا النموذج أخطاءً. يُرجى التحقق من إجابته والتأكد من المعلومات قبل الاعتماد عليها. V2.4"
     }
 }
 
@@ -2390,7 +2390,7 @@ with mode_search_tab:
                 st.markdown(
                     f'<div class="ref-card">'
                     f'<img src="{html.escape(ref_url_single)}" style="height:230px;" alt="{html.escape(selected_sp)}"/>'
-                    f'<div class="ref-caption" dir="ltr"><i>{html.escape(selected_sp)} V2.4</i> (iNaturalist / Wikipedia Reference)</div>'
+                    f'<div class="ref-caption" dir="ltr"><i>{html.escape(selected_sp)}</i> (iNaturalist / Wikipedia Reference)</div>'
                     f'</div>',
                     unsafe_allow_html=True,
                 )
