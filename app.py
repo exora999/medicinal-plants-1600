@@ -1273,19 +1273,19 @@ def _predict_single_image_probs(img: Image.Image) -> np.ndarray:
     if selected_model_key == "morocco_750" and model_convnext is not None:
         preds_cnx = model_convnext.predict(batch_224, verbose=0)
         probs_cnx = np.tensordot(tta_weights, preds_cnx, axes=(0, 0))
-        return 0.65 * probs_cnx + 0.35 * probs_eff
+        blended = 0.662 * probs_cnx + 0.338 * probs_eff
+        log_p = np.log(np.clip(blended, 1e-12, 1.0)) / 0.477
+        exp_p = np.exp(log_p - np.max(log_p))
+        return exp_p / np.sum(exp_p)
     return probs_eff
 
-# ==========================================
-# التنبؤ المحسّن بـ Multi-Organ Fusion + Geo-Prior + 4-View TTA
-# ==========================================
 def predict_top5_active_model(images: list, region_code: str = "all"):
     per_img_probs = [_predict_single_image_probs(im) for im in images]
 
     if len(per_img_probs) == 1:
         raw_probs = per_img_probs[0]
     else:
-        img_weights = np.array([0.50 + float(np.max(p)) for p in per_img_probs], dtype=np.float32)
+        img_weights = np.array([0.35 + float(np.max(p)) for p in per_img_probs], dtype=np.float32)
         img_weights /= np.sum(img_weights)
         raw_probs = np.zeros_like(per_img_probs[0], dtype=np.float32)
         for w_im, p_im in zip(img_weights, per_img_probs):
@@ -1297,7 +1297,7 @@ def predict_top5_active_model(images: list, region_code: str = "all"):
     raw_max_prob = float(np.max(raw_probs))
 
     if selected_model_key == "morocco_750" and model_convnext is not None:
-        is_ood = (raw_max_prob < 0.16) or (norm_entropy > 0.78 and raw_max_prob < 0.28)
+        is_ood = (raw_max_prob < 0.30) or (norm_entropy > 0.45 and raw_max_prob < 0.45)
     else:
         is_ood = (raw_max_prob < 0.10) or (norm_entropy > 0.85 and raw_max_prob < 0.18)
 
@@ -1334,9 +1334,6 @@ def get_chemical_compounds(scientific_name: str):
     except Exception:
         return []
 
-# ==========================================
-# تصدير بطاقة النبتة كصورة PNG وملف PDF بخط عربي واضح
-# ==========================================
 _AR_FORMS = {
     "\u0621": ("\uFE80", "", "", ""),
     "\u0622": ("\uFE81", "", "", "\uFE82"),
@@ -1605,13 +1602,11 @@ def build_exportable_plant_card(
     f_body = _load_card_font(19, bold=False)
     f_small = _load_card_font(16, bold=False)
 
-    # Header
     draw.rounded_rectangle([32, 26, W - 32, 134], radius=22, fill="#064e3b", outline="#34d399", width=2)
     _draw_aligned_text(draw, 58, W - 58, 40, "Morocco Flora AI", f_title, "#ffffff", is_rtl=False, shape=False)
     sub_model = _strip_emojis_for_card(MODELS[model_key][lang])
     _draw_aligned_text(draw, 58, W - 58, 86, sub_model, f_sub, "#a7f3d0", is_rtl=is_rtl, shape=True)
 
-    # Plant Thumbnail
     thumb = None
     if plant_img_bytes:
         try:
@@ -1659,7 +1654,6 @@ def build_exportable_plant_card(
         rating_line += f"   |   Top-1: {best_prob*100:.1f}%"
     _draw_aligned_text(draw, info_left, info_right, 344, rating_line, f_body, "#6ee7b7", is_rtl=is_rtl, shape=False)
 
-    # Safety Banner
     y = 454
     if is_toxic:
         draw.rounded_rectangle([32, y, W - 32, y + 70], radius=16, fill="#7f1d1d", outline="#f87171", width=2)
@@ -1668,7 +1662,6 @@ def build_exportable_plant_card(
         draw.rounded_rectangle([32, y, W - 32, y + 70], radius=16, fill="#064e3b", outline="#34d399", width=2)
         _draw_aligned_text(draw, 56, W - 56, y + 21, _strip_emojis_for_card(TEXT[lang]["safe_banner"]), f_body, "#a7f3d0", is_rtl=is_rtl, shape=True)
 
-    # Distribution & Native Range
     y = 544
     draw.rounded_rectangle([32, y, W - 32, y + 162], radius=18, fill="#0f172a", outline="#334155", width=2)
     _draw_aligned_text(draw, 56, W - 56, y + 16, _strip_emojis_for_card(TEXT[lang]["map_title"]), f_sec, "#6ee7b7", is_rtl=is_rtl, shape=True)
@@ -1681,7 +1674,6 @@ def build_exportable_plant_card(
     for idx_r, rline in enumerate(wrapped_range):
         _draw_aligned_text(draw, 56, W - 56, y + 92 + idx_r * 28, rline, f_small, "#cbd5e1", is_rtl=is_rtl, shape=True)
 
-    # Medicinal Properties
     y = 726
     draw.rounded_rectangle([32, y, W - 32, y + 286], radius=18, fill="#0f172a", outline="#334155", width=2)
     _draw_aligned_text(draw, 56, W - 56, y + 16, _strip_emojis_for_card(TEXT[lang]["properties"]), f_sec, "#6ee7b7", is_rtl=is_rtl, shape=True)
@@ -1689,7 +1681,6 @@ def build_exportable_plant_card(
     for idx_p, pline in enumerate(wrapped_props):
         _draw_aligned_text(draw, 56, W - 56, y + 56 + idx_p * 30, pline, f_body, "#f1f5f9", is_rtl=is_rtl, shape=True)
 
-    # Chemical Compounds (Always LTR scientific names)
     y = 1032
     draw.rounded_rectangle([32, y, W - 32, y + 136], radius=18, fill="#0f172a", outline="#334155", width=2)
     _draw_aligned_text(draw, 56, W - 56, y + 16, _strip_emojis_for_card(TEXT[lang]["chemicals"]), f_sec, "#38bdf8", is_rtl=is_rtl, shape=True)
@@ -1698,7 +1689,6 @@ def build_exportable_plant_card(
     for idx_c, cline in enumerate(wrapped_chem):
         _draw_aligned_text(draw, 56, W - 56, y + 54 + idx_c * 28, cline, f_small, "#bae6fd", is_rtl=False, shape=False)
 
-    # Footer
     _draw_aligned_text(draw, 56, W - 56, 1196, _strip_emojis_for_card(TEXT[lang]["footer_disclaimer"]), f_small, "#94a3b8", is_rtl=is_rtl, shape=True)
 
     png_buf = _io.BytesIO()
@@ -1967,7 +1957,6 @@ def render_full_botanical_profile(
             unsafe_allow_html=True,
         )
 
-    # تصدير بطاقة النبتة كصورة PNG أو ملف PDF
     st.markdown(
         f'<div dir="{page_dir}" class="plant-section-heading">'
         f'<span class="section-mark">📤</span>{html.escape(tr("export_sec"))}</div>',
