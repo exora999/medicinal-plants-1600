@@ -74,7 +74,7 @@ TEXT = {
         "asst_placeholder": "Ask about a plant...",
         "asst_send": "Send ➔",
         "asst_clear": "🔄 New Conversation",
-        "asst_thinking": "🌿 Searching botanical database & live web knowledge...",
+        "asst_thinking": "🌿 Searching botanical database...",
         "asst_sources": "🌐 Web Sources",
         "search_header": "🔎 Smart Botanical & Moroccan Vernacular Search",
         "search_placeholder": "Type Moroccan Darija name (e.g., أزير, فليو, الشيبة, أركان), scientific name, or medicinal use (e.g., cough, antiseptic)...",
@@ -187,7 +187,7 @@ TEXT = {
         "asst_placeholder": "Posez une question sur une plante...",
         "asst_send": "Envoyer ➔",
         "asst_clear": "🔄 Nouvelle discussion",
-        "asst_thinking": "🌿 Recherche dans la base botanique et sur Internet...",
+        "asst_thinking": "🌿 Recherche dans la base botanique...",
         "asst_sources": "🌐 Sources Web",
         "search_header": "🔎 Recherche Botanique & Vernaculaire Marocaine",
         "search_placeholder": "Tapez un nom marocain (ex. أزير, فليو, الشيبة, أركان), nom scientifique, ou usage médical (ex. cough, antiseptic)...",
@@ -300,7 +300,7 @@ TEXT = {
         "asst_placeholder": "اسأل عن أي نبتة...",
         "asst_send": "إرسال ➔",
         "asst_clear": "🔄 محادثة جديدة",
-        "asst_thinking": "🌿 جارٍ البحث في قاعدة البيانات النباتية والإنترنت...",
+        "asst_thinking": "🌿 جارٍ البحث في قاعدة البيانات النباتية...",
         "asst_sources": "🌐 مصادر البحث من الإنترنت",
         "search_header": "🔎 البحث الذكي بالاسم المغربي أو الاستعمال العلاجي",
         "search_placeholder": "اكتب الاسم بالدارجة (مثل: أزير، فليو، الشيبة، الزعتر، أركان) أو الاسم العلمي أو المرض (مثل: cough, stomach)...",
@@ -309,7 +309,7 @@ TEXT = {
         "filter_morocco": "🏥 الموثقة في الدراسات الطبية المغربية",
         "search_matches": "الأنواع المطابقة:",
         "search_select": "اختر النبتة لعرض بطاقتها العلمية وصورها وخريطة انتشارها في المغرب:",
-        "search_empty": "لم يتم العور على نتائج مطابقة. جرّب كلمة أخرى (مثل: أزير، الزعتر، Thymus، Mentha، antiseptic).",
+        "search_empty": "لم يتم العثور على نتائج مطابقة. جرّب كلمة أخرى (مثل: أزير، الزعتر، Thymus، Mentha، antiseptic).",
         "map_title": "🗺️ خريطة الانتشار الجغرافي للنبتة في المغرب",
         "map_regions_lbl": "المناطق البيئية المرصودة:",
         "map_not_native": "نبتة عالمية (غير موثقة ضمن الفلورا المحلية بالمغرب)",
@@ -950,7 +950,7 @@ for k in (
     "top5", "feedback_sent", "img_bytes", "chemicals", "ref_photos",
     "is_ood", "ood_override", "gradcam_pair", "prev_model_key",
     "used_geo_region", "used_fusion_count", "plant_chat_histories",
-    "general_chat_history"
+    "general_chat_history", "working_gemini_model"
 ):
     if k not in st.session_state:
         if k == "plant_chat_histories":
@@ -1606,6 +1606,14 @@ def _find_matching_species_in_query(query: str, max_hits: int = 3) -> list:
     }
     raw_tokens = re.findall(r"[\w\-]{3,}", norm_q)
     tokens = [t for t in raw_tokens if t not in stopwords]
+    if not tokens:
+        return []
+
+    alias_sci_prefixes = set()
+    for sci_prefix, alias_str in ARABIC_MOROCCAN_ALIASES.items():
+        alias_norm = _normalize_search_text(alias_str)
+        if any(tok in alias_norm.split() or (len(tok) >= 4 and tok in alias_norm) for tok in tokens):
+            alias_sci_prefixes.add(sci_prefix)
 
     scored = []
     for _, row in species_df.iterrows():
@@ -1616,19 +1624,36 @@ def _find_matching_species_in_query(query: str, max_hits: int = 3) -> list:
         blob = str(row.get("_search_blob", ""))
         score = 0
         if sci_norm and len(sci_norm) >= 5 and sci_norm in norm_q:
-            score += 12
+            score += 14
+        if any(p in sci_norm for p in alias_sci_prefixes):
+            score += 8
         for tok in tokens:
             if tok in sci_norm:
-                score += 5
-            elif tok in vern_norm:
                 score += 6
+            elif tok in vern_norm:
+                score += 7
             elif tok in blob:
-                score += 2
-        if score >= 5:
+                score += 4
+        if score >= 4:
             scored.append((score, row.to_dict()))
 
     scored.sort(key=lambda x: x[0], reverse=True)
     return [item[1] for item in scored[:max_hits]]
+
+def _is_greeting_only(query: str) -> str:
+    q = _normalize_search_text(query).strip(" ?!.,،؛")
+    greetings = {
+        "مرحبا", "اهلا", "اهلين", "السلام عليكم", "سلام", "صباح الخير", "مساء الخير", "هلا",
+        "bonjour", "salut", "bonsoir", "coucou",
+        "hello", "hi", "hey", "good morning", "good evening"
+    }
+    if q in greetings:
+        if any("\u0600" <= c <= "\u06FF" for c in query):
+            return "مرحباً بك! أنا **FloraMind AI**، مساعدك المتخصص في علم النباتات والأعشاب الطبية المغربية والعالمية. اكتب اسم أي نبتة (مثل: الشيح، أزير، الزعتر، أو اسمها العلمي) وسأجيبك فوراً."
+        if any(w in q for w in ("bonjour", "salut", "bonsoir", "coucou")):
+            return "Bonjour ! Je suis **FloraMind AI**, votre spécialiste en botanique et plantes médicinales. Posez-moi votre question sur n'importe quelle plante."
+        return "Hello! I am **FloraMind AI**, your botanical specialist. Ask me about any Moroccan or global plant, its uses, or safety."
+    return ""
 
 def _get_api_secret(name: str) -> str:
     val = ""
@@ -1642,48 +1667,37 @@ def _get_api_secret(name: str) -> str:
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def _get_available_gemini_models(gemini_key: str) -> list:
-    fallback_models = [
-        "gemini-flash-latest",
-        "gemini-3-flash-preview",
-        "gemini-2.5-flash",
+    stable_priority = [
         "gemini-2.5-flash-lite",
+        "gemini-2.5-flash",
         "gemini-2.0-flash",
+        "gemini-flash-latest",
     ]
     if not gemini_key:
-        return fallback_models
+        return stable_priority
     try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models?key={urllib.parse.quote(gemini_key)}"
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=8) as resp:
+        with urllib.request.urlopen(req, timeout=6) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-        discovered_flash = []
-        discovered_other = []
+        available_set = set()
         for m in data.get("models", []):
-            methods = m.get("supportedGenerationMethods", [])
-            if "generateContent" not in methods:
-                continue
-            raw_name = str(m.get("name", ""))
-            short_name = raw_name.replace("models/", "").strip()
-            low = short_name.lower()
-            if not short_name or any(x in low for x in ("embedding", "aqa", "imagen", "veo", "tts", "image", "robotics", "computer-use")):
-                continue
-            if "flash" in low and "lite" not in low:
-                discovered_flash.append(short_name)
-            elif "flash" in low or "pro" in low:
-                discovered_other.append(short_name)
-        discovered_flash.sort(reverse=True)
-        merged = list(dict.fromkeys(discovered_flash + fallback_models + discovered_other))
-        return merged[:6]
+            if "generateContent" in m.get("supportedGenerationMethods", []):
+                short_name = str(m.get("name", "")).replace("models/", "").strip()
+                if short_name:
+                    available_set.add(short_name)
+        filtered = [m for m in stable_priority if m in available_set]
+        return filtered if filtered else stable_priority
     except Exception:
-        return fallback_models
+        return stable_priority
 
-def _call_llm_with_web_grounding(sys_prompt: str, chat_history: list, user_question: str, use_web_search: bool = True) -> tuple:
+def _call_llm_with_web_grounding(sys_prompt: str, chat_history: list, user_question: str, use_web_search: bool = False) -> tuple:
     gemini_key = _get_api_secret("GEMINI_API_KEY")
     groq_key = _get_api_secret("GROQ_API_KEY")
     last_error = ""
 
     clean_history = [
-        t for t in chat_history[-8:]
+        t for t in chat_history[-6:]
         if t.get("content") and not t.get("is_error", False)
     ]
 
@@ -1695,67 +1709,63 @@ def _call_llm_with_web_grounding(sys_prompt: str, chat_history: list, user_quest
 
     if gemini_key:
         candidate_models = _get_available_gemini_models(gemini_key)
-        for model_name in candidate_models:
+        cached_working = st.session_state.get("working_gemini_model")
+        if cached_working and cached_working in candidate_models:
+            candidate_models = [cached_working] + [m for m in candidate_models if m != cached_working]
+
+        for model_name in candidate_models[:3]:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model_name)}:generateContent?key={urllib.parse.quote(gemini_key)}"
-            attempt_configs = [
-                (True, True),
-                (False, True),
-                (False, False),
-            ] if use_web_search else [
-                (False, True),
-                (False, False),
-            ]
-            for enable_google_tool, disable_thinking in attempt_configs:
+            try:
+                gen_cfg = {"temperature": 0.3, "maxOutputTokens": 900}
+                if "2.5" in model_name:
+                    gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
+                payload = {
+                    "systemInstruction": {"parts": [{"text": sys_prompt}]},
+                    "contents": contents,
+                    "generationConfig": gen_cfg,
+                }
+                if use_web_search:
+                    payload["tools"] = [{"google_search": {}}]
+                req = urllib.request.Request(
+                    url,
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={
+                        "Content-Type": "application/json",
+                        "User-Agent": "Mozilla/5.0",
+                    },
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                candidates = data.get("candidates", [])
+                if candidates:
+                    cand = candidates[0]
+                    parts = cand.get("content", {}).get("parts", [])
+                    reply = "".join(p.get("text", "") for p in parts if not p.get("thought", False)).strip()
+                    web_sources = []
+                    grounding = cand.get("groundingMetadata", {})
+                    for chunk in grounding.get("groundingChunks", []):
+                        web_info = chunk.get("web", {})
+                        uri = web_info.get("uri", "")
+                        title = web_info.get("title", "") or uri
+                        if uri:
+                            web_sources.append((title, uri))
+                    if reply:
+                        st.session_state["working_gemini_model"] = model_name
+                        return reply, web_sources
+            except urllib.error.HTTPError as e:
+                err_body = ""
                 try:
-                    gen_cfg = {"temperature": 0.3, "maxOutputTokens": 1400}
-                    if disable_thinking and ("2.5" in model_name or "3" in model_name):
-                        gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
-                    payload = {
-                        "systemInstruction": {"parts": [{"text": sys_prompt}]},
-                        "contents": contents,
-                        "generationConfig": gen_cfg,
-                    }
-                    if enable_google_tool:
-                        payload["tools"] = [{"google_search": {}}]
-                    req = urllib.request.Request(
-                        url,
-                        data=json.dumps(payload).encode("utf-8"),
-                        headers={
-                            "Content-Type": "application/json",
-                            "User-Agent": "Mozilla/5.0",
-                        },
-                        method="POST",
-                    )
-                    with urllib.request.urlopen(req, timeout=24) as resp:
-                        data = json.loads(resp.read().decode("utf-8"))
-                    candidates = data.get("candidates", [])
-                    if candidates:
-                        cand = candidates[0]
-                        parts = cand.get("content", {}).get("parts", [])
-                        reply = "".join(p.get("text", "") for p in parts if not p.get("thought", False)).strip()
-                        web_sources = []
-                        grounding = cand.get("groundingMetadata", {})
-                        for chunk in grounding.get("groundingChunks", []):
-                            web_info = chunk.get("web", {})
-                            uri = web_info.get("uri", "")
-                            title = web_info.get("title", "") or uri
-                            if uri:
-                                web_sources.append((title, uri))
-                        if reply:
-                            return reply, web_sources
-                except urllib.error.HTTPError as e:
-                    err_body = ""
-                    try:
-                        err_body = e.read().decode("utf-8", errors="ignore")[:180]
-                    except Exception:
-                        pass
-                    last_error = f"Gemini ({model_name}): HTTP {e.code} {err_body}".strip()
-                    if e.code == 404:
-                        break
-                    continue
-                except Exception as e:
-                    last_error = f"Gemini ({model_name}): {e}"
-                    continue
+                    err_body = e.read().decode("utf-8", errors="ignore")[:160]
+                except Exception:
+                    pass
+                last_error = f"Gemini ({model_name}): HTTP {e.code} {err_body}".strip()
+                if st.session_state.get("working_gemini_model") == model_name:
+                    st.session_state["working_gemini_model"] = None
+                continue
+            except Exception as e:
+                last_error = f"Gemini ({model_name}): {e}"
+                continue
 
     if groq_key:
         try:
@@ -1768,7 +1778,7 @@ def _call_llm_with_web_grounding(sys_prompt: str, chat_history: list, user_quest
                 "model": "llama-3.3-70b-versatile",
                 "messages": messages,
                 "temperature": 0.3,
-                "max_tokens": 1400,
+                "max_tokens": 900,
             }
             req = urllib.request.Request(
                 "https://api.groq.com/openai/v1/chat/completions",
@@ -1780,7 +1790,7 @@ def _call_llm_with_web_grounding(sys_prompt: str, chat_history: list, user_quest
                 },
                 method="POST",
             )
-            with urllib.request.urlopen(req, timeout=22) as resp:
+            with urllib.request.urlopen(req, timeout=10) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             choices = data.get("choices", [])
             if choices:
@@ -1790,7 +1800,7 @@ def _call_llm_with_web_grounding(sys_prompt: str, chat_history: list, user_quest
         except urllib.error.HTTPError as e:
             err_body = ""
             try:
-                err_body = e.read().decode("utf-8", errors="ignore")[:180]
+                err_body = e.read().decode("utf-8", errors="ignore")[:160]
             except Exception:
                 pass
             last_error = f"Groq: HTTP {e.code} {err_body}".strip()
@@ -1818,24 +1828,81 @@ def _flora_unavailable(lang):
         "en": "FloraMind AI is temporarily unavailable. Please try again shortly."
     }.get(lang, "Please try again shortly.")
 
+def _offline_botanical_fallback(best_sp: str, info: dict, chemicals: list, question: str, lang: str) -> str:
+    v_s = clean_val(info.get("moroccan_vernacular_name"), "")
+    v_c = clean_val(info.get("covid_vernacular"), "")
+    vern_txt = " | ".join(dict.fromkeys([v for v in (v_s, v_c) if v])) or "—"
+    fam_txt = clean_val(info.get("Family") or info.get("family"), "—")
+    sahara_toxic = is_truthy(info.get("is_toxic_morocco_study", False))
+    covid_toxic = is_truthy(info.get("covid_toxic", False))
+    hazards_raw = clean_val(info.get("Known Hazards"), "")
+    is_toxic = sahara_toxic or covid_toxic or (hazards_raw and hazards_raw.lower() != "none known")
+
+    _, active_regions = infer_morocco_regions(info, is_morocco_model=(selected_model_key == "morocco_750"))
+    reg_names = {
+        "rif": {"ar": "الريف والشمال", "fr": "Rif & Nord", "en": "Rif & North"},
+        "atlantic_plains": {"ar": "السهول الأطلسية", "fr": "Plaines Atlantiques", "en": "Atlantic Plains"},
+        "middle_atlas": {"ar": "الأطلس المتوسط والشرق", "fr": "Moyen Atlas & Oriental", "en": "Middle Atlas & East"},
+        "high_atlas": {"ar": "الأطلس الكبير", "fr": "Haut Atlas", "en": "High Atlas"},
+        "souss": {"ar": "سوس ماسة والأطلس الصغير", "fr": "Souss-Massa & Anti-Atlas", "en": "Souss-Massa & Anti-Atlas"},
+        "sahara": {"ar": "الصحراء المغربية", "fr": "Sahara Marocain", "en": "Moroccan Sahara"},
+    }
+    regions_lbl = "، ".join(reg_names[r][lang] for r in reg_names if r in active_regions) or "—"
+
+    props_raw = clean_val(info.get("therapeutic_use_morocco"), "") or clean_val(info.get("Medicinal Properties") or info.get("medicinal_uses"), "—")
+    props_tr = translate_botanical_text(props_raw[:450], lang) if props_raw != "—" else "—"
+    hazards_tr = translate_botanical_text(hazards_raw, lang) if hazards_raw else ""
+    chems_str = ", ".join(chemicals) if chemicals else "—"
+
+    if lang == "ar":
+        tox_line = f"🚨 تنبيه سمية: نعم ({hazards_tr or 'مصنفة سامة في الدراسات المغربية'})." if is_toxic else "✅ لم تُسجّل تنبيهات سمية مباشرة في السجلات المدمجة، مع ضرورة استشارة مختص."
+        return (
+            f"🌿 **{best_sp}** | الاسم المغربي: {vern_txt} | العائلة: {fam_txt}\n\n"
+            f"* **💊 الاستعمالات المسجلة:** {props_tr}\n"
+            f"* **📍 الانتشار بالمغرب:** {regions_lbl}\n"
+            f"* **🧪 المركبات الكيميائية:** {chems_str}\n"
+            f"* **🛡️ السلامة:** {tox_line}"
+        )
+    elif lang == "fr":
+        tox_line = f"🚨 Alerte toxicité : Oui ({hazards_tr or 'classée toxique dans les études marocaines'})." if is_toxic else "✅ Aucune alerte de toxicité enregistrée dans les bases intégrées."
+        return (
+            f"🌿 **{best_sp}** | Nom marocain : {vern_txt} | Famille : {fam_txt}\n\n"
+            f"* **💊 Usages documentés :** {props_tr}\n"
+            f"* **📍 Régions au Maroc :** {regions_lbl}\n"
+            f"* **🧪 Composés chimiques :** {chems_str}\n"
+            f"* **🛡️ Sécurité :** {tox_line}"
+        )
+    return (
+        f"🌿 **{best_sp}** | Moroccan Name: {vern_txt} | Family: {fam_txt}\n\n"
+        f"* **💊 Documented Uses:** {props_tr}\n"
+        f"* **📍 Distribution in Morocco:** {regions_lbl}\n"
+        f"* **🧪 Chemical Compounds:** {chems_str}\n"
+        f"* **🛡️ Safety:** {'🚨 Toxicity Alert: Yes (' + (hazards_tr or 'flagged toxic in Moroccan studies') + ').' if is_toxic else '✅ No toxicity alerts recorded in integrated databases.'}"
+    )
+
 def query_botanical_assistant(best_sp_raw: str, chemicals: list, chat_history: list, user_question: str, lang: str) -> str:
+    quick_greet = _is_greeting_only(user_question)
+    if quick_greet:
+        return quick_greet
     best_sp = display_sci_name(best_sp_raw)
     info = species_lookup.get(best_sp) or species_lookup.get(best_sp_raw, {})
-    reply, sources = _call_llm_with_web_grounding(
+    reply, _ = _call_llm_with_web_grounding(
         _build_plant_context_prompt(best_sp, info, chemicals, lang),
         chat_history,
         user_question,
-        use_web_search=True
+        use_web_search=False
     )
     if reply:
         return reply
-    debug_msg = sources[0][1] if sources and sources[0][0] == "DEBUG_ERROR" else ""
-    err_txt = _flora_unavailable(lang)
-    if debug_msg:
-        err_txt += f"\n\n`{debug_msg}`"
-    return err_txt
+    if info:
+        return _offline_botanical_fallback(best_sp, info, chemicals, user_question, lang)
+    return _flora_unavailable(lang)
 
 def query_general_botanical_assistant(chat_history: list, user_question: str, lang: str) -> tuple:
+    quick_greet = _is_greeting_only(user_question)
+    if quick_greet:
+        return quick_greet, [], False
+
     matched_records = _find_matching_species_in_query(user_question, max_hits=3)
     db_context = "\n\n".join(_format_species_record_for_llm(rec) for rec in matched_records)
     sys_prompt = (
@@ -1843,9 +1910,18 @@ def query_general_botanical_assistant(chat_history: list, user_question: str, la
         + "\nUse relevant local botanical records and web search when available. Do not search for unrelated topics.\nReference records:\n"
         + db_context
     )
-    reply, sources = _call_llm_with_web_grounding(sys_prompt, chat_history, user_question, use_web_search=True)
+    need_web = (len(matched_records) == 0)
+    reply, sources = _call_llm_with_web_grounding(sys_prompt, chat_history, user_question, use_web_search=need_web)
     if reply:
         return reply, sources, False
+
+    if matched_records:
+        top_rec = matched_records[0]
+        sp_name = clean_val(top_rec.get("scientific_name"), "Unknown")
+        cached_c = clean_val(top_rec.get("pubchem_compounds"), "")
+        chems = [c.strip() for c in cached_c.split("|") if c.strip()][:5] if cached_c else []
+        return _offline_botanical_fallback(sp_name, top_rec, chems, user_question, lang), [], False
+
     debug_msg = sources[0][1] if sources and sources[0][0] == "DEBUG_ERROR" else ""
     err_txt = _flora_unavailable(lang)
     if debug_msg:
