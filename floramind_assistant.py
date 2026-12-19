@@ -377,7 +377,7 @@ def _find_db_name_mappings(query: str, species_df, aliases_map: dict = None) -> 
 # fields, so comparisons were answered from memory and got these wrong
 # (Acacia saligna described as bipinnate; olive leaves as alternate).
 _MORPHOLOGY_GUARD_FACTS = {
-    "acacia saligna": "Acacia saligna: adult foliage consists of phyllodes (flattened leaf stalks), simple, linear to lanceolate, willow-like, often slightly curved — NOT bipinnate compound leaves. Bipinnate true leaves occur only on seedlings / very young plants.",
+    "acacia saligna": "Acacia saligna: adult foliage consists of phyllodes (flattened petioles/rachises — leaf stalks/axes, not true leaf blades), simple, linear to lanceolate, willow-like, often slightly curved — NOT bipinnate compound leaves. Bipinnate true leaves occur only on seedlings / very young plants.",
     "olea europaea": "Olea europaea: leaves are OPPOSITE (paired at each node), simple, lanceolate, dark green above and silvery-pale below — NOT alternate.",
 }
 _MORPHOLOGY_KEYWORDS = ["اوراق", "أوراق", "ورقه", "ورقة", "شكل", "feuille", "feuilles", "leaf", "leaves",
@@ -407,7 +407,7 @@ def _apply_morphology_guards(reply: str, context_text: str) -> str:
     if "acacia saligna" in ctx or "السنط" in ctx:
         for wrong in ("مركبة ريشية مضاعفة", "مركّبة ريشية مضاعفة", "أوراق مركبة ريشية",
                       "اوراق مركبه ريشيه", "bipinnate compound leaves", "feuilles bipennées composées"):
-            reply = reply.replace(wrong, "أعناق ورقية مسطحة (phyllodes) بسيطة رمحية في النبتة البالغة")
+            reply = reply.replace(wrong, "أعناق/محاور ورقية مسطحة (phyllodes، ليست نصلات ورقية حقيقية) بسيطة رمحية في النبتة البالغة")
     if "olea europaea" in ctx or "الزيتون" in ctx:
         reply = reply.replace("متناوبة", "متقابلة").replace("متناوبه", "متقابلة")
         reply = reply.replace("alternate leaves", "opposite leaves").replace("feuilles alternes", "feuilles opposées")
@@ -566,7 +566,7 @@ def _build_system_prompt(lang: str, db_context: str, fixed_species: str = "", in
         "SCIENTIFIC-NAME GROUNDING (CRITICAL):\n"
         "- NEVER invent or guess a scientific name for a vernacular/Darija name. Only give a scientific name that appears in the verified database records below, in the CURRENT ACTIVE PLANT line, in the identity rules below, or that the user wrote themselves.\n"
         "- If the user gives a scientific name, use EXACTLY that name for that plant throughout the answer; never silently replace it with a different species (e.g. never turn Acacia saligna into Acacia dealbata).\n"
-        "- In a comparison, if either species is not present in the provided database records / active plant context, you may still compare using general botanical knowledge for the undocumented species, clearly labeled as general information not from the project database (label above); documented traits from the records stay unlabeled and authoritative. Scientific names must still come only from the DB NAME MAPPING / records / user — never substitute a similar species.\n"
+        "- In a comparison, if either species is not present in the provided database records / active plant context, you may still compare using general botanical knowledge for the undocumented species, clearly labeled as general information not from the project database (label above); documented traits from the records stay unlabeled and authoritative. Scientific names must still come only from the DB NAME MAPPING / records / user — never substitute a similar species. In a comparison answer, explicitly name BOTH species by their scientific names (especially the second species, e.g. Acacia saligna), not only by vernacular name.\n"
         "- Leaf/flower/fruit morphology not in the provided context may be described from general knowledge ONLY with the general-information label, and only if you are confident; if unsure, say briefly that it is not documented and you are not certain, instead of guessing.\n"
         "- MORPHOLOGY COMPARISONS (CRITICAL): morphology is NOT in the database records, so any leaf/flower/fruit comparison is general knowledge and must carry the general-information label plus a short uncertainty note (appearance varies with age and conditions). Never claim species are distinguished 'بسهولة' / easily. CURATED MORPHOLOGY GUARD FACTS, when provided, are authoritative: Acacia saligna adult foliage = simple phyllodes (bipinnate only on seedlings), Olea europaea leaves = opposite. Never contradict them.\n"
         "- When the database record and your own knowledge disagree on identity, the database record wins.\n"
@@ -837,6 +837,13 @@ def _generate_assistant_reply(
     reply = re.sub(r"```[\s\S]*?```", "", reply).strip()
     reply = _strip_unverified_urls(reply, db_context)
     reply = _apply_morphology_guards(reply, db_context + " " + user_query)
+    if "comparison" in intents and reply:
+        # Deterministically ensure the second (mapped) species is named
+        # by its scientific name, not only by its vernacular name.
+        _fixed_low = str(fixed_species or "").replace("_", " ").lower()
+        for _m in _find_db_name_mappings(user_query, species_df, aliases_map):
+            if _m["sci"].lower() != _fixed_low and _m["sci"].lower() not in reply.lower():
+                reply = f"{_m['name']} = {_m['sci']}.\n\n{reply}"
     if comparison_general and reply:
         _labels = _MORPHOLOGY_GENERAL_LABEL if morphology_comparison else _GENERAL_KNOWLEDGE_LABEL
         label = _labels.get(lang, _labels["en"])
