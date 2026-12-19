@@ -572,6 +572,28 @@ st.markdown("""
       font-size: 0.82rem;
       font-weight: 700;
   }
+  .region-pill-documented {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.22);
+      border: 1px solid #22c55e;
+      color: #bbf7d0;
+      border-radius: 999px;
+      padding: 5px 13px;
+      margin: 4px 5px 4px 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+  }
+  .region-pill-estimated {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.20);
+      border: 1px solid #f59e0b;
+      color: #fde68a;
+      border-radius: 999px;
+      padding: 5px 13px;
+      margin: 4px 5px 4px 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+  }
   .region-pill-inactive {
       display: inline-block;
       background: rgba(30, 41, 59, 0.65);
@@ -727,6 +749,25 @@ st.markdown("""
   .stTabs [data-baseweb="tab"] > div { justify-content: center; width: 100%; text-align: center; }
   .stTabs [data-baseweb="tab"][aria-selected="false"],
   .stTabs [data-baseweb="tab"][aria-selected="false"] * { color: #eaf7ee !important; opacity: 1 !important; }
+  /* Mode selector (radio with stable values, replaces st.tabs so the
+     active mode survives a language switch): pill look like the tabs. */
+  .st-key-active_mode [data-testid="stRadio"] > div,
+  div[data-testid="stRadio"].st-key-active_mode > div { gap: 12px !important; width: 100%; }
+  .st-key-active_mode label[data-baseweb="radio"] {
+      flex: 1 1 0; justify-content: center; text-align: center;
+      min-height: 60px; align-items: center;
+      background: rgba(232,220,195,.07);
+      border: 1.5px solid rgba(232,220,195,.22);
+      border-radius: 15px; padding: 13px 20px; margin: 0 !important;
+      color: #f2fbf5 !important; font-size: 1.08rem; font-weight: 800;
+      cursor: pointer; transition: all 0.2s ease;
+  }
+  .st-key-active_mode label[data-baseweb="radio"]:has(input:checked) {
+      background: linear-gradient(135deg, #0e9f6e, #0a5c40) !important;
+      border-color: rgba(232,220,195,.85) !important; color: #ffffff !important;
+      box-shadow: 0 10px 24px rgba(6,63,46,.5);
+  }
+  .st-key-active_mode label[data-baseweb="radio"] > div:first-child { display: none !important; }
   /* Upload dropzone + search inputs: one clean, generous surface */
   [data-testid="stFileUploaderDropzone"] {
       border: 1.8px dashed rgba(167,243,208,.55) !important;
@@ -1069,10 +1110,21 @@ if st.session_state.get("ui_theme") == "light":
       border-color: rgba(11,110,79,0.20) !important; }
   .bar-header, .bar-name { color: #10231b !important; }
   .map-legend { color: #23483a !important; }
+  .region-pill-documented { color: #14532d !important; background: rgba(34,197,94,.18) !important; }
+  .region-pill-estimated { color: #92400e !important; background: rgba(245,158,11,.18) !important; }
+  .region-pill-inactive { color: #475569 !important; background: rgba(148,163,184,.15) !important; }
+  .st-key-active_mode label[data-baseweb="radio"] { color: #0b3d2c !important;
+      background: rgba(11,110,79,.07); border-color: rgba(11,110,79,.30) !important; }
+  .st-key-active_mode label[data-baseweb="radio"]:has(input:checked) { color: #ffffff !important; }
   [data-testid="stExpander"] { background: #ffffff !important; color: #10231b !important;
       border-color: rgba(11,110,79,0.35) !important; }
   [data-testid="stCaptionContainer"], .stCaption { color: #46655a !important; }
   </style>""", unsafe_allow_html=True)
+
+def _on_geo_region_change():
+    st.session_state["selected_geo_region_key"] = st.session_state.get(
+        "geo_prior_region_select", "all"
+    )
 
 def _on_model_change():
     # Only a real user interaction fires this callback, so this is the
@@ -1444,19 +1496,120 @@ else:
     model_effnet, all_species, species_df, species_lookup, ref_urls_map, gradcam_backbone, gradcam_head, gradcam_bn = load_global_assets()
     model_convnext = None
 
+# --- Scope-independent fiche evidence -------------------------------------
+# The fiche (ethnobotany, map documented/estimated regions, PFAF range)
+# must not change when the user switches Moroccan 750 <-> Global 4001:
+# previously species_lookup came from the selected model, so e.g. olive
+# showed GBIF-documented regions + Moroccan-region text as "native range"
+# in Moroccan scope, but estimated regions + PFAF global range in Global
+# scope. Both CSVs are therefore loaded (data only, no models) and every
+# fiche record is merged deterministically: Moroccan 750 record primary
+# when the species exists there, Global 4001 only as fallback / filler.
+@st.cache_resource(show_spinner=False)
+def _load_fiche_lookups():
+    base_dir = Path(__file__).resolve().parent
+    lookups = {}
+    for key, fname in (("morocco", "species_info_morocco_750.csv"),
+                       ("global", "species_info_4001.csv")):
+        try:
+            _df, _lookup = prepare_species_dataframe(resolve_asset_file(base_dir, fname))
+            lookups[key] = _lookup
+        except Exception:
+            lookups[key] = {}
+    return lookups["morocco"], lookups["global"]
+
+MOROCCO_FICHE_LOOKUP, GLOBAL_FICHE_LOOKUP = _load_fiche_lookups()
+
+def _fiche_val_empty(v) -> bool:
+    if v is None or (isinstance(v, float) and np.isnan(v)):
+        return True
+    return str(v).strip().lower() in ("", "nan", "none", "null")
+
+def _looks_like_morocco_region_range(txt: str) -> bool:
+    # Moroccan CSV stores GBIF Moroccan regions in native_range, e.g.
+    # "Atlantic Plains Morocco, High Atlas Mountains Morocco, ...".
+    # That is NOT the PFAF native/global range and must never be shown
+    # under that label.
+    t = str(txt or "").strip().lower()
+    if not t:
+        return False
+    region_words = ("atlantic plains morocco", "high atlas", "middle atlas",
+                    "rif & northern morocco", "souss-massa", "anti-atlas morocco")
+    return "morocco" in t and sum(w in t for w in region_words) >= 2
+
+def get_fiche_info(species_raw: str) -> dict:
+    clean_sp = display_sci_name(species_raw)
+    keys = (clean_sp, species_raw, clean_sp.replace(" ", "_"))
+    mor = next((MOROCCO_FICHE_LOOKUP[k] for k in keys if MOROCCO_FICHE_LOOKUP.get(k)), None)
+    glob = next((GLOBAL_FICHE_LOOKUP[k] for k in keys if GLOBAL_FICHE_LOOKUP.get(k)), None)
+    current = next((species_lookup[k] for k in keys if species_lookup.get(k)), None)
+    if mor:
+        info = dict(glob or current or {})
+        for k, v in mor.items():
+            if not _fiche_val_empty(v):
+                info[k] = v
+        # PFAF native/global range always from the Global record, in
+        # both scopes; never the Moroccan-regions text.
+        g_range = ""
+        if glob:
+            g_range = ("" if _fiche_val_empty(glob.get("native_range")) else str(glob.get("native_range")).strip()) or \
+                      ("" if _fiche_val_empty(glob.get("Native Range")) else str(glob.get("Native Range")).strip())
+        if g_range and not _looks_like_morocco_region_range(g_range):
+            info["native_range"] = g_range
+            info["Native Range"] = g_range
+        elif _looks_like_morocco_region_range(info.get("native_range", "")):
+            info["native_range"] = ""
+            info["Native Range"] = ""
+        info["_in_morocco_750"] = True
+        info["_fiche_source"] = "morocco_750"
+        return info
+    info = dict(glob or current or {})
+    if _looks_like_morocco_region_range(info.get("native_range", "")):
+        info["native_range"] = ""
+        info["Native Range"] = ""
+    info["_in_morocco_750"] = False
+    info["_fiche_source"] = "global_4001"
+    return info
+
+def _truncate_text(text, limit: int) -> str:
+    """Truncate at a word boundary with ellipsis (never mid-word)."""
+    txt = str(text or "")
+    if len(txt) <= limit:
+        return txt
+    cut = txt[:limit]
+    idx = max(cut.rfind(" "), cut.rfind("\n"), cut.rfind(","), cut.rfind(";"))
+    if idx < limit * 0.6:
+        idx = limit
+    return cut[:idx].rstrip(" ,;:.-") + "…"
+
 def _clean_props_text(value) -> str:
     """Drop truncated PFAF property tokens (e.g. 'Bach…') from lists."""
     raw = clean_val(value, "")
     if not raw:
         return raw
     parts = re.split(r"[,;\n•·|]+", raw)
-    kept = []
+    kept, seen = [], set()
     for p in parts:
         p = p.strip(" .-")
         if len(p) < 3 or "…" in p or p.endswith("..."):
             continue
+        if p.lower() in seen:  # dedupe repeated medicinal properties
+            continue
+        seen.add(p.lower())
         kept.append(p)
     return ", ".join(kept) if kept else ""
+
+def _dedupe_props_display(text: str) -> str:
+    """Dedupe properties again after translation (e.g. Émollient x2)."""
+    parts = re.split(r"[,;]+", str(text or ""))
+    kept, seen = [], set()
+    for p in parts:
+        p = p.strip()
+        if not p or p.lower() in seen:
+            continue
+        seen.add(p.lower())
+        kept.append(p)
+    return ", ".join(kept)
 
 def clean_val(val, default="—"):
     if val is None or (isinstance(val, float) and np.isnan(val)):
@@ -1519,12 +1672,10 @@ def infer_morocco_regions(info: dict, is_morocco_model: bool):
 def apply_geo_prior_reweighting(probs: np.ndarray, region_code: str) -> np.ndarray:
     if not region_code or region_code == "all":
         return probs
-    is_ma_model = (selected_model_key == "morocco_750")
     weights = np.ones_like(probs, dtype=np.float32)
     for idx, sp_raw in enumerate(all_species):
-        sp_clean = display_sci_name(sp_raw)
-        info = species_lookup.get(sp_clean) or species_lookup.get(sp_raw, {})
-        _, sp_regions = infer_morocco_regions(info, is_morocco_model=is_ma_model)
+        info = get_fiche_info(sp_raw)
+        _, sp_regions = infer_morocco_regions(info, is_morocco_model=bool(info.get("_in_morocco_750")))
         if region_code in sp_regions:
             weights[idx] = 1.28
         elif len(sp_regions) > 0:
@@ -1536,7 +1687,7 @@ def apply_geo_prior_reweighting(probs: np.ndarray, region_code: str) -> np.ndarr
     return reweighted / total if total > 0 else probs
 
 def render_morocco_distribution_map(info: dict, lang: str, page_dir: str):
-    is_present, active_regions, documented_regions = infer_morocco_regions_detailed(info, is_morocco_model=(selected_model_key == "morocco_750"))
+    is_present, active_regions, documented_regions = infer_morocco_regions_detailed(info, is_morocco_model=bool(info.get("_in_morocco_750")))
 
     region_labels = {
         "rif": {"ar": "الريف والشمال", "fr": "Rif & Nord", "en": "Rif & North"},
@@ -1547,21 +1698,24 @@ def render_morocco_distribution_map(info: dict, lang: str, page_dir: str):
         "sahara": {"ar": "الأقاليم الجنوبية والصحراء", "fr": "Sahara Marocain", "en": "Moroccan Sahara"},
     }
 
-    # One hue per bioclimatic zone (unified botanical palette);
-    # inactive zones stay muted so presence reads at a glance.
-    zone_colors = {
-        "rif": "#34d399",
-        "atlantic_plains": "#2dd4bf",
-        "middle_atlas": "#7dd3a8",
-        "high_atlas": "#e7c98a",
-        "souss": "#f0b26b",
-        "sahara": "#e08a5a",
-    }
+    # Fill colour encodes evidence status, matching the legend/pills:
+    # documented = green, estimated = amber, absent = grey. (Previously
+    # each zone had its own hue, so amber-looking zones contradicted the
+    # 🟢/🟡 legend.)
+    status_colors = {"documented": "#22c55e", "estimated": "#f59e0b", "absent": "#16262e"}
+
+    def _region_status(code):
+        if code in documented_regions:
+            return "documented"
+        if code in active_regions:
+            return "estimated"
+        return "absent"
 
     def r_style(code):
-        if code in active_regions:
-            return f'fill="{zone_colors[code]}" fill-opacity="0.85" stroke="#f4fbf7" stroke-width="1.8"'
-        return 'fill="#16262e" fill-opacity="0.85" stroke="#3d5a52" stroke-width="1.1"'
+        status = _region_status(code)
+        if status != "absent":
+            return f'fill="{status_colors[status]}" fill-opacity="0.85" stroke="#f4fbf7" stroke-width="1.8"'
+        return f'fill="{status_colors[status]}" fill-opacity="0.85" stroke="#3d5a52" stroke-width="1.1"'
 
     svg_map = f"""
     <svg viewBox="0 0 360 360" style="width:100%;max-width:310px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.45));">
@@ -1582,7 +1736,9 @@ def render_morocco_distribution_map(info: dict, lang: str, page_dir: str):
 
     pills_html = []
     for code, names in region_labels.items():
-        cls = "region-pill-active" if code in active_regions else "region-pill-inactive"
+        cls = ("region-pill-documented" if code in documented_regions
+               else "region-pill-estimated" if code in active_regions
+               else "region-pill-inactive")
         prefix = "🟢 " if code in documented_regions else ("🟡 " if code in active_regions else "• ")
         pills_html.append(f'<span class="{cls}">{prefix}{html.escape(names[lang])}</span>')
 
@@ -1593,15 +1749,14 @@ def render_morocco_distribution_map(info: dict, lang: str, page_dir: str):
         f'<span class="section-mark">🗺️</span>{html.escape(tr("map_title"))}</div>',
         unsafe_allow_html=True,
     )
-    legend_items = []
-    for code, names in region_labels.items():
-        _lc = zone_colors[code] if code in active_regions else "#3d5a52"
-        legend_items.append(
-            f'<span><span class="swatch" style="background:{_lc};"></span>{html.escape(names[lang])}</span>'
-        )
-    legend_html = (f'<div class="map-legend" dir="{page_dir}">{"".join(legend_items)}</div>'
-                   f'<div dir="{page_dir}" style="font-size:0.8rem;color:#cbd5e1;margin-top:6px;text-align:center;">'
-                   f'{html.escape(tr("map_legend_doc"))} &nbsp;·&nbsp; {html.escape(tr("map_legend_est"))}</div>')
+    _absent_lbl = {"ar": "⚪ غير موجودة / لا بيانات", "fr": "⚪ absente / pas de données",
+                   "en": "⚪ absent / no data"}.get(lang, "⚪ absent / no data")
+    legend_items = [
+        f'<span><span class="swatch" style="background:{status_colors["documented"]};"></span>{html.escape(tr("map_legend_doc"))}</span>',
+        f'<span><span class="swatch" style="background:{status_colors["estimated"]};"></span>{html.escape(tr("map_legend_est"))}</span>',
+        f'<span><span class="swatch" style="background:{status_colors["absent"]};"></span>{html.escape(_absent_lbl)}</span>',
+    ]
+    legend_html = f'<div class="map-legend" dir="{page_dir}">{"".join(legend_items)}</div>'
 
     mc1, mc2 = st.columns([1.05, 1.45], gap="medium")
     with mc1:
@@ -1803,7 +1958,7 @@ def get_chemical_compounds(scientific_name: str):
 
 def get_plant_chemicals_fast(species_raw: str) -> list:
     clean_sp = display_sci_name(species_raw)
-    info = species_lookup.get(clean_sp) or species_lookup.get(species_raw, {})
+    info = get_fiche_info(species_raw)
     cached_str = clean_val(info.get("pubchem_compounds"), "") or clean_val(
         info.get("chemical_compounds"), ""
     )
@@ -5252,7 +5407,7 @@ def build_exportable_plant_card(
 ):
     is_rtl = (lang == "ar")
     best_sp = display_sci_name(best_sp_raw)
-    info = species_lookup.get(best_sp) or species_lookup.get(best_sp_raw, {})
+    info = get_fiche_info(best_sp_raw)
 
     ar_name = clean_val(info.get("common_name_ar"), "")
     fr_name = clean_val(info.get("common_name_fr"), "")
@@ -5276,24 +5431,24 @@ def build_exportable_plant_card(
 
     default_range = "—"
     raw_range = clean_val(info.get("native_range"), "") or clean_val(info.get("Native Range"), "") or default_range
-    range_txt = translate_botanical_text(raw_range, lang)
+    range_txt = _truncate_text(translate_botanical_text(raw_range, lang), 1000)
 
     props_raw = clean_val(info.get("therapeutic_use_morocco"), "") or _clean_props_text(
         info.get("Medicinal Properties") or info.get("medicinal_uses")) or "—"
-    props_txt = translate_botanical_text(props_raw[:600], lang)
+    props_txt = _dedupe_props_display(translate_botanical_text(_truncate_text(props_raw, 900), lang))
 
     desc_native = clean_val(info.get(f"description_{lang}"), "") if lang in ("ar", "fr") else ""
     desc_en = clean_val(info.get("description"), "")
     if desc_en.lower() in ("species of plant", "species of flowering plant"):
         desc_en = ""
-    desc_txt = desc_native or (translate_botanical_text(desc_en[:700], lang) if desc_en else "")
+    desc_txt = _truncate_text(desc_native, 900) or (translate_botanical_text(_truncate_text(desc_en, 900), lang) if desc_en else "")
 
     sahara_toxic = is_truthy(info.get("is_toxic_morocco_study", False))
     covid_toxic = is_truthy(info.get("covid_toxic", False))
     hazards_raw = clean_val(info.get("Known Hazards"), "")
     is_toxic = sahara_toxic or covid_toxic or (hazards_raw and hazards_raw.lower() != "none known")
 
-    _, active_regions = infer_morocco_regions(info, is_morocco_model=(model_key == "morocco_750"))
+    _, active_regions = infer_morocco_regions(info, is_morocco_model=bool(info.get("_in_morocco_750")))
     reg_names = {
         "rif": {"ar": "الريف", "fr": "Rif", "en": "Rif"},
         "atlantic_plains": {"ar": "السهول الأطلسية", "fr": "Plaines Atlantiques", "en": "Atlantic Plains"},
@@ -5606,7 +5761,7 @@ def render_full_botanical_profile(
     identification_uncertain: bool = False
 ):
     best_sp = display_sci_name(best_sp_raw)
-    info = species_lookup.get(best_sp) or species_lookup.get(best_sp_raw, {})
+    info = get_fiche_info(best_sp_raw)
 
     sahara_doc = is_truthy(info.get("documented_in_morocco_sahara", False)) or (
         is_truthy(info.get("found_in_morocco", False)) and clean_val(info.get("therapeutic_use_morocco"), "") != ""
@@ -5769,8 +5924,8 @@ def render_full_botanical_profile(
     edib_r = clean_val(info.get("Edibility Rating"))
     default_range = "—"
     raw_range = clean_val(info.get("native_range"), "") or clean_val(info.get("Native Range"), "") or default_range
-    range_val = translate_botanical_text(raw_range, LANG)
-    props_val = translate_botanical_text(_clean_props_text(info.get("Medicinal Properties") or info.get("medicinal_uses")) or "—", LANG)
+    range_val = _truncate_text(translate_botanical_text(raw_range, LANG), 1000)
+    props_val = _dedupe_props_display(translate_botanical_text(_clean_props_text(info.get("Medicinal Properties") or info.get("medicinal_uses")) or "—", LANG))
 
     p_c1, p_c2 = st.columns(2, gap="medium")
     with p_c1:
@@ -5796,7 +5951,7 @@ def render_full_botanical_profile(
         st.markdown(
             f'<div dir="{page_dir}" class="plant-info-card">'
             f'<div class="plant-info-title">{tr("properties")}</div>'
-            f'<div class="plant-info-value">{html.escape(props_val[:1800])}</div></div>',
+            f'<div class="plant-info-value">{html.escape(_truncate_text(props_val, 2600))}</div></div>',
             unsafe_allow_html=True,
         )
 
@@ -5818,7 +5973,7 @@ def render_full_botanical_profile(
     if _desc_native:
         desc_val = _desc_native
     elif _desc_en:
-        desc_val = translate_botanical_text(_desc_en[:1200], LANG)
+        desc_val = translate_botanical_text(_truncate_text(_desc_en, 2000), LANG)
     else:
         desc_val = clean_val(info.get("description_ar"), "") or clean_val(
             info.get("description_fr"), ""
@@ -5835,7 +5990,7 @@ def render_full_botanical_profile(
             _extra_cards += (
                 f'<div dir="{page_dir}" class="plant-info-card">'
                 f'<div class="plant-info-title">{html.escape(_desc_title)}</div>'
-                f'<div class="plant-info-value">{html.escape(desc_val[:1500])}</div></div>'
+                f'<div class="plant-info-value">{html.escape(_truncate_text(desc_val, 2200))}</div></div>'
             )
         if cons_val:
             _extra_cards += (
@@ -5907,7 +6062,7 @@ def render_full_botanical_profile(
         lang=LANG,
         page_dir=page_dir,
         species_df=species_df,
-        species_lookup=species_lookup,
+        species_lookup={**species_lookup, best_sp: info, best_sp_raw: info},
         aliases_map=ARABIC_MOROCCAN_ALIASES,
         key_prefix=key_prefix,
     )
@@ -5937,12 +6092,23 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-mode_photo_tab, mode_search_tab = st.tabs([
-    tr("mode_photo"),
-    tr("mode_search"),
-])
+if st.session_state.get("active_mode") not in ("photo", "search"):
+    st.session_state["active_mode"] = "photo"
+_active_mode = st.radio(
+    "Mode",
+    ["photo", "search"],
+    format_func=lambda k: tr("mode_photo") if k == "photo" else tr("mode_search"),
+    key="active_mode",
+    horizontal=True,
+    label_visibility="collapsed",
+)
+_hidden_panel = "search" if _active_mode == "photo" else "photo"
+st.markdown(
+    f"<style>.st-key-mode_{_hidden_panel}_panel {{ display: none !important; }}</style>",
+    unsafe_allow_html=True,
+)
 
-with mode_photo_tab:
+with st.container(key="mode_photo_panel"):
     col_results, col_input = st.columns([2.25, 1], gap="large")
 
     with col_input:
@@ -6056,14 +6222,22 @@ with mode_photo_tab:
             f'<div dir="{page_dir}" style="font-size:0.83rem;font-weight:700;color:#a7f3d0;margin:8px 0 4px 0;">{html.escape(tr("geo_label"))}</div>',
             unsafe_allow_html=True,
         )
-        selected_geo_region = st.selectbox(
+        # Persistent key is source of truth (same widget-recreation issue
+        # as the model selector when format_func labels are translated):
+        # options are stable codes, labels localize via GEO_OPTIONS/tr().
+        if st.session_state.get("selected_geo_region_key") not in GEO_OPTIONS:
+            st.session_state["selected_geo_region_key"] = "all"
+        st.session_state["geo_prior_region_select"] = st.session_state["selected_geo_region_key"]
+        st.selectbox(
             tr("geo_label"),
             list(GEO_OPTIONS.keys()),
-            index=0,
+            index=list(GEO_OPTIONS.keys()).index(st.session_state["selected_geo_region_key"]),
             format_func=lambda k: GEO_OPTIONS[k],
             key="geo_prior_region_select",
+            on_change=_on_geo_region_change,
             label_visibility="collapsed",
         )
+        selected_geo_region = st.session_state["selected_geo_region_key"]
 
         st.markdown("<div style='height:4px;'></div>", unsafe_allow_html=True)
         if st.button(tr("analyse"), key="analyse_btn", width="stretch"):
@@ -6294,7 +6468,7 @@ with mode_photo_tab:
                 unsafe_allow_html=True,
             )
 
-with mode_search_tab:
+with st.container(key="mode_search_panel"):
     st.markdown(
         f'<div dir="{page_dir}" class="plant-section-heading">'
         f'<span class="section-mark">🔎</span>{html.escape(tr("search_header"))}</div>',
