@@ -70,8 +70,8 @@ TEXT = {
         "search_matches": "Matching Species Found:",
         "search_select": "Select a species to view its full botanical card, reference photos & Morocco map:",
         "search_empty": "No matching species found. Try another keyword (e.g., Thymus, Mentha, أزير, الزعتر, fever).",
-        "map_title": "🗺️ Geographical Distribution in Morocco",
-        "map_regions_lbl": "Detected Ecological Regions:",
+        "map_title": "🗺️ Indicative Geographical Distribution in Morocco",
+        "map_regions_lbl": "Estimated / documented ecological regions:",
         "map_not_native": "Global species (Not documented in local Moroccan flora studies)",
         "input": "📸 Input Plant Image(s)",
         "upload_tab": "📁 Upload Photo(s)",
@@ -101,6 +101,8 @@ TEXT = {
         "ood_title": "⚠️ Low Confidence / Out-of-Distribution Image Detected",
         "ood_body": "This image does not clearly match any of the trained plant species in the active model (it may be a non-plant object, a blurry photo, or an unindexed species). Try cropping closer to the leaves or flowers.",
         "ood_override": "👁️ Show Closest Species Match Anyway",
+        "uncertain_title": "⚠️ Uncertain identification",
+        "uncertain_body": "The top species are close, or confidence is low. Compare the Top-5 candidates and add a clearer photo of leaves, flowers or fruits before relying on the medicinal information below.",
         "top5_title": "🎯 Top 5 Predicted Species",
         "gradcam_title": "🔍 AI Visual Attention (Grad-CAM Explainability)",
         "gradcam_orig": "Analysed Input",
@@ -116,7 +118,7 @@ TEXT = {
         "family": "🌱 Family",
         "med_rating": "⭐ Medicinal Rating (0–5)",
         "edib_rating": "🍽️ Edibility Rating (0–5)",
-        "range": "🗺️ Native Range",
+        "range": "🗺️ Distribution in Morocco (indicative)",
         "properties": "💊 Medicinal Properties",
         "morocco_sec": "🇲🇦 Moroccan Ethnobotanical Context",
         "sahara_lbl": "🏜️ Moroccan Sahara Study",
@@ -158,8 +160,8 @@ TEXT = {
         "search_matches": "Espèces correspondantes :",
         "search_select": "Sélectionnez une espèce pour afficher sa fiche complète, ses photos et sa carte au Maroc :",
         "search_empty": "Aucune espèce trouvée. Essayez un autre mot-clé (ex. Thymus, Mentha, أزير, الزعتر).",
-        "map_title": "🗺️ Répartition Géographique au Maroc",
-        "map_regions_lbl": "Régions écologiques détectées :",
+        "map_title": "🗺️ Répartition géographique indicative au Maroc",
+        "map_regions_lbl": "Régions écologiques estimées / documentées :",
         "map_not_native": "Espèce mondiale (Non répertoriée dans la flore locale marocaine)",
         "input": "📸 Image(s) de la plante",
         "upload_tab": "📁 Importer photo(s)",
@@ -189,6 +191,8 @@ TEXT = {
         "ood_title": "⚠️ Image hors distribution / Confiance trop faible",
         "ood_body": "Cette image ne correspond clairement à aucune espèce entraînée dans le modèle actif. Essayez de recadrer plus près des feuilles ou fleurs.",
         "ood_override": "👁️ Afficher quand même l’espèce la plus proche",
+        "uncertain_title": "⚠️ Identification incertaine",
+        "uncertain_body": "Les espèces proposées sont proches, ou la confiance est faible. Comparez le Top-5 et ajoutez une photographie plus claire des feuilles, fleurs ou fruits avant de vous fier aux informations médicinales ci-dessous.",
         "top5_title": "🎯 Top 5 des espèces prédites",
         "gradcam_title": "🔍 Attention visuelle de l’IA (Grad-CAM)",
         "gradcam_orig": "Image analysée",
@@ -204,7 +208,7 @@ TEXT = {
         "family": "🌱 Famille",
         "med_rating": "⭐ Note médicinale (0–5)",
         "edib_rating": "🍽️ Note comestible (0–5)",
-        "range": "🗺️ Répartition naturelle",
+        "range": "🗺️ Répartition au Maroc (indicative)",
         "properties": "💊 Propriétés médicinales",
         "morocco_sec": "🇲🇦 Contexte ethnobotanique marocain",
         "sahara_lbl": "🏜️ Étude du Sahara marocain",
@@ -246,8 +250,8 @@ TEXT = {
         "search_matches": "الأنواع المطابقة:",
         "search_select": "اختر النبتة لعرض بطاقتها العلمية وصورها وخريطة انتشارها في المغرب:",
         "search_empty": "لم يتم العثور على نتائج مطابقة. جرّب كلمة أخرى (مثل: أزير، الزعتر، Thymus، Mentha، antiseptic).",
-        "map_title": "🗺️ خريطة الانتشار الجغرافي للنبتة في المغرب",
-        "map_regions_lbl": "المناطق البيئية المرصودة:",
+        "map_title": "🗺️ خريطة الانتشار الجغرافي التقديري للنبتة في المغرب",
+        "map_regions_lbl": "المناطق البيئية المقدّرة / الموثقة:",
         "map_not_native": "نبتة عالمية (غير موثقة ضمن الفلورا المحلية بالمغرب)",
         "input": "📸 صورة أو صور النبتة",
         "upload_tab": "📁 رفع صورة أو أكثر",
@@ -277,6 +281,8 @@ TEXT = {
         "ood_title": "⚠️ تنبيه: الصورة خارج النطاق أو غير واضحة",
         "ood_body": "هذه الصورة لا تطابق بشكل موثوق أياً من الأنواع المدرَّبة في النموذج الحالي. جرّب تفعيل خيار قص النبتة لتحديد الأوراق أو الأزهار بوضوح.",
         "ood_override": "👁️ عرض أقرب تخمين على أي حال",
+        "uncertain_title": "⚠️ تعرّف غير مؤكد",
+        "uncertain_body": "الأنواع المقترحة متقاربة أو الثقة منخفضة. قارن بين الأنواع الخمسة وأضف صورة أوضح للأوراق أو الأزهار أو الثمار قبل الاعتماد على المعلومات الطبية أسفله.",
         "top5_title": "🎯 أكثر 5 أنواع متوقعة",
         "gradcam_title": "🔍 تفسير قرار الذكاء الاصطناعي (خريطة تركيز Grad-CAM)",
         "gradcam_orig": "الصورة المحلَّلة",
@@ -292,7 +298,7 @@ TEXT = {
         "family": "🌱 العائلة النباتية",
         "med_rating": "⭐ التقييم الطبي (0–5)",
         "edib_rating": "🍽️ التقييم الغذائي (0–5)",
-        "range": "🗺️ الموطن الأصلي",
+        "range": "🗺️ الانتشار في المغرب (تقديري)",
         "properties": "💊 الخصائص والاستعمالات الطبية",
         "morocco_sec": "🇲🇦 السياق الإثنوبوتاني المغربي",
         "sahara_lbl": "🏜️ دراسة أقاليم الصحراء المغربية",
@@ -679,7 +685,7 @@ st.markdown("""
       border: 1.5px solid rgba(232,220,195,.22);
       border-radius: 15px;
       padding: 13px 20px;
-      color: #dff3e7;
+      color: #f2fbf5 !important;
       font-size: 1.08rem;
       font-weight: 800;
       letter-spacing: .01em;
@@ -701,6 +707,8 @@ st.markdown("""
   .stTabs [data-baseweb="tab-border"] { display: none !important; }
   .stTabs [data-baseweb="tab-panel"] { padding-top: 4px; }
   .stTabs [data-baseweb="tab"] > div { justify-content: center; width: 100%; text-align: center; }
+  .stTabs [data-baseweb="tab"][aria-selected="false"],
+  .stTabs [data-baseweb="tab"][aria-selected="false"] * { color: #eaf7ee !important; opacity: 1 !important; }
   /* Upload dropzone + search inputs: one clean, generous surface */
   [data-testid="stFileUploaderDropzone"] {
       border: 1.8px dashed rgba(167,243,208,.55) !important;
@@ -957,7 +965,7 @@ st.markdown("""
 for k in (
     "top5", "feedback_sent", "img_bytes", "chemicals", "ref_photos",
     "is_ood", "ood_override", "gradcam_pair", "prev_model_key",
-    "used_geo_region", "used_fusion_count"
+    "used_geo_region", "used_fusion_count", "upload_signature"
 ):
     if k not in st.session_state:
         st.session_state[k] = None
@@ -1048,14 +1056,18 @@ if st.session_state.get("ui_theme") == "light":
 
 with top_mid:
     model_keys = list(MODELS.keys())
+    # Model choice is stored by its stable key only; the translated label
+    # (format_func) must never reset the selection on language change.
+    if st.session_state.get("active_model_selector") not in model_keys:
+        st.session_state["active_model_selector"] = "morocco_750"
     selected_model_key = st.selectbox(
         "Model",
         model_keys,
-        index=0,
         format_func=lambda k: MODELS[k][LANG],
         key="active_model_selector",
         label_visibility="collapsed"
     )
+    st.session_state["selected_model_key"] = selected_model_key
 
 if st.session_state.prev_model_key is not None and st.session_state.prev_model_key != selected_model_key:
     for k in ("top5", "feedback_sent", "chemicals", "ref_photos", "is_ood", "ood_override", "gradcam_pair", "used_geo_region", "used_fusion_count"):
@@ -1547,9 +1559,9 @@ def generate_gradcam_overlay(img: Image.Image, top_class_idx: int):
             if np.max(heatmap) > 0:
                 heatmap /= np.max(heatmap)
         else:
-            arr = np.array(resized, dtype=np.float32) / 255.0
-            green_focus = np.clip(arr[:, :, 1] - 0.5 * (arr[:, :, 0] + arr[:, :, 2]), 0, 1)
-            heatmap = green_focus / (np.max(green_focus) + 1e-8)
+            # No gradient extractor: show no heatmap rather than a
+            # colour-based fake presented as Grad-CAM.
+            return None, None
 
         heat_img = Image.fromarray(np.uint8(heatmap * 255)).resize(orig_rgb.size, resample=Image.Resampling.BILINEAR)
         heat_arr = np.array(heat_img, dtype=np.float32) / 255.0
@@ -5742,10 +5754,15 @@ page_dir = "rtl" if LANG == "ar" else "ltr"
 active_sub = tr("sub_morocco_750") if selected_model_key == "morocco_750" else tr("sub_global_4001")
 
 _stat_labels = {
-    "ar": ("نوعاً مغربياً", "نوعاً عالمياً", "دقة Top-1 على صور محتجزة"),
-    "fr": ("espèces marocaines", "espèces mondiales", "Top-1 sur images retenues"),
-    "en": ("Moroccan species", "global species", "held-out Top-1 accuracy"),
-}.get(LANG, ("Moroccan species", "global species", "held-out Top-1 accuracy"))
+    "ar": ("نوعاً مغربياً", "نوعاً عالمياً", "دقة Top-1 على صور محتجزة", "تقييم استرشادي (مرجعية / خارجية)"),
+    "fr": ("espèces marocaines", "espèces mondiales", "Top-1 sur images retenues", "évaluation indicative (référence / externe)"),
+    "en": ("Moroccan species", "global species", "held-out Top-1 accuracy", "indicative eval. (reference / external)"),
+}.get(LANG, ("Moroccan species", "global species", "held-out Top-1 accuracy", "indicative eval. (reference / external)"))
+_accuracy_chip = (
+    f'<span class="stat-chip">🎯 <b dir="ltr">92.43%</b> {_stat_labels[2]}</span>'
+    if selected_model_key == "morocco_750"
+    else f'<span class="stat-chip">🎯 <b dir="ltr">63.0% / 40.0%</b> {_stat_labels[3]}</span>'
+)
 st.markdown(f"""
 <div class="hero-box" dir="{page_dir}">
   <h1 style="margin:0 0 6px 0;font-size:2.1rem;font-weight:800;color:white;text-shadow:0 2px 10px rgba(0,0,0,0.25);">🌿 {tr('hero')}</h1>
@@ -5753,7 +5770,7 @@ st.markdown(f"""
   <div class="stat-chips">
     <span class="stat-chip">🇲🇦 <b dir="ltr">750</b> {_stat_labels[0]}</span>
     <span class="stat-chip">🌍 <b dir="ltr">4,001</b> {_stat_labels[1]}</span>
-    <span class="stat-chip">🎯 <b dir="ltr">92.43%</b> {_stat_labels[2]}</span>
+    {_accuracy_chip}
   </div>
 </div>
 """, unsafe_allow_html=True)
@@ -5786,6 +5803,18 @@ with mode_photo_tab:
         img_sources = list(uploaded_files) if uploaded_files else []
         if camera is not None:
             img_sources.append(camera)
+
+        _upload_signature = tuple(
+            (getattr(f, "name", "camera"), getattr(f, "size", None))
+            for f in img_sources
+        )
+        if st.session_state.get("upload_signature") != _upload_signature:
+            if st.session_state.get("upload_signature") is not None:
+                for _k in ("top5", "feedback_sent", "chemicals", "ref_photos",
+                           "is_ood", "ood_override", "gradcam_pair",
+                           "used_geo_region", "used_fusion_count", "img_bytes"):
+                    st.session_state[_k] = None
+            st.session_state["upload_signature"] = _upload_signature
 
         working_images = []
         if len(img_sources) == 1:
@@ -5954,6 +5983,16 @@ with mode_photo_tab:
                     f'</div>',
                     unsafe_allow_html=True,
                 )
+
+                _second_prob = top5[1][1] if len(top5) > 1 else 0.0
+                if best_prob < 0.50 or (best_prob - _second_prob) < 0.10:
+                    st.markdown(
+                        f'<div class="ood-alert-box" dir="{page_dir}">'
+                        f'<div style="font-size:1.12rem;font-weight:800;margin-bottom:8px;">{tr("uncertain_title")}</div>'
+                        f'<div style="font-size:0.95rem;line-height:1.65;">{tr("uncertain_body")}</div>'
+                        f'</div>',
+                        unsafe_allow_html=True,
+                    )
 
                 orig_b64, heat_b64 = st.session_state.gradcam_pair or (None, None)
                 if orig_b64 and heat_b64:
