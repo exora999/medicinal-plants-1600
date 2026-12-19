@@ -882,6 +882,53 @@ _GENERAL_KNOWLEDGE_LABEL = {
     "en": "Note: the second species is not documented in the project database, so what follows about it is general information, not from the project database.",
 }
 
+# Person-vs-plant guard: "ما الفرق بين المورينغا وحمزة" must not compare a
+# person as if he were a species. Deterministic, before any LLM call, so
+# no "النوع الثاني غير موثق" label is prepended for a person either.
+_PERSON_TOKENS = (
+    "حمزة", "أنا", "انا", "الإنسان", "الانسان", "إنسان", "انسان",
+    "شخص", "رجل", "امرأة", "امراة", "بشر", "الأستاذ", "الاستاذ",
+    "hamza", "human", "person", "myself", "homme", "personne",
+)
+
+def _person_comparison_reply(user_query: str, lang: str) -> str:
+    q = str(user_query or "").strip()
+    if "comparison" not in _detect_intents(q):
+        return ""
+    # Split the two compared entities when the pattern allows it.
+    m = re.search(
+        r"(?:بيني|بين|entre|between)\s+(.+?)\s+(?:وبين|و|et|and)\s*(.+?)[؟?.!]*$",
+        q, flags=re.IGNORECASE,
+    )
+    if m:
+        sides = [m.group(1).strip(), m.group(2).strip()]
+    elif "بيني" in q:
+        # "ما الفرق بيني وبين أزير": first entity is the speaker.
+        m2 = re.search(r"وبين\s+(.+?)[؟?.!]*$", q)
+        sides = ["أنا", m2.group(1).strip()] if m2 else [q]
+    else:
+        sides = [q]
+    def _is_person(side: str) -> bool:
+        s = f" {side.lower()} "
+        return any(re.search(rf"(?<![\w\u0600-\u06FF]){re.escape(t)}(?![\w\u0600-\u06FF])", s)
+                   for t in _PERSON_TOKENS)
+    person_sides = [s for s in sides if _is_person(s)]
+    if not person_sides:
+        return ""
+    plant_side = next((s for s in sides if not _is_person(s)), "")
+    # Strip leading question words from the plant side for a clean offer.
+    plant_side = re.sub(r"^(?:نبتة|النبتة|plante|plant)\s+", "", plant_side).strip(" ؟?.!")
+    if lang == "fr":
+        base = "Ha ! Hamza est une personne, pas une plante de notre base de données — je ne peux donc pas le comparer comme une espèce. 😄"
+        offer = f"En revanche, je peux vous parler de {plant_side} : ses usages, ses bienfaits ou ses précautions. Que voulez-vous savoir ?" if plant_side else "Posez-moi plutôt une question sur une plante, et je vous réponds volontiers."
+    elif lang == "en":
+        base = "Ha! Hamza is a person, not a plant in our database — so I can't compare him like a species. 😄"
+        offer = f"I can tell you about {plant_side} instead: its uses, benefits or precautions. What would you like to know?" if plant_side else "Ask me about a plant instead, and I'll gladly answer."
+    else:
+        base = "ههه، حمزة إنسان وليس نبتة في قاعدة بياناتنا، فلا أستطيع مقارنته كنوع نباتي. 😄"
+        offer = f"لكن أستطيع أن أحدثك عن {plant_side}: فوائدها أو استعمالاتها أو احتياطاتها. ماذا تريد أن تعرف؟" if plant_side else "اسألني عن نبتة بدلاً من ذلك، وسأجيبك بكل سرور."
+    return f"{base}\n\n{offer}"
+
 def _generate_assistant_reply(
     user_query: str,
     history: list,
@@ -891,6 +938,9 @@ def _generate_assistant_reply(
     aliases_map: dict,
     fixed_species: str = ""
 ) -> str:
+    _person_reply = _person_comparison_reply(user_query, lang)
+    if _person_reply:
+        return _person_reply
     gemini_key, groq_key = _get_api_keys()
     if not gemini_key and not groq_key:
         return _t(lang, "no_api_warn")
