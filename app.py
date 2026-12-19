@@ -37,16 +37,16 @@ st.set_page_config(
 HF_REPO_ID = "ECOzero/morocco-flora-750-models"
 
 LANGUAGES = {
-    "🇲🇦 العربية": "ar",
-    "🇫🇷 Français": "fr",
-    "🇬🇧 English": "en"
+    "العربية": "ar",
+    "Français": "fr",
+    "English": "en"
 }
 
 MODELS = {
     "morocco_750": {
-        "ar": "🇲🇦 النباتات المغربية (750)",
-        "fr": "🇲🇦 Flore du Maroc (750)",
-        "en": "🇲🇦 Moroccan Flora (750)"
+        "ar": "النباتات المغربية (750)",
+        "fr": "Flore du Maroc (750)",
+        "en": "Moroccan Flora (750)"
     },
     "global_4001": {
         "ar": "🌍 النباتات العالمية (4,001)",
@@ -70,7 +70,7 @@ TEXT = {
         "mode_search_sub": "Moroccan or scientific name",
         "upload_btn": "Upload",
         "search_placeholder": "Type Moroccan Darija name (e.g., أزير, فليو, الشيبة, أركان), scientific name, or medicinal use (e.g., cough, antiseptic)...",
-        "filter_all_morocco_750": "🇲🇦 All 750 Moroccan Flora Species",
+        "filter_all_morocco_750": "All 750 Moroccan Flora Species",
         "filter_all_global_4001": "🌍 All 4,001 Global Flora Species",
         "filter_morocco": "🏥 Documented in Moroccan Medicinal Studies",
         "search_matches": "Matching Species Found:",
@@ -123,7 +123,7 @@ TEXT = {
         "plant_id": "Plant Identification",
         "scientific": "Scientific Name",
         "common": "Common Name",
-        "vernacular": "🇲🇦 Moroccan Vernacular",
+        "vernacular": "Moroccan Vernacular",
         "confidence": "Top-1 Confidence",
         "plant_info": "Botanical & Medicinal Profile (PFAF)",
         "family": "🌱 Family",
@@ -131,7 +131,7 @@ TEXT = {
         "edib_rating": "🍽️ Edibility Rating (0–5)",
         "range": "🗺️ Native / global range (PFAF)",
         "properties": "💊 Medicinal Properties",
-        "morocco_sec": "🇲🇦 Moroccan Ethnobotanical Context",
+        "morocco_sec": "Moroccan Ethnobotanical Context",
         "sahara_lbl": "🏜️ Moroccan Sahara Study",
         "covid_lbl": "🏥 Moroccan National Study (COVID-19)",
         "not_morocco": "Not listed in the integrated Moroccan medicinal field studies.",
@@ -174,7 +174,7 @@ TEXT = {
         "mode_search_sub": "Nom marocain ou scientifique",
         "upload_btn": "Choisir une image",
         "search_placeholder": "Tapez un nom marocain (ex. أزير, فليو, الشيبة, أركان), nom scientifique, ou usage médical (ex. cough, antiseptic)...",
-        "filter_all_morocco_750": "🇲🇦 Toutes les 750 Espèces Marocaines",
+        "filter_all_morocco_750": "Toutes les 750 Espèces Marocaines",
         "filter_all_global_4001": "🌍 Toutes les 4 001 Espèces Mondiales",
         "filter_morocco": "🏥 Documentées dans les études médicinales marocaines",
         "search_matches": "Espèces correspondantes :",
@@ -227,7 +227,7 @@ TEXT = {
         "plant_id": "Identification de la plante",
         "scientific": "Nom scientifique",
         "common": "Nom commun",
-        "vernacular": "🇲🇦 Nom vernaculaire marocain",
+        "vernacular": "Nom vernaculaire marocain",
         "confidence": "Confiance Top-1",
         "plant_info": "Profil botanique et médicinal (PFAF)",
         "family": "🌱 Famille",
@@ -235,7 +235,7 @@ TEXT = {
         "edib_rating": "🍽️ Note comestible (0–5)",
         "range": "🗺️ Aire d'origine / répartition mondiale (PFAF)",
         "properties": "💊 Propriétés médicinales",
-        "morocco_sec": "🇲🇦 Contexte ethnobotanique marocain",
+        "morocco_sec": "Contexte ethnobotanique marocain",
         "sahara_lbl": "🏜️ Étude du Sahara marocain",
         "covid_lbl": "🏥 Étude nationale marocaine (COVID-19)",
         "not_morocco": "Absente des deux études médicinales marocaines intégrées.",
@@ -278,7 +278,7 @@ TEXT = {
         "mode_search_sub": "بالاسم المغربي أو العلمي",
         "upload_btn": "ارفع صورة",
         "search_placeholder": "اكتب الاسم بالدارجة (مثل: أزير، فليو، الشيبة، الزعتر، أركان) أو الاسم العلمي أو المرض (مثل: cough, stomach)...",
-        "filter_all_morocco_750": "🇲🇦 جميع الأنواع المغربية (750 نوعاً)",
+        "filter_all_morocco_750": "جميع الأنواع المغربية (750 نوعاً)",
         "filter_all_global_4001": "🌍 جميع الأنواع العالمية (4,001 نوع)",
         "filter_morocco": "🏥 الموثقة في الدراسات الطبية المغربية",
         "search_matches": "الأنواع المطابقة : ",
@@ -331,7 +331,7 @@ TEXT = {
         "plant_id": "بطاقة هوية النبتة",
         "scientific": "الاسم العلمي",
         "common": "الاسم الشائع",
-        "vernacular": "🇲🇦 الاسم بالدارجة المغربية",
+        "vernacular": "الاسم بالدارجة المغربية",
         "confidence": "نسبة ثقة التعرف",
         "plant_info": "الملف النباتي والطبي (PFAF)",
         "family": "🌱 العائلة النباتية",
@@ -339,7 +339,7 @@ TEXT = {
         "edib_rating": "🍽️ التقييم الغذائي (0–5)",
         "range": "🗺️ الموطن الأصلي / الانتشار العالمي (PFAF)",
         "properties": "💊 الخصائص والاستعمالات الطبية",
-        "morocco_sec": "🇲🇦 السياق الإثنوبوتاني المغربي",
+        "morocco_sec": "السياق الإثنوبوتاني المغربي",
         "sahara_lbl": "🏜️ دراسة أقاليم الصحراء المغربية",
         "covid_lbl": "🏥 الدراسة الوطنية المغربية (كوفيد-19)",
         "not_morocco": "غير مدرجة في الدراستين الطبيتين المغربيتين المدمجتين.",
@@ -805,11 +805,32 @@ st.markdown("""
       background: radial-gradient(420px 170px at 50% 0%, rgba(14,159,110,.30), transparent 65%),
                   rgba(6,63,46,.45) !important;
   }
-  [data-testid="stFileUploaderDropzoneInstructions"],
-  [data-testid="stFileUploader"] small { display: none !important; }
+  [data-testid="stFileUploaderDropzoneInstructions"] { display: none !important; }
+  /* Uploaded-file delete (×) button must stay visible/clickable:
+     earlier broad uploader CSS hid it (width 0 in browser). */
+  [data-testid="stFileUploaderFile"] button,
+  [data-testid="stFileUploader"] ul button,
+  [data-testid="stFileUploader"] button[aria-label*="Delete"],
+  [data-testid="stFileUploader"] button[aria-label*="Remove"],
+  [data-testid="stFileUploader"] button[title*="Delete"],
+  [data-testid="stFileUploader"] button[title*="Remove"] {
+      display: inline-flex !important; visibility: visible !important;
+      opacity: 1 !important; pointer-events: auto !important;
+      width: 32px !important; min-width: 32px !important;
+      height: 32px !important; min-height: 32px !important;
+      align-items: center !important; justify-content: center !important;
+      padding: 4px !important; flex: 0 0 auto !important;
+  }
+  [data-testid="stFileUploaderFile"] button svg,
+  [data-testid="stFileUploader"] ul button svg {
+      display: block !important; visibility: visible !important;
+      width: 18px !important; height: 18px !important; opacity: 1 !important;
+  }
   [data-testid="stFileUploaderDropzone"] button {
-      border-radius: 999px !important; min-height: 48px !important;
-      font-weight: 800 !important; padding-inline: 26px !important;
+      border-radius: 999px !important; min-height: 40px !important;
+      width: auto !important; max-width: 220px !important;
+      flex: 0 0 auto !important; align-self: center !important;
+      font-weight: 800 !important; padding: 6px 20px !important;
       background: linear-gradient(135deg, #0e9f6e, #0a5c40) !important;
       color: #ffffff !important; border: 1px solid rgba(232,220,195,.6) !important;
   }
@@ -1070,6 +1091,10 @@ with top_left:
         unsafe_allow_html=True
     )
 with top_right:
+    _old_lang_labels = {"🇲🇦 العربية": "العربية", "🇫🇷 Français": "Français",
+                        "🇬🇧 English": "English"}
+    if st.session_state.get("site_language") in _old_lang_labels:
+        st.session_state["site_language"] = _old_lang_labels[st.session_state["site_language"]]
     language_label = st.selectbox(
         "Language",
         list(LANGUAGES.keys()),
@@ -1079,23 +1104,6 @@ with top_right:
     )
 
 LANG = LANGUAGES[language_label]
-
-# Localize Streamlit's built-in "Upload" dropzone button: hide its own
-# label and overlay the translated one via ::after. The pseudo-element is
-# part of the button, so it stays fully clickable.
-_upload_btn_label = TEXT[LANG].get("upload_btn", "Upload").replace('"', "")
-st.markdown(f"""<style>
-  [data-testid="stFileUploaderDropzone"] button {{
-      position: relative !important; color: transparent !important;
-      min-width: 190px !important; }}
-  [data-testid="stFileUploaderDropzone"] button * {{
-      color: transparent !important; visibility: hidden !important; }}
-  [data-testid="stFileUploaderDropzone"] button::after {{
-      content: "{_upload_btn_label}";
-      position: absolute; inset: 0; display: flex; align-items: center;
-      justify-content: center; color: #ffffff; font-weight: 800;
-      font-size: 1rem; visibility: visible; pointer-events: none; }}
-</style>""", unsafe_allow_html=True)
 
 if st.session_state.get("ui_theme") == "light":
     st.markdown("""<style>
@@ -1623,34 +1631,60 @@ def _truncate_text(text, limit: int) -> str:
         idx = limit
     return cut[:idx].rstrip(" ,;:.-") + "…"
 
+_PROP_JUNK_TOKENS = {"bach", "باخ"}  # truncated PFAF category, not a property
+
 def _clean_props_text(value) -> str:
-    """Drop truncated PFAF property tokens (e.g. 'Bach…') from lists."""
+    """Drop truncated/vague PFAF property tokens (e.g. 'Bach', 'Bach…')."""
     raw = clean_val(value, "")
     if not raw:
         return raw
-    parts = re.split(r"[,;\n•·|]+", raw)
+    parts = re.split(r"[,;\n•·|،]+", raw)
     kept, seen = [], set()
     for p in parts:
         p = p.strip(" .-")
         if len(p) < 3 or "…" in p or p.endswith("..."):
             continue
-        if p.lower() in seen:  # dedupe repeated medicinal properties
+        if p.lower() in _PROP_JUNK_TOKENS or p.lower() in seen:
             continue
         seen.add(p.lower())
         kept.append(p)
     return ", ".join(kept) if kept else ""
 
 def _dedupe_props_display(text: str) -> str:
-    """Dedupe properties again after translation (e.g. Émollient x2)."""
-    parts = re.split(r"[,;]+", str(text or ""))
+    """Dedupe properties after translation, incl. Arabic comma separators
+    (Demulcent/Emollient/Laxative can all translate to ملين)."""
+    parts = re.split(r"[,;،•·|]+", str(text or ""))
     kept, seen = [], set()
     for p in parts:
-        p = p.strip()
-        if not p or p.lower() in seen:
+        p = p.strip(" .-")
+        key = re.sub(r"[\u064b-\u0652]", "", p.lower())
+        if not p or key in _PROP_JUNK_TOKENS or key in seen:
             continue
-        seen.add(p.lower())
+        seen.add(key)
         kept.append(p)
     return ", ".join(kept)
+
+def _clean_range_text(raw: str) -> str:
+    """Fix misleading PFAF range grouping from the source CSV, e.g.
+    'AFRICA: Spain, Canarias, Portugal, Madeira Islands, Algeria…'
+    (the Canaries are Spanish, Madeira Portuguese — mainland Spain and
+    Portugal are not in Africa)."""
+    txt = str(raw or "")
+    txt = re.sub(r"AFRICA:\s*Spain,\s*Canarias,\s*Portugal,\s*Madeira Islands,",
+                 "AFRICA: Canary Islands (Spain), Madeira Islands (Portugal),", txt)
+    txt = re.sub(r",(?=[A-Z])", ", ", txt)  # 'Yemen,Saudi Arabia'
+    return txt
+
+def _fmt_pct(value, lang, decimals=1):
+    """Percent with French decimal comma + space: 63,0 %."""
+    txt = f"{float(value):.{decimals}f}"
+    if lang == "fr":
+        return txt.replace(".", ",") + " %"
+    return txt + "%"
+
+def _fmt_int(value, lang):
+    txt = f"{int(value):,}"
+    return txt.replace(",", " ") if lang == "fr" else txt
 
 def clean_val(val, default="—"):
     if val is None or (isinstance(val, float) and np.isnan(val)):
@@ -1758,6 +1792,16 @@ def render_morocco_distribution_map(info: dict, lang: str, page_dir: str):
             return f'fill="{status_colors[status]}" fill-opacity="0.85" stroke="#f4fbf7" stroke-width="1.8"'
         return f'fill="{status_colors[status]}" fill-opacity="0.85" stroke="#3d5a52" stroke-width="1.1"'
 
+    _map_short = {
+        "rif": {"ar": "الريف", "fr": "Rif", "en": "Rif"},
+        "atlantic_plains": {"ar": "السهول الأطلسية", "fr": "Plaines Atl.", "en": "Atlantic Plains"},
+        "middle_atlas": {"ar": "الأطلس المتوسط", "fr": "Moyen Atlas", "en": "Middle Atlas"},
+        "high_atlas": {"ar": "الأطلس الكبير", "fr": "Haut Atlas", "en": "High Atlas"},
+        "souss": {"ar": "سوس ماسة", "fr": "Souss-Massa", "en": "Souss-Massa"},
+        "sahara": {"ar": "الصحراء", "fr": "Sahara", "en": "Sahara"},
+    }
+    def _ms(code):
+        return html.escape(_map_short[code].get(lang, _map_short[code]["en"]))
     svg_map = f"""
     <svg viewBox="0 0 360 360" style="width:100%;max-width:310px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.45));">
       <defs><linearGradient id="mapBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07271c"/><stop offset="1" stop-color="#07131f"/></linearGradient></defs><rect x="0" y="0" width="360" height="360" rx="18" fill="url(#mapBg)" />
@@ -1767,11 +1811,11 @@ def render_morocco_distribution_map(info: dict, lang: str, page_dir: str):
       <path d="M 168,136 L 222,122 L 275,142 L 245,176 L 154,168 Z" {r_style("high_atlas")} />
       <path d="M 154,168 L 245,176 L 218,215 L 132,208 L 142,182 Z" {r_style("souss")} />
       <path d="M 132,208 L 218,215 L 178,262 L 118,332 L 58,332 L 94,256 Z" {r_style("sahara")} />
-      <text x="242" y="49" fill="#f8fafc" font-size="9" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">Rif</text><text x="196" y="100" fill="#f8fafc" font-size="8.5" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">Plaines Atl.</text>
-      <text x="272" y="104" fill="#f8fafc" font-size="9" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">Moyen Atlas</text>
-      <text x="215" y="152" fill="#f8fafc" font-size="9.5" font-weight="800" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">Haut Atlas</text>
-      <text x="178" y="194" fill="#f8fafc" font-size="9" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">Souss-Massa</text>
-      <text x="135" y="274" fill="#f8fafc" font-size="10" font-weight="800" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">Sahara</text>
+      <text x="242" y="49" fill="#f8fafc" font-size="9" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("rif")}</text><text x="196" y="100" fill="#f8fafc" font-size="8.5" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("atlantic_plains")}</text>
+      <text x="272" y="104" fill="#f8fafc" font-size="9" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("middle_atlas")}</text>
+      <text x="215" y="152" fill="#f8fafc" font-size="9.5" font-weight="800" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("high_atlas")}</text>
+      <text x="178" y="194" fill="#f8fafc" font-size="9" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("souss")}</text>
+      <text x="135" y="274" fill="#f8fafc" font-size="10" font-weight="800" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("sahara")}</text>
     </svg>
     """
 
@@ -5479,7 +5523,7 @@ def build_exportable_plant_card(
 
     default_range = "—"
     raw_range = clean_val(info.get("native_range"), "") or clean_val(info.get("Native Range"), "") or default_range
-    range_txt = _truncate_text(translate_botanical_text(raw_range, lang), 1000)
+    range_txt = _truncate_text(translate_botanical_text(_clean_range_text(raw_range), lang), 1000)
 
     props_raw = clean_val(info.get("therapeutic_use_morocco"), "") or _clean_props_text(
         info.get("Medicinal Properties") or info.get("medicinal_uses")) or "—"
@@ -5591,7 +5635,7 @@ def build_exportable_plant_card(
             iy += 50
         iy += 6
     if best_prob is not None:
-        conf = f"Top-1 : {best_prob*100:.1f}%"
+        conf = f"Top-1 : {_fmt_pct(best_prob*100, lang)}"
         _draw_card_line(draw, info_left, info_right, iy, conf, f_value, PINE, is_rtl)
 
     y += 500 + 26
@@ -5761,6 +5805,30 @@ _ETHNO_VALUE_TR = {
     "bark": {"ar": "اللحاء", "fr": "écorce", "en": "bark"},
     "whole plant": {"ar": "النبتة كاملة", "fr": "plante entière", "en": "whole plant"},
     "aerial parts": {"ar": "الأجزاء الهوائية", "fr": "parties aériennes", "en": "aerial parts"},
+    "aerial part": {"ar": "الأجزاء الهوائية", "fr": "parties aériennes", "en": "aerial part"},
+    "dried bark": {"ar": "اللحاء المجفف", "fr": "écorce séchée", "en": "dried bark"},
+    "rhizome": {"ar": "الجذمور", "fr": "rhizome", "en": "rhizome"},
+    "garlic": {"ar": "الثوم", "fr": "ail", "en": "garlic"},
+    "raw": {"ar": "نيئ", "fr": "cru", "en": "raw"},
+    "fruit": {"ar": "الثمار", "fr": "fruits", "en": "fruits"},
+    "flower": {"ar": "الأزهار", "fr": "fleurs", "en": "flowers"},
+    "seed": {"ar": "البذور", "fr": "graines", "en": "seeds"},
+    "stem": {"ar": "الساق", "fr": "tige", "en": "stem"},
+    "stems": {"ar": "السيقان", "fr": "tiges", "en": "stems"},
+    "bulb": {"ar": "البصلة", "fr": "bulbe", "en": "bulb"},
+    "resin": {"ar": "الراتنج", "fr": "résine", "en": "resin"},
+    "oil": {"ar": "الزيت", "fr": "huile", "en": "oil"},
+    "juice": {"ar": "العصير", "fr": "jus", "en": "juice"},
+    "cooked": {"ar": "مطبوخ", "fr": "cuit", "en": "cooked"},
+    "fresh": {"ar": "طازج", "fr": "frais", "en": "fresh"},
+    "dried": {"ar": "مجفف", "fr": "séché", "en": "dried"},
+    "cataplasm": {"ar": "كمادة", "fr": "cataplasme", "en": "cataplasm"},
+    "poultice": {"ar": "كمادة", "fr": "cataplasme", "en": "poultice"},
+    "maceration": {"ar": "النقع", "fr": "macération", "en": "maceration"},
+    "inhalation": {"ar": "الاستنشاق", "fr": "inhalation", "en": "inhalation"},
+    "gargle": {"ar": "الغرغرة", "fr": "gargarisme", "en": "gargle"},
+    "external use": {"ar": "استعمال خارجي", "fr": "usage externe", "en": "external use"},
+    "internal use": {"ar": "استعمال داخلي", "fr": "usage interne", "en": "internal use"},
 }
 _ETHNO_LABELS = {
     "ar": ("الجزء المستعمل", "طريقة الاستعمال", "التحضير", "الاستعمال العلاجي", "عدد الاستشهادات"),
@@ -5781,12 +5849,14 @@ def _tr_ethno_value(val):
     txt = clean_val(val, "")
     if not txt:
         return txt
-    parts = re.split(r"([,;/])", txt)
+    parts = re.split(r"([,;/|])", txt)
     out = []
     for part in parts:
         key = part.strip().lower()
         if key in _ETHNO_VALUE_TR:
-            out.append(_ETHNO_VALUE_TR[key].get(LANG, part.strip()))
+            lead = " " if part[:1].isspace() else ""
+            trail = " " if part[-1:].isspace() else ""
+            out.append(lead + _ETHNO_VALUE_TR[key].get(LANG, part.strip()) + trail)
         else:
             out.append(part)
     return "".join(out).strip()
@@ -5905,7 +5975,7 @@ def render_full_botanical_profile(
             st.markdown(
                 f'<div dir="{page_dir}" class="plant-info-card">'
                 f'<div class="plant-info-title">{tr("confidence")}</div>'
-                f'<div class="plant-info-value"><span dir="ltr" style="color:{_conf_color};font-weight:800;font-size:1.25rem;">{_conf_pct:.1f}%</span></div>'
+                f'<div class="plant-info-value"><span dir="ltr" style="color:{_conf_color};font-weight:800;font-size:1.25rem;">{_fmt_pct(_conf_pct, LANG)}</span></div>'
                 f'<div class="confidence-track"><div class="confidence-fill" style="width:{_conf_pct:.1f}%;background:linear-gradient(90deg,#0b6e4f,{_conf_color});"></div></div></div>',
                 unsafe_allow_html=True,
             )
@@ -5921,7 +5991,7 @@ def render_full_botanical_profile(
 
     st.markdown(
         f'<div dir="{page_dir}" class="plant-section-heading">'
-        f'<span class="section-mark">🇲🇦</span>{html.escape(tr("morocco_sec"))}</div>',
+        f'<span class="section-mark"></span>{html.escape(tr("morocco_sec"))}</div>',
         unsafe_allow_html=True,
     )
     if sahara_doc or covid_doc:
@@ -5972,7 +6042,7 @@ def render_full_botanical_profile(
     edib_r = clean_val(info.get("Edibility Rating"))
     default_range = "—"
     raw_range = clean_val(info.get("native_range"), "") or clean_val(info.get("Native Range"), "") or default_range
-    range_val = _truncate_text(translate_botanical_text(raw_range, LANG), 1000)
+    range_val = _truncate_text(translate_botanical_text(_clean_range_text(raw_range), LANG), 1000)
     props_val = _dedupe_props_display(translate_botanical_text(_clean_props_text(info.get("Medicinal Properties") or info.get("medicinal_uses")) or "—", LANG))
 
     p_c1, p_c2 = st.columns(2, gap="medium")
@@ -6124,17 +6194,17 @@ _stat_labels = {
     "en": ("Moroccan species", "global species", "held-out Top-1 accuracy", "indicative eval. (reference / external)"),
 }.get(LANG, ("Moroccan species", "global species", "held-out Top-1 accuracy", "indicative eval. (reference / external)"))
 _accuracy_chip = (
-    f'<span class="stat-chip">🎯 <b dir="ltr">92.43%</b> {_stat_labels[2]}</span>'
+    f'<span class="stat-chip">🎯 <b dir="ltr">{_fmt_pct(92.43, LANG, 2)}</b> {_stat_labels[2]}</span>'
     if selected_model_key == "morocco_750"
-    else f'<span class="stat-chip">🎯 <b dir="ltr">63.0% / 40.0%</b> {_stat_labels[3]}</span>'
+    else f'<span class="stat-chip">🎯 <b dir="ltr">{_fmt_pct(63.0, LANG)} / {_fmt_pct(40.0, LANG)}</b> {_stat_labels[3]}</span>'
 )
 st.markdown(f"""
 <div class="hero-box" dir="{page_dir}">
   <h1 style="margin:0 0 6px 0;font-size:2.1rem;font-weight:800;color:white;text-shadow:0 2px 10px rgba(0,0,0,0.25);">🌿 {tr('hero')}</h1>
   <p style="margin:0;font-size:1.05rem;font-weight:600;color:#a7f3d0;">{active_sub}</p>
   <div class="stat-chips">
-    <span class="stat-chip">🇲🇦 <b dir="ltr">750</b> {_stat_labels[0]}</span>
-    <span class="stat-chip">🌍 <b dir="ltr">4,001</b> {_stat_labels[1]}</span>
+    <span class="stat-chip"><b dir="ltr">750</b> {_stat_labels[0]}</span>
+    <span class="stat-chip">🌍 <b dir="ltr">{_fmt_int(4001, LANG)}</b> {_stat_labels[1]}</span>
     {_accuracy_chip}
   </div>
 </div>
@@ -6445,7 +6515,7 @@ with st.container(key="mode_photo_panel"):
                     _bc = _bar_colors[idx] if idx < len(_bar_colors) else "#94a3b8"
                     bars_parts.append(
                         f'<div class="bar-wrap">'
-                        f'<div class="bar-header"><span class="bar-name"><span class="bar-rank">{idx + 1}</span><span dir="ltr"><i>{html.escape(sp_lbl)}</i></span></span><span dir="ltr" style="color:{_bc};font-weight:800;">{prob*100:.1f}%</span></div>'
+                        f'<div class="bar-header"><span class="bar-name"><span class="bar-rank">{idx + 1}</span><span dir="ltr"><i>{html.escape(sp_lbl)}</i></span></span><span dir="ltr" style="color:{_bc};font-weight:800;">{_fmt_pct(prob*100, LANG)}</span></div>'
                         f'<div class="bar-track"><div style="height:10px;border-radius:999px;width:{width_pct:.1f}%;background:linear-gradient(90deg,#0b6e4f,{_bc});"></div></div>'
                         f'</div>'
                     )
@@ -6524,7 +6594,7 @@ with st.container(key="mode_photo_panel"):
                             st.markdown(
                                 f'<div class="ref-card">'
                                 f'<img src="{html.escape(ref_url)}" alt="{html.escape(sp_lbl)}"/>'
-                                f'<div class="ref-caption" dir="ltr"><i>{html.escape(sp_lbl)}</i> ({prob*100:.1f}%)</div>'
+                                f'<div class="ref-caption" dir="ltr"><i>{html.escape(sp_lbl)}</i> ({_fmt_pct(prob*100, LANG)})</div>'
                                 f'</div>',
                                 unsafe_allow_html=True,
                             )
@@ -6675,9 +6745,9 @@ with st.container(key="mode_search_panel"):
             vern = " / ".join(dict.fromkeys([v for v in (v1, v2) if v]))
             ar_common = clean_val(row.get("common_name_ar"), "") if LANG == "ar" else ""
             if vern and ar_common and ar_common not in vern:
-                lbl = f"{sp_name}  —  🇲🇦 {vern} ({ar_common})"
+                lbl = f"{sp_name}  —  {vern} ({ar_common})"
             elif vern:
-                lbl = f"{sp_name}  —  🇲🇦 {vern}"
+                lbl = f"{sp_name}  —  {vern}"
             elif ar_common:
                 lbl = f"{sp_name}  —  {ar_common}"
             else:
