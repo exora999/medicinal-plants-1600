@@ -1538,11 +1538,11 @@ def generate_gradcam_overlay(img: Image.Image, top_class_idx: int):
             inp_tensor = tf.convert_to_tensor(inp)
             with tf.GradientTape() as tape:
                 conv_outputs, features = gradcam_backbone(inp_tensor, training=False)
-                logits = tf.matmul(features, gradcam_head.kernel) + gradcam_head.bias
+                logits = tf.matmul(tf.cast(features, tf.float32), tf.cast(gradcam_head.kernel, tf.float32)) + tf.cast(gradcam_head.bias, tf.float32)
                 class_score = logits[:, top_class_idx]
             grads = tape.gradient(class_score, conv_outputs)
             pooled_grads = tf.reduce_mean(grads, axis=(0, 1, 2))
-            heatmap = tf.reduce_sum(conv_outputs[0] * pooled_grads, axis=-1).numpy()
+            heatmap = tf.reduce_sum(tf.cast(conv_outputs[0], tf.float32) * tf.cast(pooled_grads, tf.float32), axis=-1).numpy()
             heatmap = np.maximum(heatmap, 0)
             if np.max(heatmap) > 0:
                 heatmap /= np.max(heatmap)
