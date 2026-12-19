@@ -5,6 +5,7 @@ import html
 import urllib.request
 import urllib.error
 import urllib.parse
+import unicodedata
 import pandas as pd
 import streamlit as st
 
@@ -122,7 +123,7 @@ def _normalize_query(text: str) -> str:
 # Intent detection: L3CHAB answers ONLY the aspect the user asked about.
 # ---------------------------------------------------------------------------
 _INTENT_KEYWORDS = {
-    "comparison": ["الفرق بين", "قارن", "مقارنة", "difference entre", "comparer", "différence",
+    "comparison": ["الفرق بين", "نفرق", "كيفاش نفرق", "كيف نفرق", "الفرق", "قارن", "مقارنة", "distinguer", "différencier", "differentiate", "difference entre", "comparer", "différence",
                    "difference between", "compare", "versus", " vs "],
     "preparation": ["تحضير", "كيف احضر", "كيفاش نحضر", "طريقة استعمال", "كيف يستعمل", "كيفاش نستعمل",
                     "نقعه", "نقع", "مغلي", "شاي", "اتاي", "جرعه", "الجرعه", "كم مره",
@@ -255,23 +256,126 @@ def _format_plant_record(info: dict, intents: list = None) -> str:
         lines.append(f"Wikipedia: {wiki}")
     return "\n".join(lines)
 
+
+_NAME_COLUMNS = (
+    "moroccan_vernacular_name", "covid_vernacular",
+    "common_name_ar", "common_name_fr", "common_name_en",
+    "Common Name", "common_name",
+)
+
+def _normalize_name(text: str) -> str:
+    """Normalize a plant name/query for exact phrase matching."""
+    s = _normalize_query(text)
+    s = unicodedata.normalize("NFKD", s)
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    s = re.sub(r"[\u064b-\u065f\u0670\u0640]", "", s)  # Arabic diacritics/tatweel
+    s = re.sub(r"[\u061f\u060c\u061b]", " ", s)  # Arabic punctuation ؟ ، ؛
+    s = re.sub(r"[^0-9a-z\u0600-\u06ff]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+def _name_variants(name: str) -> list:
+    """Variants of a DB name: with/without the Arabic definite article ال.
+
+    The DB stores e.g. 'سنط صفصافي' while users write 'السنط الصفصافي';
+    both must resolve to the same record.
+    """
+    base = _normalize_name(name)
+    if not base:
+        return []
+    words = base.split()
+    stripped = [w[2:] if w.startswith("ال") and len(w) > 3 else w for w in words]
+    variants = {
+        base,
+        " ".join(stripped),
+        " ".join("ال" + w if not w.startswith("ال") else w for w in words),
+        " ".join(["ال" + stripped[0]] + stripped[1:]) if stripped else base,
+    }
+    return [v for v in variants if len(v) >= 3]
+
+def _find_db_name_mappings(query: str, species_df, aliases_map: dict = None) -> list:
+    """Resolve vernacular/common names mentioned in the query to DB species.
+
+    Returns [{name, sci, row}] longest-name-first, one per species. This is
+    the authoritative vernacular->scientific grounding: e.g.
+    'السنط الصفصافي' -> Acacia saligna, never Acacia dealbata.
+    """
+    q = " " + _normalize_name(query) + " "
+    if not q.strip():
+        return []
+    candidates = []  # (matched_len, display_name, sci, row)
+    if species_df is not None and len(species_df) > 0 and "scientific_name" in species_df.columns:
+        cols = [c for c in _NAME_COLUMNS if c in species_df.columns]
+        for _, row in species_df.iterrows():
+            sci = _clean_field(row.get("scientific_name"))
+            if not sci:
+                continue
+            for col in cols:
+                raw = _clean_field(row.get(col))
+                if not raw:
+                    continue
+                for part in re.split(r"[/|;,،]|\s+أو\s+", raw):
+                    part = re.sub(r"\([^)]*\)", "", part).strip()
+                    if len(part) < 3:
+                        continue
+                    for variant in _name_variants(part):
+                        if f" {variant} " in q:
+                            candidates.append((len(variant), variant, sci, row.to_dict()))
+                            break
+    # Alias dictionary (Darija tokens -> species), full binomials only:
+    # genus-only keys (thymus, origanum...) are too ambiguous to ground.
+    for sci_key, alias_str in (aliases_map or {}).items():
+        if len(str(sci_key).split()) < 2:
+            continue
+        sci_disp = str(sci_key).strip().title()
+        for token in _normalize_name(alias_str).split():
+            if len(token) >= 3 and f" {token} " in q:
+                row = {}
+                if species_df is not None and "scientific_name" in getattr(species_df, "columns", []):
+                    sub = species_df[species_df["scientific_name"].str.lower() == str(sci_key).lower()]
+                    if len(sub):
+                        row = sub.iloc[0].to_dict()
+                        sci_disp = _clean_field(row.get("scientific_name")) or sci_disp
+                candidates.append((len(token), token, sci_disp, row))
+                break
+    candidates.sort(key=lambda c: -c[0])
+    mappings, seen_sci = [], set()
+    for _ln, name, sci, row in candidates:
+        if sci.lower() in seen_sci:
+            continue
+        seen_sci.add(sci.lower())
+        mappings.append({"name": name, "sci": sci, "row": row})
+        if len(mappings) >= 3:
+            break
+    return mappings
+
 def _retrieve_relevant_db_context(query: str, species_df: pd.DataFrame, species_lookup: dict, aliases_map: dict, fixed_species: str = "", intents: list = None) -> str:
     blocks = []
+    # Authoritative vernacular->scientific grounding FIRST: any Moroccan
+    # vernacular / Arabic / French / English common name mentioned in the
+    # question is resolved against the DB, so the LLM cannot substitute a
+    # different species (السنط الصفصافي = Acacia saligna, not dealbata).
+    mappings = _find_db_name_mappings(query, species_df, aliases_map)
+    if mappings:
+        lines = ["DB NAME MAPPING (authoritative — use exactly these scientific names, never substitute another species):"]
+        lines += [f"{m['name']} = {m['sci']}" for m in mappings]
+        blocks.append("\n".join(lines))
+
+    fixed_clean = fixed_species.replace("_", " ").strip() if fixed_species else ""
     if fixed_species:
-        clean_sp = fixed_species.replace("_", " ").strip()
-        info = species_lookup.get(clean_sp) or species_lookup.get(fixed_species, {})
+        info = species_lookup.get(fixed_clean) or species_lookup.get(fixed_species, {})
         rec = _format_plant_record(info, intents)
         if rec:
             blocks.append(rec)
-        if not intents or "comparison" not in intents:
+        other_mapped = [m for m in mappings if m["sci"].lower() != fixed_clean.lower()]
+        if (not intents or "comparison" not in intents) and not other_mapped:
             return "\n\n".join(blocks)
-        # Comparison: fall through to also retrieve the second species
-        # named in the query, otherwise it is never in context and the
-        # model invents its identity/morphology from memory.
+        # Comparison / another named plant: fall through to also retrieve
+        # that species, otherwise it is never in context and the model
+        # invents its identity/morphology from memory.
 
     q_norm = _normalize_query(query)
-    if not q_norm or species_df is None or len(species_df) == 0:
-        return ""
+    if (not q_norm or species_df is None or len(species_df) == 0) and not mappings:
+        return "\n\n".join(blocks)
 
     matched_sci = []
     for sci_key, alias_str in (aliases_map or {}).items():
@@ -289,14 +393,15 @@ def _retrieve_relevant_db_context(query: str, species_df: pd.DataFrame, species_
     }
     keywords = [w for w in tokens if w not in stop_words]
 
-    found_rows = []
-    if matched_sci and "scientific_name" in species_df.columns:
+    # Mapped species first: they are what the user actually named.
+    found_rows = [m["row"] for m in mappings if m.get("row")]
+    if matched_sci and species_df is not None and "scientific_name" in species_df.columns:
         for m_sci in matched_sci:
             sub = species_df[species_df["scientific_name"].str.lower().str.contains(m_sci, regex=False, na=False)]
             for _, r in sub.head(2).iterrows():
                 found_rows.append(r.to_dict())
 
-    if len(found_rows) < 3 and keywords and "_search_blob" in species_df.columns:
+    if len(found_rows) < 3 and keywords and species_df is not None and "_search_blob" in species_df.columns:
         for kw in keywords[:4]:
             sub = species_df[species_df["_search_blob"].str.contains(kw, regex=False, na=False)]
             for _, r in sub.head(2).iterrows():
@@ -306,7 +411,8 @@ def _retrieve_relevant_db_context(query: str, species_df: pd.DataFrame, species_
 
     seen = set()
     if fixed_species:
-        seen.add(fixed_species.replace("_", " ").strip().lower())
+        seen.add(fixed_clean.lower())
+    n_records = 1 if fixed_species else 0
     for row_dict in found_rows:
         sp_id = _clean_field(row_dict.get("scientific_name"))
         if sp_id and sp_id.lower() not in seen:
@@ -314,7 +420,8 @@ def _retrieve_relevant_db_context(query: str, species_df: pd.DataFrame, species_
             rec = _format_plant_record(row_dict, intents)
             if rec:
                 blocks.append(rec)
-        if len(blocks) >= 3:
+                n_records += 1
+        if n_records >= 3:
             break
 
     return "\n\n---\n\n".join(blocks)
@@ -392,7 +499,8 @@ def _build_system_prompt(lang: str, db_context: str, fixed_species: str = "", in
         "- If the user gives a scientific name, use EXACTLY that name for that plant throughout the answer; never silently replace it with a different species (e.g. never turn Acacia saligna into Acacia dealbata).\n"
         "- In a comparison, if either species is not present in the provided database records / active plant context, say briefly that its details are not documented in the local database and limit yourself to what is documented; do not fill the gap from memory as if it were verified.\n"
         "- Do NOT describe leaf/flower/fruit morphology that is not in the provided context. If morphology is not documented there, say so briefly instead of describing it.\n"
-        "- When the database record and your own knowledge disagree on identity, the database record wins.\n\n"
+        "- When the database record and your own knowledge disagree on identity, the database record wins.\n"
+        "- If a DB NAME MAPPING block is provided, it is authoritative: the vernacular name equals exactly that scientific name. Never replace it with a similar species from memory (e.g. السنط الصفصافي = Acacia saligna, NEVER Acacia dealbata).\n\n"
         "MOROCCAN DARIJA NAME IDENTITY (CRITICAL — never confuse these):\n"
         "- أزير (azir) = rosemary, Salvia rosmarinus (syn. Rosmarinus officinalis). It is NOT oregano and NOT thyme.\n"
         "- زعتر (zaatar) = thyme (Thymus spp.) / oregano (Origanum spp.) depending on region — never rosemary.\n"
