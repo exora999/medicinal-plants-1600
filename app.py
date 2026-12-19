@@ -126,6 +126,9 @@ TEXT = {
         "not_morocco": "Not listed in the integrated Moroccan medicinal field studies.",
         "toxic_banner": "🚨 SAFETY & TOXICITY ALERT",
         "safe_banner": "✅ No toxicity alerts recorded in integrated Moroccan or PFAF records.",
+        "uncertain_safe_banner": "⚠️ Identification uncertain: toxicity information is not reliable until the species is confirmed. Do not rely on it for safety.",
+        "src_national": "national study",
+        "src_sahara": "Sahara study",
         "chemicals": "Chemical Compounds (PubChem)",
         "chem_note": "Chemical compound names are kept in their standard scientific form.",
         "export_sec": "📤 Share & Export Botanical Card",
@@ -216,6 +219,9 @@ TEXT = {
         "not_morocco": "Absente des deux études médicinales marocaines intégrées.",
         "toxic_banner": "🚨 ALERTE DE SÉCURITÉ ET DE TOXICITÉ",
         "safe_banner": "✅ Aucune alerte de toxicité enregistrée dans les bases marocaines ou PFAF.",
+        "uncertain_safe_banner": "⚠️ Identification incertaine : les informations de toxicité ne sont pas fiables tant que l'espèce n'est pas confirmée. Ne vous y fiez pas pour la sécurité.",
+        "src_national": "étude nationale",
+        "src_sahara": "étude du Sahara",
         "chemicals": "Composés chimiques (PubChem)",
         "chem_note": "Les noms des composés chimiques sont conservés sous leur forme scientifique normalisée.",
         "export_sec": "📤 Partager & Exporter la Fiche Botanique",
@@ -306,6 +312,9 @@ TEXT = {
         "not_morocco": "غير مدرجة في الدراستين الطبيتين المغربيتين المدمجتين.",
         "toxic_banner": "🚨 تنبيه السلامة والسمية",
         "safe_banner": "✅ لا توجد تنبيهات سمية مسجلة في السجلات المغربية أو PFAF.",
+        "uncertain_safe_banner": "⚠️ التعرّف غير مؤكد: معلومات السمية غير موثوقة حتى يتم تأكيد النوع. لا تعتمد عليها للسلامة.",
+        "src_national": "وطني",
+        "src_sahara": "الصحراء",
         "chemicals": "المركبات الكيميائية الفعّالة (PubChem)",
         "chem_note": "تُترك أسماء المركبات الكيميائية بصيغتها العلمية القياسية حفاظاً على دقتها.",
         "export_sec": "📤 مشاركة وتصدير بطاقة النبتة",
@@ -5378,6 +5387,10 @@ def build_exportable_plant_card(
         draw.rounded_rectangle([M, y, W - M, y + 104], radius=30, fill="#7f1d1d", outline="#f87171", width=3)
         banner = _strip_emojis_for_card(TEXT[lang]["toxic_banner"])
         banner_fill = "#fef2f2"
+    elif best_prob is not None and best_prob < 0.50:
+        draw.rounded_rectangle([M, y, W - M, y + 104], radius=30, fill="#fff7e6", outline="#d97706", width=3)
+        banner = _strip_emojis_for_card(TEXT[lang]["uncertain_safe_banner"])
+        banner_fill = "#92400e"
     else:
         draw.rounded_rectangle([M, y, W - M, y + 104], radius=30, fill="#e8f5ee", outline=EMER, width=3)
         banner = _strip_emojis_for_card(TEXT[lang]["safe_banner"])
@@ -5551,7 +5564,8 @@ def render_full_botanical_profile(
     chemicals: list,
     plant_img_bytes: bytes = None,
     ref_img_url: str = "",
-    key_prefix: str = "photo"
+    key_prefix: str = "photo",
+    identification_uncertain: bool = False
 ):
     best_sp = display_sci_name(best_sp_raw)
     info = species_lookup.get(best_sp) or species_lookup.get(best_sp_raw, {})
@@ -5582,6 +5596,10 @@ def render_full_botanical_profile(
             f'</div>',
             unsafe_allow_html=True,
         )
+    elif identification_uncertain:
+        # No green reassurance while identity is uncertain: absence of a
+        # toxicity alert for a possibly-wrong species must not read as safe.
+        st.markdown(f'<div class="ood-alert-box" dir="{page_dir}">{tr("uncertain_safe_banner")}</div>', unsafe_allow_html=True)
     else:
         st.markdown(f'<div class="safe-alert-box" dir="{page_dir}">{tr("safe_banner")}</div>', unsafe_allow_html=True)
 
@@ -5597,10 +5615,10 @@ def render_full_botanical_profile(
     vernacular_parts = []
     v_s = clean_val(info.get("moroccan_vernacular_name"), "")
     if v_s:
-        vernacular_parts.append(f"{v_s} (الصحراء)" if sahara_doc else v_s)
+        vernacular_parts.append(f"{v_s} ({tr('src_sahara')})" if sahara_doc else v_s)
     v_c = clean_val(info.get("covid_vernacular"), "")
     if v_c and v_c not in v_s:
-        vernacular_parts.append(f"{v_c} (وطني)" if covid_doc else v_c)
+        vernacular_parts.append(f"{v_c} ({tr('src_national')})" if covid_doc else v_c)
     vernacular_str = " | ".join(vernacular_parts) if vernacular_parts else "—"
 
     ar_name = clean_val(info.get("common_name_ar"), "")
@@ -6091,7 +6109,8 @@ with mode_photo_tab:
                 )
 
                 _second_prob = top5[1][1] if len(top5) > 1 else 0.0
-                if best_prob < 0.50 or (best_prob - _second_prob) < 0.10:
+                _id_uncertain = best_prob < 0.50 or (best_prob - _second_prob) < 0.10
+                if _id_uncertain:
                     st.markdown(
                         f'<div class="ood-alert-box" dir="{page_dir}">'
                         f'<div style="font-size:1.12rem;font-weight:800;margin-bottom:8px;">{tr("uncertain_title")}</div>'
@@ -6174,6 +6193,7 @@ with mode_photo_tab:
                             plant_img_bytes=st.session_state.img_bytes,
                             ref_img_url=top_ref_url,
                             key_prefix="photo",
+                            identification_uncertain=_id_uncertain,
                         )
                 else:
                     render_full_botanical_profile(
@@ -6184,6 +6204,7 @@ with mode_photo_tab:
                         plant_img_bytes=st.session_state.img_bytes,
                         ref_img_url=top_ref_url,
                         key_prefix="photo",
+                        identification_uncertain=_id_uncertain,
                     )
 
                 st.markdown(
