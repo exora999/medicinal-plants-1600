@@ -373,6 +373,46 @@ def _find_db_name_mappings(query: str, species_df, aliases_map: dict = None) -> 
             break
     return mappings
 
+# Curated morphology guard facts: DB records carry no leaf-morphology
+# fields, so comparisons were answered from memory and got these wrong
+# (Acacia saligna described as bipinnate; olive leaves as alternate).
+_MORPHOLOGY_GUARD_FACTS = {
+    "acacia saligna": "Acacia saligna: adult foliage consists of phyllodes (flattened leaf stalks), simple, linear to lanceolate, willow-like, often slightly curved — NOT bipinnate compound leaves. Bipinnate true leaves occur only on seedlings / very young plants.",
+    "olea europaea": "Olea europaea: leaves are OPPOSITE (paired at each node), simple, lanceolate, dark green above and silvery-pale below — NOT alternate.",
+}
+_MORPHOLOGY_KEYWORDS = ["اوراق", "أوراق", "ورقه", "ورقة", "شكل", "feuille", "feuilles", "leaf", "leaves",
+                        "fleur", "flower", "ازهار", "أزهار", "ثمار", "fruit", "morpholog", "phyllode"]
+
+def _is_morphology_query(query: str) -> bool:
+    q = _normalize_query(query)
+    return any(_normalize_query(k) in q for k in _MORPHOLOGY_KEYWORDS)
+
+def _morphology_guard_block(query: str, fixed_species: str, mappings: list) -> str:
+    names = {str(fixed_species or "").replace("_", " ").lower()}
+    names |= {m["sci"].lower() for m in (mappings or [])}
+    q = str(query or "").lower()
+    facts = [v for k, v in _MORPHOLOGY_GUARD_FACTS.items() if k in names or k in q]
+    if not facts:
+        return ""
+    return ("CURATED MORPHOLOGY GUARD FACTS (authoritative — never contradict these):\n"
+            + "\n".join("- " + f for f in facts))
+
+def _apply_morphology_guards(reply: str, context_text: str) -> str:
+    """Deterministic correction of known-wrong morphology claims."""
+    if not reply:
+        return reply
+    ctx = str(context_text or "").lower()
+    # No overconfident identification claims for morphology comparisons.
+    reply = reply.replace("بسهولة", "في الغالب").replace("easily distinguished", "usually distinguished")
+    if "acacia saligna" in ctx or "السنط" in ctx:
+        for wrong in ("مركبة ريشية مضاعفة", "مركّبة ريشية مضاعفة", "أوراق مركبة ريشية",
+                      "اوراق مركبه ريشيه", "bipinnate compound leaves", "feuilles bipennées composées"):
+            reply = reply.replace(wrong, "أعناق ورقية مسطحة (phyllodes) بسيطة رمحية في النبتة البالغة")
+    if "olea europaea" in ctx or "الزيتون" in ctx:
+        reply = reply.replace("متناوبة", "متقابلة").replace("متناوبه", "متقابلة")
+        reply = reply.replace("alternate leaves", "opposite leaves").replace("feuilles alternes", "feuilles opposées")
+    return reply
+
 def _retrieve_relevant_db_context(query: str, species_df: pd.DataFrame, species_lookup: dict, aliases_map: dict, fixed_species: str = "", intents: list = None) -> str:
     blocks = []
     # Authoritative vernacular->scientific grounding FIRST: any Moroccan
@@ -384,6 +424,10 @@ def _retrieve_relevant_db_context(query: str, species_df: pd.DataFrame, species_
         lines = ["DB NAME MAPPING (authoritative — use exactly these scientific names, never substitute another species):"]
         lines += [f"{m['name']} = {m['sci']}" for m in mappings]
         blocks.append("\n".join(lines))
+
+    guard = _morphology_guard_block(query, fixed_species, mappings)
+    if guard:
+        blocks.append(guard)
 
     fixed_clean = fixed_species.replace("_", " ").strip() if fixed_species else ""
     if fixed_species:
@@ -524,6 +568,7 @@ def _build_system_prompt(lang: str, db_context: str, fixed_species: str = "", in
         "- If the user gives a scientific name, use EXACTLY that name for that plant throughout the answer; never silently replace it with a different species (e.g. never turn Acacia saligna into Acacia dealbata).\n"
         "- In a comparison, if either species is not present in the provided database records / active plant context, you may still compare using general botanical knowledge for the undocumented species, clearly labeled as general information not from the project database (label above); documented traits from the records stay unlabeled and authoritative. Scientific names must still come only from the DB NAME MAPPING / records / user — never substitute a similar species.\n"
         "- Leaf/flower/fruit morphology not in the provided context may be described from general knowledge ONLY with the general-information label, and only if you are confident; if unsure, say briefly that it is not documented and you are not certain, instead of guessing.\n"
+        "- MORPHOLOGY COMPARISONS (CRITICAL): morphology is NOT in the database records, so any leaf/flower/fruit comparison is general knowledge and must carry the general-information label plus a short uncertainty note (appearance varies with age and conditions). Never claim species are distinguished 'بسهولة' / easily. CURATED MORPHOLOGY GUARD FACTS, when provided, are authoritative: Acacia saligna adult foliage = simple phyllodes (bipinnate only on seedlings), Olea europaea leaves = opposite. Never contradict them.\n"
         "- When the database record and your own knowledge disagree on identity, the database record wins.\n"
         "- FICHE / NATIONAL-STUDY QUESTIONS (CRITICAL): if the user asks about the fiche, البطاقة, الدراسة الوطنية, or Moroccan ethnobotany data (part used, mode of use, citations count, toxicity warning), answer the documented fields FIRST and exactly from the National Study / Moroccan ethnobotany fields in the records below, quoting numbers exactly as given (e.g. citations count). Never substitute general knowledge (e.g. fruit/oil) for a documented field (e.g. documented part used = leaves). Only a field that is absent may be supplemented with general knowledge, clearly labeled as general information not from the project database, and never with invented numbers or citation counts.\n"
         "- If a DB NAME MAPPING block is provided, it is authoritative: the vernacular name equals exactly that scientific name. Never replace it with a similar species from memory (e.g. السنط الصفصافي = Acacia saligna, NEVER Acacia dealbata).\n\n"
@@ -720,6 +765,11 @@ def _strip_unverified_urls(answer: str, db_context: str) -> str:
 # Deterministic label prepended when a comparison uses general knowledge
 # for a species absent from the DB (Hamza's rule: general knowledge is
 # allowed, but must be clearly labeled as not from the project database).
+_MORPHOLOGY_GENERAL_LABEL = {
+    "ar": "ملاحظة: وصف الشكل والأوراق التالي معلومة عامة ليست من قاعدة بيانات المشروع، وقد يختلف المظهر حسب عمر النبتة والظروف.",
+    "fr": "Note : la description morphologique ci-dessous est une information générale, elle ne provient pas de la base de données du projet ; l'aspect peut varier selon l'âge et les conditions.",
+    "en": "Note: the morphology description below is general information, not from the project database; appearance can vary with age and conditions.",
+}
 _GENERAL_KNOWLEDGE_LABEL = {
     "ar": "ملاحظة: النوع الثاني غير موثق في قاعدة بيانات المشروع، فما يلي عنه معلومة عامة ليست من قاعدة بيانات المشروع.",
     "fr": "Note : la deuxième espèce n'est pas documentée dans la base du projet ; ce qui la concerne ci-dessous est une information générale, elle ne provient pas de la base de données du projet.",
@@ -752,8 +802,14 @@ def _generate_assistant_reply(
     # knowledge (Hamza's rule), but the answer gets a deterministic
     # general-information label prepended below; DB name mapping in
     # db_context remains authoritative and URL stripping still applies.
+    # Morphology fields do not exist in DB records: a morphology
+    # comparison is general knowledge even when BOTH species records
+    # were retrieved (previous check count<2 never fired then, so no
+    # label was shown — live audit round 5).
+    morphology_comparison = "comparison" in intents and _is_morphology_query(user_query)
     comparison_general = (
-        "comparison" in intents and db_context.count("Scientific Name:") < 2
+        "comparison" in intents
+        and (db_context.count("Scientific Name:") < 2 or morphology_comparison)
     )
 
     system_prompt = _build_system_prompt(lang=lang, db_context=db_context, fixed_species=fixed_species, intents=intents)
@@ -780,8 +836,10 @@ def _generate_assistant_reply(
 
     reply = re.sub(r"```[\s\S]*?```", "", reply).strip()
     reply = _strip_unverified_urls(reply, db_context)
+    reply = _apply_morphology_guards(reply, db_context + " " + user_query)
     if comparison_general and reply:
-        label = _GENERAL_KNOWLEDGE_LABEL.get(lang, _GENERAL_KNOWLEDGE_LABEL["en"])
+        _labels = _MORPHOLOGY_GENERAL_LABEL if morphology_comparison else _GENERAL_KNOWLEDGE_LABEL
+        label = _labels.get(lang, _labels["en"])
         if label not in reply:
             reply = f"{label}\n\n{reply}"
     return reply
