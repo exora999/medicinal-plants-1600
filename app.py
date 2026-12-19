@@ -802,7 +802,11 @@ st.markdown("""
       border-radius: 20px !important;
       background: radial-gradient(420px 170px at 50% 0%, rgba(14,159,110,.20), transparent 65%),
                   rgba(6,63,46,.35) !important;
-      padding: 22px 16px !important;
+      padding: 18px 16px !important;
+      min-height: 90px !important;
+      display: flex !important; align-items: center !important;
+      justify-content: center !important; flex-wrap: wrap !important;
+      gap: 10px !important;
   }
   [data-testid="stFileUploaderDropzone"]:hover {
       border-color: #a7f3d0 !important;
@@ -810,6 +814,10 @@ st.markdown("""
                   rgba(6,63,46,.45) !important;
   }
   [data-testid="stFileUploaderDropzoneInstructions"] { display: none !important; }
+  /* Uploaded-file list keeps full width inside the flex dropzone */
+  [data-testid="stFileUploader"] ul,
+  [data-testid="stFileUploaderFile"] {
+      flex: 1 1 100% !important; width: 100% !important; }
   /* Uploaded-file delete (×) button must stay visible/clickable:
      earlier broad uploader CSS hid it (width 0 in browser). */
   [data-testid="stFileUploaderFile"] button,
@@ -820,23 +828,50 @@ st.markdown("""
   [data-testid="stFileUploader"] button[title*="Remove"] {
       display: inline-flex !important; visibility: visible !important;
       opacity: 1 !important; pointer-events: auto !important;
-      width: 32px !important; min-width: 32px !important;
-      height: 32px !important; min-height: 32px !important;
+      width: 28px !important; min-width: 28px !important; max-width: 28px !important;
+      height: 28px !important; min-height: 28px !important; max-height: 28px !important;
       align-items: center !important; justify-content: center !important;
-      padding: 4px !important; flex: 0 0 auto !important;
+      padding: 0 !important; margin: 0 4px !important; flex: 0 0 auto !important;
+      border-radius: 50% !important;
+      background: rgba(148,163,184,.18) !important;
+      border: 1px solid rgba(148,163,184,.45) !important;
+      color: #e2e8f0 !important; box-shadow: none !important;
+      font-size: 0 !important; line-height: 1 !important; overflow: hidden !important;
+  }
+  /* No text overlay may ever land on the delete (×) button: the
+     localized Upload ::after below is scoped away from it, and this
+     reset kills any inherited/generated content regardless. */
+  [data-testid="stFileUploaderFile"] button::after,
+  [data-testid="stFileUploaderFile"] button::before,
+  [data-testid="stFileUploader"] ul button::after,
+  [data-testid="stFileUploader"] ul button::before,
+  [data-testid="stFileUploader"] button[aria-label*="Delete"]::after,
+  [data-testid="stFileUploader"] button[aria-label*="Remove"]::after {
+      content: none !important; display: none !important;
+  }
+  [data-testid="stFileUploaderFile"] button:hover,
+  [data-testid="stFileUploader"] ul button:hover {
+      background: rgba(248,113,113,.25) !important;
+      border-color: rgba(248,113,113,.6) !important; color: #ffffff !important;
   }
   [data-testid="stFileUploaderFile"] button svg,
   [data-testid="stFileUploader"] ul button svg {
       display: block !important; visibility: visible !important;
-      width: 18px !important; height: 18px !important; opacity: 1 !important;
+      width: 14px !important; height: 14px !important; opacity: 1 !important;
+      color: inherit !important; fill: currentColor !important;
   }
-  [data-testid="stFileUploaderDropzone"] button {
-      border-radius: 999px !important; min-height: 40px !important;
-      width: auto !important; max-width: 220px !important;
+  /* Browse/Upload button only — never the uploaded-file delete (×),
+     which can live inside the dropzone element in newer Streamlit. */
+  [data-testid="stFileUploaderDropzone"] button:not([data-testid="stFileUploaderFile"] button):not([aria-label*="Delete"]):not([aria-label*="Remove"]):not([title*="Delete"]):not([title*="Remove"]) {
+      border-radius: 999px !important;
+      height: 36px !important; min-height: 36px !important; max-height: 36px !important;
+      width: auto !important; max-width: 200px !important;
       flex: 0 0 auto !important; align-self: center !important;
-      font-weight: 800 !important; padding: 6px 20px !important;
+      font-size: 14px !important; font-weight: 700 !important;
+      line-height: 1 !important; padding: 6px 18px !important;
       background: linear-gradient(135deg, #0e9f6e, #0a5c40) !important;
       color: #ffffff !important; border: 1px solid rgba(232,220,195,.6) !important;
+      box-shadow: 0 4px 14px -4px rgba(14,159,110,.55) !important;
   }
   [data-testid="stTextInput"] input {
       min-height: 56px !important; font-size: 1.05rem !important;
@@ -1119,17 +1154,21 @@ if st.session_state.get("_prev_lang") not in (None, LANG):
 st.session_state["_prev_lang"] = LANG
 
 # Localize ONLY the dropzone browse button label (Streamlit renders
-# "Upload" in every UI language). Narrow selector: the button inside
-# stFileUploaderDropzone only; the uploaded-file delete (x) button lives
-# in stFileUploaderFile and is untouched. Compact size preserved by the
-# existing dropzone-button rule (max-width 220px, min-height 40px).
+# "Upload" in every UI language). The uploaded-file delete (x) button
+# can live INSIDE stFileUploaderDropzone (inside stFileUploaderFile),
+# so every selector below explicitly excludes it — otherwise the
+# ::after label lands on the delete button as a garbled green circle.
 _upload_lbl = {"ar": "ارفع صورة", "fr": "Choisir une image", "en": "Upload"}.get(LANG, "Upload")
+_browse_btn = ('[data-testid="stFileUploaderDropzone"] '
+               'button:not([data-testid="stFileUploaderFile"] button)'
+               ':not([aria-label*="Delete"]):not([aria-label*="Remove"])'
+               ':not([title*="Delete"]):not([title*="Remove"])')
 st.markdown(f"""<style>
-  [data-testid="stFileUploaderDropzone"] button {{ font-size: 0 !important; position: relative; }}
-  [data-testid="stFileUploaderDropzone"] button > * {{ display: none !important; }}
-  [data-testid="stFileUploaderDropzone"] button::after {{
-      content: "{_upload_lbl}"; font-size: 0.95rem; font-weight: 800;
-      color: #ffffff; pointer-events: none; white-space: nowrap;
+  {_browse_btn} {{ font-size: 0 !important; position: relative; }}
+  {_browse_btn} > * {{ display: none !important; }}
+  {_browse_btn}::after {{
+      content: "{_upload_lbl}"; font-size: 14px; font-weight: 700;
+      line-height: 1; color: #ffffff; pointer-events: none; white-space: nowrap;
   }}
 </style>""", unsafe_allow_html=True)
 
@@ -1175,7 +1214,10 @@ if st.session_state.get("ui_theme") == "light":
                   rgba(255,255,255,.85) !important;
       border-color: rgba(11,110,79,.55) !important; color: #10231b !important; }
   [data-testid="stFileUploaderDropzone"] * { color: #23483a !important; }
-  [data-testid="stFileUploaderDropzone"] button { color: #ffffff !important; }
+  [data-testid="stFileUploaderDropzone"] button:not([data-testid="stFileUploaderFile"] button) { color: #ffffff !important; }
+  [data-testid="stFileUploaderFile"] button {
+      background: rgba(100,116,139,.14) !important;
+      border-color: rgba(100,116,139,.45) !important; color: #334155 !important; }
   .stButton > button, [data-testid="stDownloadButton"] > button,
   [data-testid="stFormSubmitButton"] > button {
       background: #ffffff !important; color: #0b3d2c !important;
