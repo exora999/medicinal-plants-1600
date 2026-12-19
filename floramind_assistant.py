@@ -263,7 +263,11 @@ def _retrieve_relevant_db_context(query: str, species_df: pd.DataFrame, species_
         rec = _format_plant_record(info, intents)
         if rec:
             blocks.append(rec)
-        return "\n\n".join(blocks)
+        if not intents or "comparison" not in intents:
+            return "\n\n".join(blocks)
+        # Comparison: fall through to also retrieve the second species
+        # named in the query, otherwise it is never in context and the
+        # model invents its identity/morphology from memory.
 
     q_norm = _normalize_query(query)
     if not q_norm or species_df is None or len(species_df) == 0:
@@ -301,10 +305,12 @@ def _retrieve_relevant_db_context(query: str, species_df: pd.DataFrame, species_
                 break
 
     seen = set()
+    if fixed_species:
+        seen.add(fixed_species.replace("_", " ").strip().lower())
     for row_dict in found_rows:
         sp_id = _clean_field(row_dict.get("scientific_name"))
-        if sp_id and sp_id not in seen:
-            seen.add(sp_id)
+        if sp_id and sp_id.lower() not in seen:
+            seen.add(sp_id.lower())
             rec = _format_plant_record(row_dict, intents)
             if rec:
                 blocks.append(rec)
@@ -376,6 +382,8 @@ def _build_system_prompt(lang: str, db_context: str, fixed_species: str = "", in
         "- No headings. Use a short numbered list ONLY for preparation steps; otherwise plain sentences or a few bullets.\n"
         "- Start directly with the answer — no preamble like 'This plant is...' unless identification was asked.\n"
         "- Follow-up questions: answer the new question only; do not repeat earlier answers.\n"
+        "- Always finish your last sentence completely; never stop mid-sentence. Prefer a shorter complete answer over a longer truncated one.\n"
+        "- NEVER include URLs or source links unless they appear verbatim in the verified database records below.\n"
         "- Safety: add ONE brief safety sentence ONLY when the asked topic involves eating/drinking/medicinal use AND a real risk exists. Otherwise no disclaimer.\n"
         "- If verified local database records are provided below, use them as priority facts for the asked aspect. If they lack the asked detail, use your botanical knowledge; never invent precise dosages or ratings you do not know — say briefly that it is not documented.\n"
         f"- Language requirement: {lang_instruction}\n\n"
@@ -418,7 +426,7 @@ def _call_gemini_rest(api_key: str, system_prompt: str, messages: list):
         "contents": contents,
         "generationConfig": {
             "temperature": 0.35,
-            "maxOutputTokens": 450
+            "maxOutputTokens": 650
         }
     }
 
@@ -513,7 +521,7 @@ def _call_groq_rest(api_key: str, system_prompt: str, messages: list):
             "model": model_name,
             "messages": chat_msgs,
             "temperature": 0.35,
-            "max_tokens": 450
+            "max_tokens": 650
         }
         req = urllib.request.Request(
             url,
@@ -549,6 +557,38 @@ def _call_groq_rest(api_key: str, system_prompt: str, messages: list):
 
     return "", " | ".join(errors)
 
+
+_URL_RE = re.compile(r"https?://[^\s)\]<>\"']+|www\.[^\s)\]<>\"']+")
+
+def _strip_unverified_urls(answer: str, db_context: str) -> str:
+    """Remove any URL not present verbatim in the provided DB context.
+
+    The model must never invent source links; only links already in the
+    verified local records may reach the user.
+    """
+    if not answer:
+        return answer
+    allowed = set(_URL_RE.findall(db_context or ""))
+    # Markdown links [text](url): keep text, drop url if unverified.
+    def _md(m):
+        text, url = m.group(1), m.group(2).strip()
+        return m.group(0) if url in allowed else text
+    answer = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", _md, answer)
+    def _bare(m):
+        url = m.group(0).rstrip(".,;:!?")
+        return m.group(0) if url in allowed else ""
+    answer = _URL_RE.sub(_bare, answer)
+    answer = re.sub(r"\(\s*\)", "", answer)
+    answer = re.sub(r"[ \t]{2,}", " ", answer)
+    answer = re.sub(r"\n{3,}", "\n\n", answer)
+    return answer.strip()
+
+_COMPARISON_REFUSAL = {
+    "ar": "النبتة الثانية غير موثقة في قاعدة بياناتنا المحلية، لذلك لا أستطيع مقارنة شكل الأوراق أو الصفات بدقة دون اختراع معلومات. أنصحك بمقارنة الصور المرجعية للنبتتين، والانتباه إلى شكل الورقة والثمار والأزهار، أو اسألني عن النبتة المعروضة حالياً وسأجيبك من بياناتها الموثقة.",
+    "fr": "La deuxième espèce n'est pas documentée dans notre base locale, donc je ne peux pas comparer précisément les feuilles ou les caractères sans inventer d'informations. Comparez les photos de référence des deux espèces (forme des feuilles, fruits et fleurs), ou posez-moi une question sur la plante affichée : je répondrai à partir de ses données documentées.",
+    "en": "The second species is not documented in our local database, so I cannot compare leaf shape or other traits accurately without inventing information. Compare reference photos of both species (leaf, fruit and flower shape), or ask me about the plant currently displayed and I will answer from its documented data.",
+}
+
 def _generate_assistant_reply(
     user_query: str,
     history: list,
@@ -571,6 +611,12 @@ def _generate_assistant_reply(
         fixed_species=fixed_species,
         intents=intents
     )
+    # Deterministic guard: a comparison/morphology answer needs BOTH
+    # species documented in context. Prompt instructions alone proved
+    # insufficient (invented Acacia morphology), so refuse in code.
+    if "comparison" in intents and db_context.count("Scientific Name:") < 2:
+        return _COMPARISON_REFUSAL.get(lang, _COMPARISON_REFUSAL["en"])
+
     system_prompt = _build_system_prompt(lang=lang, db_context=db_context, fixed_species=fixed_species, intents=intents)
 
     errors = []
@@ -594,6 +640,7 @@ def _generate_assistant_reply(
         )
 
     reply = re.sub(r"```[\s\S]*?```", "", reply).strip()
+    reply = _strip_unverified_urls(reply, db_context)
     return reply
 
 def _flora_chat_style(theme: str = "dark"):
