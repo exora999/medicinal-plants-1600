@@ -69,6 +69,9 @@ TEXT = {
         "filter_morocco": "🏥 Documented in Moroccan Medicinal Studies",
         "search_matches": "Matching Species Found:",
         "search_select": "Select a species to view its full botanical card, reference photos & Morocco map:",
+        "search_prompt": "🔎 Type a name above to display a species card. No species is shown by default.",
+        "map_legend_doc": "🟢 documented presence",
+        "map_legend_est": "🟡 estimated presence",
         "search_empty": "No matching species found. Try another keyword (e.g., Thymus, Mentha, أزير, الزعتر, fever).",
         "map_title": "🗺️ Indicative Geographical Distribution in Morocco",
         "map_regions_lbl": "Estimated / documented ecological regions:",
@@ -80,7 +83,7 @@ TEXT = {
         "multi_hint": "💡 Tip: You can select multiple photos of the same plant (leaf + flower) for Multi-Organ Fusion.",
         "fusion_ready": "✅ {n} Photos Ready (Multi-Organ Fusion)",
         "fusion_badge": "🧬 Multi-Organ Fusion ({n} photos)",
-        "geo_label": "📍 Observation Region (Optional Geo-Prior)",
+        "geo_label": "📍 Observation region (optional, helps ranking)",
         "geo_all": "🌍 Auto / All Regions (No Geo-Bias)",
         "geo_rif": "⛰️ Rif & Northern Morocco",
         "geo_atlantic": "🌊 Atlantic Plains & Plateaus",
@@ -88,7 +91,7 @@ TEXT = {
         "geo_high_atlas": "🏔️ High Atlas Mountains",
         "geo_souss": "🌵 Souss-Massa & Anti-Atlas",
         "geo_sahara": "🏜️ Moroccan Sahara & Southern Provinces",
-        "geo_badge": "📍 Geo-Prior Active: {reg}",
+        "geo_badge": "📍 Region weighting active: {reg}",
         "capture": "Capture plant photo",
         "crop_toggle": "✂️ Crop Plant / Isolate Background",
         "crop_hint": "Drag the green box edges to frame the leaf or flower closely before clicking Analyse.",
@@ -118,7 +121,7 @@ TEXT = {
         "family": "🌱 Family",
         "med_rating": "⭐ Medicinal Rating (0–5)",
         "edib_rating": "🍽️ Edibility Rating (0–5)",
-        "range": "🗺️ Distribution in Morocco (indicative)",
+        "range": "🗺️ Native / global range (PFAF)",
         "properties": "💊 Medicinal Properties",
         "morocco_sec": "🇲🇦 Moroccan Ethnobotanical Context",
         "sahara_lbl": "🏜️ Moroccan Sahara Study",
@@ -162,6 +165,9 @@ TEXT = {
         "filter_morocco": "🏥 Documentées dans les études médicinales marocaines",
         "search_matches": "Espèces correspondantes :",
         "search_select": "Sélectionnez une espèce pour afficher sa fiche complète, ses photos et sa carte au Maroc :",
+        "search_prompt": "🔎 Tapez un nom ci-dessus pour afficher une fiche. Aucune espèce n'est affichée par défaut.",
+        "map_legend_doc": "🟢 présence documentée",
+        "map_legend_est": "🟡 présence estimée",
         "search_empty": "Aucune espèce trouvée. Essayez un autre mot-clé (ex. Thymus, Mentha, أزير, الزعتر).",
         "map_title": "🗺️ Répartition géographique indicative au Maroc",
         "map_regions_lbl": "Régions écologiques estimées / documentées :",
@@ -173,7 +179,7 @@ TEXT = {
         "multi_hint": "💡 Astuce : Sélectionnez plusieurs photos de la même plante (feuille + fleur) pour la fusion multi-organes.",
         "fusion_ready": "✅ {n} photos prêtes (Fusion Multi-Organes)",
         "fusion_badge": "🧬 Fusion Multi-Organes ({n} photos)",
-        "geo_label": "📍 Région d'observation (Geo-Prior optionnel)",
+        "geo_label": "📍 Région d'observation (optionnel, aide au classement)",
         "geo_all": "🌍 Automatique / Toutes régions",
         "geo_rif": "⛰️ Rif & Nord du Maroc",
         "geo_atlantic": "🌊 Plaines Atlantiques & Plateaux",
@@ -181,7 +187,7 @@ TEXT = {
         "geo_high_atlas": "🏔️ Haut Atlas",
         "geo_souss": "🌵 Souss-Massa & Anti-Atlas",
         "geo_sahara": "🏜️ Sahara Marocain & Provinces du Sud",
-        "geo_badge": "📍 Geo-Prior actif : {reg}",
+        "geo_badge": "📍 Pondération régionale active : {reg}",
         "capture": "Photographier une plante",
         "crop_toggle": "✂️ Recadrer la plante / Isoler l'arrière-plan",
         "crop_hint": "Ajustez le cadre vert autour de la feuille ou de la fleur avant d'analyser.",
@@ -211,7 +217,7 @@ TEXT = {
         "family": "🌱 Famille",
         "med_rating": "⭐ Note médicinale (0–5)",
         "edib_rating": "🍽️ Note comestible (0–5)",
-        "range": "🗺️ Répartition au Maroc (indicative)",
+        "range": "🗺️ Aire d'origine / répartition mondiale (PFAF)",
         "properties": "💊 Propriétés médicinales",
         "morocco_sec": "🇲🇦 Contexte ethnobotanique marocain",
         "sahara_lbl": "🏜️ Étude du Sahara marocain",
@@ -255,6 +261,9 @@ TEXT = {
         "filter_morocco": "🏥 الموثقة في الدراسات الطبية المغربية",
         "search_matches": "الأنواع المطابقة:",
         "search_select": "اختر النبتة لعرض بطاقتها العلمية وصورها وخريطة انتشارها في المغرب:",
+        "search_prompt": "🔎 اكتب اسماً في الأعلى لعرض بطاقة النبتة. لا تُعرض أي نبتة افتراضياً.",
+        "map_legend_doc": "🟢 حضور موثق",
+        "map_legend_est": "🟡 حضور تقديري",
         "search_empty": "لم يتم العثور على نتائج مطابقة. جرّب كلمة أخرى (مثل: أزير، الزعتر، Thymus، Mentha، antiseptic).",
         "map_title": "🗺️ خريطة الانتشار الجغرافي التقديري للنبتة في المغرب",
         "map_regions_lbl": "المناطق البيئية المقدّرة / الموثقة:",
@@ -304,7 +313,7 @@ TEXT = {
         "family": "🌱 العائلة النباتية",
         "med_rating": "⭐ التقييم الطبي (0–5)",
         "edib_rating": "🍽️ التقييم الغذائي (0–5)",
-        "range": "🗺️ الانتشار في المغرب (تقديري)",
+        "range": "🗺️ الموطن الأصلي / الانتشار العالمي (PFAF)",
         "properties": "💊 الخصائص والاستعمالات الطبية",
         "morocco_sec": "🇲🇦 السياق الإثنوبوتاني المغربي",
         "sahara_lbl": "🏜️ دراسة أقاليم الصحراء المغربية",
@@ -731,6 +740,8 @@ st.markdown("""
       background: radial-gradient(420px 170px at 50% 0%, rgba(14,159,110,.30), transparent 65%),
                   rgba(6,63,46,.45) !important;
   }
+  [data-testid="stFileUploaderDropzoneInstructions"],
+  [data-testid="stFileUploader"] small { display: none !important; }
   [data-testid="stFileUploaderDropzone"] button {
       border-radius: 999px !important; min-height: 48px !important;
       font-weight: 800 !important; padding-inline: 26px !important;
@@ -1433,13 +1444,27 @@ else:
     model_effnet, all_species, species_df, species_lookup, ref_urls_map, gradcam_backbone, gradcam_head, gradcam_bn = load_global_assets()
     model_convnext = None
 
+def _clean_props_text(value) -> str:
+    """Drop truncated PFAF property tokens (e.g. 'Bach…') from lists."""
+    raw = clean_val(value, "")
+    if not raw:
+        return raw
+    parts = re.split(r"[,;\n•·|]+", raw)
+    kept = []
+    for p in parts:
+        p = p.strip(" .-")
+        if len(p) < 3 or "…" in p or p.endswith("..."):
+            continue
+        kept.append(p)
+    return ", ".join(kept) if kept else ""
+
 def clean_val(val, default="—"):
     if val is None or (isinstance(val, float) and np.isnan(val)):
         return default
     s = str(val).strip()
     return s if s and s.lower() not in ("nan", "none", "null") else default
 
-def infer_morocco_regions(info: dict, is_morocco_model: bool):
+def infer_morocco_regions_detailed(info: dict, is_morocco_model: bool):
     sahara_doc = is_truthy(info.get("documented_in_morocco_sahara", False))
     covid_doc = is_truthy(info.get("documented_in_morocco_national_covid", False))
     found_ma = is_truthy(info.get("found_in_morocco", False))
@@ -1477,7 +1502,18 @@ def infer_morocco_regions(info: dict, is_morocco_model: bool):
     if is_morocco_model and not regions and (not native_range or "africa" in native_range or "europe" in native_range):
         regions.update(["rif", "atlantic_plains", "middle_atlas"])
 
+    # Documented = explicit source flag only (GBIF region list, or the
+    # Moroccan Sahara study for the Sahara zone). Everything else the
+    # heuristics added is estimated and must not carry a ✅/🟢 marker.
+    documented = {c.strip() for c in gbif_raw.split(",") if c.strip() in valid_region_codes}
+    if sahara_doc:
+        documented.add("sahara")
+    documented &= regions
     is_present = len(regions) > 0
+    return is_present, regions, documented
+
+def infer_morocco_regions(info: dict, is_morocco_model: bool):
+    is_present, regions, _doc = infer_morocco_regions_detailed(info, is_morocco_model)
     return is_present, regions
 
 def apply_geo_prior_reweighting(probs: np.ndarray, region_code: str) -> np.ndarray:
@@ -1500,7 +1536,7 @@ def apply_geo_prior_reweighting(probs: np.ndarray, region_code: str) -> np.ndarr
     return reweighted / total if total > 0 else probs
 
 def render_morocco_distribution_map(info: dict, lang: str, page_dir: str):
-    is_present, active_regions = infer_morocco_regions(info, is_morocco_model=(selected_model_key == "morocco_750"))
+    is_present, active_regions, documented_regions = infer_morocco_regions_detailed(info, is_morocco_model=(selected_model_key == "morocco_750"))
 
     region_labels = {
         "rif": {"ar": "الريف والشمال", "fr": "Rif & Nord", "en": "Rif & North"},
@@ -1547,7 +1583,7 @@ def render_morocco_distribution_map(info: dict, lang: str, page_dir: str):
     pills_html = []
     for code, names in region_labels.items():
         cls = "region-pill-active" if code in active_regions else "region-pill-inactive"
-        prefix = "✅ " if code in active_regions else "• "
+        prefix = "🟢 " if code in documented_regions else ("🟡 " if code in active_regions else "• ")
         pills_html.append(f'<span class="{cls}">{prefix}{html.escape(names[lang])}</span>')
 
     status_note = tr("map_regions_lbl") if is_present else tr("map_not_native")
@@ -1563,7 +1599,9 @@ def render_morocco_distribution_map(info: dict, lang: str, page_dir: str):
         legend_items.append(
             f'<span><span class="swatch" style="background:{_lc};"></span>{html.escape(names[lang])}</span>'
         )
-    legend_html = f'<div class="map-legend" dir="{page_dir}">{"".join(legend_items)}</div>'
+    legend_html = (f'<div class="map-legend" dir="{page_dir}">{"".join(legend_items)}</div>'
+                   f'<div dir="{page_dir}" style="font-size:0.8rem;color:#cbd5e1;margin-top:6px;text-align:center;">'
+                   f'{html.escape(tr("map_legend_doc"))} &nbsp;·&nbsp; {html.escape(tr("map_legend_est"))}</div>')
 
     mc1, mc2 = st.columns([1.05, 1.45], gap="medium")
     with mc1:
@@ -5236,12 +5274,12 @@ def build_exportable_plant_card(
     med_r = clean_val(info.get("Medicinal Rating"), "—")
     edib_r = clean_val(info.get("Edibility Rating"), "—")
 
-    default_range = "Morocco & Mediterranean Flora" if model_key == "morocco_750" else "—"
+    default_range = "—"
     raw_range = clean_val(info.get("native_range"), "") or clean_val(info.get("Native Range"), "") or default_range
     range_txt = translate_botanical_text(raw_range, lang)
 
-    props_raw = clean_val(info.get("therapeutic_use_morocco"), "") or clean_val(
-        info.get("Medicinal Properties") or info.get("medicinal_uses"), "—")
+    props_raw = clean_val(info.get("therapeutic_use_morocco"), "") or _clean_props_text(
+        info.get("Medicinal Properties") or info.get("medicinal_uses")) or "—"
     props_txt = translate_botanical_text(props_raw[:600], lang)
 
     desc_native = clean_val(info.get(f"description_{lang}"), "") if lang in ("ar", "fr") else ""
@@ -5729,10 +5767,10 @@ def render_full_botanical_profile(
     )
     med_r = clean_val(info.get("Medicinal Rating"))
     edib_r = clean_val(info.get("Edibility Rating"))
-    default_range = "Morocco & Mediterranean / North African Flora" if selected_model_key == "morocco_750" else "—"
+    default_range = "—"
     raw_range = clean_val(info.get("native_range"), "") or clean_val(info.get("Native Range"), "") or default_range
     range_val = translate_botanical_text(raw_range, LANG)
-    props_val = translate_botanical_text(clean_val(info.get("Medicinal Properties") or info.get("medicinal_uses")), LANG)
+    props_val = translate_botanical_text(_clean_props_text(info.get("Medicinal Properties") or info.get("medicinal_uses")) or "—", LANG)
 
     p_c1, p_c2 = st.columns(2, gap="medium")
     with p_c1:
@@ -6019,7 +6057,7 @@ with mode_photo_tab:
             unsafe_allow_html=True,
         )
         selected_geo_region = st.selectbox(
-            "GeoPriorRegion",
+            tr("geo_label"),
             list(GEO_OPTIONS.keys()),
             index=0,
             format_func=lambda k: GEO_OPTIONS[k],
@@ -6301,7 +6339,11 @@ with mode_search_tab:
                 _rank=[_search_rank(row, q_clean) for _, row in filtered_df.iterrows()]
             ).sort_values("_rank", kind="stable").drop(columns=["_rank"])
 
-    if len(filtered_df) == 0:
+    if not q_clean:
+        # No default species fiche on tab open (previously the first row
+        # of the table, e.g. a Zanthoxylum, was shown as if selected).
+        st.info(tr("search_prompt"))
+    elif len(filtered_df) == 0:
         st.info(tr("search_empty"))
     else:
         st.markdown(
@@ -6330,13 +6372,22 @@ with mode_search_tab:
             label_to_sp[lbl] = sp_name
 
         st.markdown(f'<div dir="{page_dir}" style="font-size:0.92rem;color:#cbd5e1;margin-bottom:4px;">{html.escape(tr("search_select"))}</div>', unsafe_allow_html=True)
+        # Key the selector by the current search context: a new query /
+        # scope / model / language creates a fresh widget defaulting to
+        # the first match, instead of reusing the previous species'
+        # selection state (transient fiche mixing after search Enter).
+        _sel_key = "reverse_search_selected_sp_" + str(
+            abs(hash((q_clean, scope_opt, selected_model_key, LANG))) % 10**8
+        )
         chosen_label = st.selectbox(
-            "Select Species",
+            tr("search_select"),
             display_options,
-            key="reverse_search_selected_sp",
+            index=0,
+            key=_sel_key,
             label_visibility="collapsed"
         )
-
+        if chosen_label not in label_to_sp:
+            chosen_label = display_options[0]
         selected_sp = label_to_sp[chosen_label]
         ref_url_single = get_reference_photo_url(selected_sp)
         if ref_url_single:
