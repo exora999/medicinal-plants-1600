@@ -39,10 +39,10 @@ ASSISTANT_TEXT = {
 "out_of_scope": "عذراً، أنا **العشاب (L3CHAB)**، مساعد ذكي متخصص حصرياً في عالم النباتات، الأعشاب الطبية، الفلورا المغربية، واستعمالاتها العلمية والتقليدية. يسعدني جداً مساعدتك في أي سؤال حول النباتات!"
     },
     "fr": {
-        "tab_label": "🌿 العشاب",
+        "tab_label": "🌿 L'herboriste",
         "plant_chat_title": "Questions sur cette plante",
         "plant_chat_sub": "Posez une question précise — bienfaits, préparation, toxicité, composés — réponse centrée uniquement sur votre question.",
-        "general_title": "العشاب",
+        "general_title": "L'herboriste",
         "general_sub": "Posez une question précise sur une plante — réponse claire et centrée uniquement sur votre question.",
         "welcome_title": "Bienvenue chez L3CHAB 🌿",
         "welcome_body": "Posez-moi une question sur une plante, je répondrai uniquement à ce que vous demandez. Essayez un exemple ou écrivez votre question :",
@@ -62,15 +62,15 @@ ASSISTANT_TEXT = {
                 "fab_help": "L3CHAB — posez une question sur une plante",
         "close_btn": "✕",
         "general_chat_btn": "💬 Discussion générale",
-        "ask_plant_btn": "🌿 Demander à L3CHAB sur cette plante",
+        "ask_plant_btn": "🌿 Demander à l'herboriste sur cette plante",
         "ask_plant_hint": "Bienfaits, préparation, toxicité, composés… L3CHAB s'ouvrira en bas de l'écran.",
 "out_of_scope": "Désolé, je suis **L3CHAB (العشاب)**, un assistant spécialisé exclusivement dans les plantes, la botanique, la flore marocaine et la phytothérapie. N'hésitez pas à me poser toute question liée au monde végétal !"
     },
     "en": {
-        "tab_label": "🌿 العشاب",
+        "tab_label": "🌿 Herbalist",
         "plant_chat_title": "Ask About This Plant",
         "plant_chat_sub": "Ask one specific question — benefits, preparation, toxicity, compounds — and get an answer focused only on that.",
-        "general_title": "العشاب",
+        "general_title": "Herbalist",
         "general_sub": "Ask a specific question about any plant — a clear answer focused only on what you asked.",
         "welcome_title": "Welcome to L3CHAB 🌿",
         "welcome_body": "Ask me about any plant and I will answer only your question, briefly. Try an example or write your own:",
@@ -90,7 +90,7 @@ ASSISTANT_TEXT = {
                 "fab_help": "L3CHAB — ask about any plant",
         "close_btn": "✕",
         "general_chat_btn": "💬 General chat",
-        "ask_plant_btn": "🌿 Ask L3CHAB about this plant",
+        "ask_plant_btn": "🌿 Ask the Herbalist about this plant",
         "ask_plant_hint": "Benefits, preparation, toxicity, compounds… L3CHAB will open at the bottom of the screen.",
 "out_of_scope": "Sorry, I am **L3CHAB (العشاب)**, an AI assistant specialized exclusively in plants, botany, Moroccan flora, and phytotherapy. I would be happy to help with any plant-related question!"
     }
@@ -342,7 +342,9 @@ def _ambiguous_stem_matches(query: str, species_df) -> list:
     if not stems:
         return []
     # A longer compound (السنط الصفصافي) already resolves uniquely.
-    if any(_normalize_name(k) in _normalize_name(query) for k in _CURATED_NAME_MAPPINGS):
+    _qnorm = _normalize_name(query)
+    _qbare = re.sub(r"(?<=\s)[وبلف](?=ال)", "", " " + _qnorm + " ")
+    if any(_normalize_name(k) in _qnorm or _normalize_name(k) in _qbare for k in _CURATED_NAME_MAPPINGS):
         return []
     found, seen = [], set()
     # Curated documented species first.
@@ -378,9 +380,13 @@ def _find_db_name_mappings(query: str, species_df, aliases_map: dict = None) -> 
     q = " " + _normalize_name(query) + " "
     if not q.strip():
         return []
+    # Arabic proclitics attach to the next word: "والسنط الصفصافي" must
+    # still match the curated/DB name "السنط الصفصافي" (live phrasing
+    # "كيفاش نفرق بين الزيتون والسنط الصفصافي" missed the mapping).
+    q_bare = re.sub(r"(?<=\s)[وبلف](?=ال)", "", q)
     candidates = []  # (matched_len, display_name, sci, row)
     for _cname, _csci in _CURATED_NAME_MAPPINGS.items():
-        if f" {_normalize_name(_cname)} " in q:
+        if f" {_normalize_name(_cname)} " in q or f" {_normalize_name(_cname)} " in q_bare:
             _row = {}
             if species_df is not None and "scientific_name" in getattr(species_df, "columns", []):
                 _sub = species_df[species_df["scientific_name"].str.lower() == _csci.lower()]
@@ -402,7 +408,7 @@ def _find_db_name_mappings(query: str, species_df, aliases_map: dict = None) -> 
                     if len(part) < 3:
                         continue
                     for variant in _name_variants(part):
-                        if f" {variant} " in q:
+                        if f" {variant} " in q or f" {variant} " in q_bare:
                             candidates.append((len(variant), variant, sci, row.to_dict()))
                             break
     # Alias dictionary (Darija tokens -> species), full binomials only:
@@ -412,7 +418,7 @@ def _find_db_name_mappings(query: str, species_df, aliases_map: dict = None) -> 
             continue
         sci_disp = str(sci_key).strip().title()
         for token in _normalize_name(alias_str).split():
-            if len(token) >= 3 and f" {token} " in q:
+            if len(token) >= 3 and (f" {token} " in q or f" {token} " in q_bare):
                 row = {}
                 if species_df is not None and "scientific_name" in getattr(species_df, "columns", []):
                     sub = species_df[species_df["scientific_name"].str.lower() == str(sci_key).lower()]
@@ -493,6 +499,13 @@ def _apply_morphology_guards(reply: str, context_text: str) -> str:
     if "olea europaea" in ctx or "الزيتون" in ctx:
         reply = reply.replace("متناوبة", "متقابلة").replace("متناوبه", "متقابلة")
         reply = reply.replace("alternate leaves", "opposite leaves").replace("feuilles alternes", "feuilles opposées")
+    # Garbled Arabic + stray internal mapping lines + toxicity exaggeration
+    reply = reply.replace("الفُمّية", "الفموية").replace("الفمية", "الفموية")
+    import re as _re
+    reply = _re.sub(r"(?im)^\s*(?:db name mapping[^\n]*|acacia\s*=\s*[^\n]+|السنط\s*=\s*[^\n]+)\n?", "", reply).strip()
+    if "olea europaea" in ctx or "الزيتون" in ctx:
+        for _ex in ("سم قاتل", "قاتلة", "قاتل", "lethal", "deadly", "mortelle", "mortel"):
+            reply = reply.replace(_ex, "ورد بشأنها تحذير موثق" if _ex not in ("lethal","deadly","mortelle","mortel") else "subject to a documented warning")
     return reply
 
 def _retrieve_relevant_db_context(query: str, species_df: pd.DataFrame, species_lookup: dict, aliases_map: dict, fixed_species: str = "", intents: list = None) -> str:
@@ -650,6 +663,10 @@ def _build_system_prompt(lang: str, db_context: str, fixed_species: str = "", in
         "- Always finish your last sentence completely; never stop mid-sentence. Prefer a shorter complete answer over a longer truncated one.\n"
         "- NEVER include URLs or source links unless they appear verbatim in the verified database records below.\n"
         "- Safety: add ONE brief safety sentence ONLY when the asked topic involves eating/drinking/medicinal use AND a real risk exists. Otherwise no disclaimer.\n"
+        "- TOXICITY PROPORTIONALITY (CRITICAL): never exaggerate. For common food plants (e.g. olive Olea europaea, whose fruit/oil are foods) do NOT call the plant lethal/deadly/قاتلة unless the database record explicitly says so; report only the documented warning with its context (part, preparation, dose) and note normal food use. Match wording strength to evidence: 'ورد تحذير' is not 'سم قاتل'.\n"
+        "- Write clean Arabic: no garbled/diacritic-mangled words (never write الفُمّية or similar); prefer simple clear terms (الفم، الاستعمال الفموي).\n"
+        "- Never echo internal mapping lines (e.g. 'acacia = Acacia saligna' or 'DB NAME MAPPING') in the answer; use the names naturally in sentences.\n"
+        "- DISTRIBUTION CLAIMS: where a plant grows / its range is general knowledge unless present in the records; label such claims with the general-information label and avoid absolute range statements.\n"
         "- DATABASE FIRST, GENERAL KNOWLEDGE SECOND (CRITICAL): verified local database records below always win. If the asked detail is present there, answer from it exactly. If it is NOT in the database, you MAY answer from your general botanical knowledge, but you MUST clearly label that part as general information not from the project database, using exactly this label in the answer language: Arabic 'هذه معلومة عامة ليست من قاعدة بيانات المشروع', French 'Ceci est une information générale, elle ne provient pas de la base de données du projet', English 'This is general information, not from the project database'. Never present general knowledge as documented fiche / national-study data. Never invent numbers, citation counts, dosages, ratings or links: if you do not know a precise figure, say so instead of inventing it.\n"
         f"- Language requirement: {lang_instruction}\n\n"
         "SCIENTIFIC-NAME GROUNDING (CRITICAL):\n"
@@ -952,6 +969,12 @@ def _generate_assistant_reply(
         for _m in _mappings_now:
             if _m["sci"].lower() != _fixed_low and _m["sci"].lower() not in reply.lower():
                 reply = f"{_m['name']} = {_m['sci']}.\n\n{reply}"
+    if "distribution" in intents and reply:
+        _dlbl = {"ar": "ملاحظة: معلومات الانتشار التالية معلومة عامة ليست من قاعدة بيانات المشروع ما لم تكن موثقة في البطاقة.",
+                 "fr": "Note : les informations de répartition ci-dessous sont une information générale, elle ne provient pas de la base de données du projet sauf mention documentée.",
+                 "en": "Note: the distribution information below is general information, not from the project database unless documented in the sheet."}.get(lang, "")
+        if _dlbl and _dlbl not in reply and "ليست من قاعدة بيانات المشروع" not in reply:
+            reply = f"{_dlbl}\n\n{reply}"
     if comparison_general and reply:
         _labels = _MORPHOLOGY_GENERAL_LABEL if morphology_comparison else _GENERAL_KNOWLEDGE_LABEL
         label = _labels.get(lang, _labels["en"])
@@ -959,9 +982,10 @@ def _generate_assistant_reply(
             reply = f"{label}\n\n{reply}"
     return reply
 
-def _flora_chat_style(theme: str = "dark"):
+def _flora_chat_style(theme: str = "dark", lang: str = "ar"):
     # Unified botanical palette shared with the app redesign:
     # deep green + emerald + warm sand. Streamlit CSS only, no assets.
+    _fab_label = {"ar": "العشاب", "fr": "L'herboriste", "en": "Herbalist"}.get(lang, "Herbalist")
     st.markdown("""<style>
     :root {
       --flora-deep:#063f2e; --flora-pine:#0a5c40; --flora-emerald:#0e9f6e;
@@ -1117,7 +1141,7 @@ def _flora_chat_style(theme: str = "dark"):
       box-shadow:0 18px 38px rgba(3,32,23,.6), 0 0 0 9px rgba(14,159,110,.24)!important;}
     .st-key-l3chab_fab button:active {transform:scale(.97);}
     .st-key-l3chab_fab button:focus-visible {outline:3px solid var(--flora-mint)!important;outline-offset:3px;}
-    .st-key-l3chab_fab::after {content:"العشاب";position:absolute;right:50%;bottom:-20px;
+    .st-key-l3chab_fab::after {content:"__FAB_LABEL__";position:absolute;right:50%;bottom:-20px;
       transform:translateX(50%);background:rgba(6,63,46,.92);color:var(--flora-sand-soft);
       border:1px solid rgba(232,220,195,.5);border-radius:999px;padding:1px 10px;
       font-size:.72rem;font-weight:800;white-space:nowrap;pointer-events:none;
@@ -1245,6 +1269,7 @@ def _flora_chat_style(theme: str = "dark"):
       border-color:rgba(11,110,79,.45)!important;}
     .l3chab-cta .l3chab-cta-hint {color:#23483a!important;}
     </style>""", unsafe_allow_html=True)
+    st.markdown(f'<style>.st-key-l3chab_fab::after {{content:"{_fab_label}"!important;}}</style>', unsafe_allow_html=True)
 
 
 
@@ -1257,7 +1282,7 @@ def _flora_header(lang: str, page_dir: str, title_key: str, sub_key: str, specie
         f'<span style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;'
         f'border-radius:50%;background:linear-gradient(135deg,#10b981,#065f46);font-size:1.15rem;'
         f'box-shadow:0 4px 12px rgba(6,63,46,.45);">🌿</span>'
-        f'<span style="font-size:1.15rem;font-weight:800;color:var(--l3chab-name,#ffffff);">العشاب</span>'
+        f'<span style="font-size:1.15rem;font-weight:800;color:var(--l3chab-name,#ffffff);">{html.escape(_t(lang, "general_title"))}</span>'
         f'{species_html}</div>',
         unsafe_allow_html=True,
     )
@@ -1391,7 +1416,7 @@ def render_floating_assistant(
     pre-loaded with that species (plant quick prompts + fixed context);
     otherwise it is the general botanical chat.
     """
-    _flora_chat_style(theme=theme)
+    _flora_chat_style(theme=theme, lang=lang)
     if "l3chab_open" not in st.session_state:
         st.session_state["l3chab_open"] = False
     if "l3chab_fixed_species" not in st.session_state:
