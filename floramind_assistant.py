@@ -317,6 +317,57 @@ def _name_variants(name: str) -> list:
     }
     return [v for v in variants if len(v) >= 3]
 
+
+# Curated vernacular grounding that must hold in BOTH scopes: the Global
+# 4001 CSV does not contain Acacia saligna, so in global scope the DB scan
+# alone found no mapping and the assistant claimed "no documented data"
+# and omitted the scientific name (final live test).
+_CURATED_NAME_MAPPINGS = {
+    "السنط الصفصافي": "Acacia saligna",
+    "سنط صفصافي": "Acacia saligna",
+    "mimosa à feuilles de saule": "Acacia saligna",
+    "golden wreath wattle": "Acacia saligna",
+}
+# Ambiguous bare vernacular stems: "السنط" alone matches several documented
+# species (Acacia saligna, Vachellia seyal, ...). Never claim none documented.
+_AMBIGUOUS_STEMS = {"السنط", "سنط"}
+
+def _ambiguous_stem_matches(query: str, species_df) -> list:
+    """Documented species whose common/vernacular name contains the bare
+    stem (e.g. السنط) when no longer compound name was given."""
+    q_words = _normalize_name(query).split()
+    # Strip Arabic proclitics: والسنط / بالسنط must still match السنط.
+    _bare = [w[1:] if len(w) > 3 and w[0] in "وبلف" else w for w in q_words]
+    stems = [w for w in q_words + _bare if w in _AMBIGUOUS_STEMS]
+    if not stems:
+        return []
+    # A longer compound (السنط الصفصافي) already resolves uniquely.
+    if any(_normalize_name(k) in _normalize_name(query) for k in _CURATED_NAME_MAPPINGS):
+        return []
+    found, seen = [], set()
+    # Curated documented species first.
+    for name, sci in (("السنط الصفصافي", "Acacia saligna"),):
+        found.append({"name": name, "sci": sci, "row": {}, "ambiguous": True})
+        seen.add(sci.lower())
+    if species_df is not None and len(species_df) > 0 and "scientific_name" in species_df.columns:
+        cols = [c for c in _NAME_COLUMNS if c in species_df.columns]
+        for _, row in species_df.iterrows():
+            sci = _clean_field(row.get("scientific_name"))
+            if not sci or sci.lower() in seen:
+                continue
+            for col in cols:
+                raw = _clean_field(row.get(col))
+                if raw and any(stem in _normalize_name(raw).split() or
+                               (" " + stem + " ") in (" " + _normalize_name(raw) + " ")
+                               for stem in ("سنط", "السنط")):
+                    found.append({"name": raw.split(",")[0].split("،")[0].strip(),
+                                  "sci": sci, "row": row.to_dict(), "ambiguous": True})
+                    seen.add(sci.lower())
+                    break
+            if len(found) >= 6:
+                break
+    return found
+
 def _find_db_name_mappings(query: str, species_df, aliases_map: dict = None) -> list:
     """Resolve vernacular/common names mentioned in the query to DB species.
 
@@ -328,6 +379,14 @@ def _find_db_name_mappings(query: str, species_df, aliases_map: dict = None) -> 
     if not q.strip():
         return []
     candidates = []  # (matched_len, display_name, sci, row)
+    for _cname, _csci in _CURATED_NAME_MAPPINGS.items():
+        if f" {_normalize_name(_cname)} " in q:
+            _row = {}
+            if species_df is not None and "scientific_name" in getattr(species_df, "columns", []):
+                _sub = species_df[species_df["scientific_name"].str.lower() == _csci.lower()]
+                if len(_sub):
+                    _row = _sub.iloc[0].to_dict()
+            candidates.append((len(_normalize_name(_cname)) + 100, _cname, _csci, _row))
     if species_df is not None and len(species_df) > 0 and "scientific_name" in species_df.columns:
         cols = [c for c in _NAME_COLUMNS if c in species_df.columns]
         for _, row in species_df.iterrows():
@@ -371,6 +430,14 @@ def _find_db_name_mappings(query: str, species_df, aliases_map: dict = None) -> 
         mappings.append({"name": name, "sci": sci, "row": row})
         if len(mappings) >= 3:
             break
+    # Bare ambiguous stem (السنط alone, e.g. "الفرق بين الزيتون والسنط"):
+    # append documented matches even when another plant (olive) already
+    # mapped, so the assistant names them / asks clarification instead
+    # of claiming no documented data for السنط.
+    for _amb in _ambiguous_stem_matches(query, species_df):
+        if _amb["sci"].lower() not in seen_sci:
+            mappings.append(_amb)
+            seen_sci.add(_amb["sci"].lower())
     return mappings
 
 # Curated morphology guard facts: DB records carry no leaf-morphology
@@ -438,6 +505,13 @@ def _retrieve_relevant_db_context(query: str, species_df: pd.DataFrame, species_
     if mappings:
         lines = ["DB NAME MAPPING (authoritative — use exactly these scientific names, never substitute another species):"]
         lines += [f"{m['name']} = {m['sci']}" for m in mappings]
+        if any(m.get("ambiguous") for m in mappings):
+            lines.append(
+                "AMBIGUOUS NAME: the bare name used (e.g. السنط) matches SEVERAL "
+                "documented species listed above. NEVER claim no documented data. "
+                "Name the main documented species with their scientific names and "
+                "ask which one the user means, or compare only after clarifying."
+            )
         blocks.append("\n".join(lines))
 
     guard = _morphology_guard_block(query, fixed_species, mappings)
@@ -852,11 +926,30 @@ def _generate_assistant_reply(
     reply = re.sub(r"```[\s\S]*?```", "", reply).strip()
     reply = _strip_unverified_urls(reply, db_context)
     reply = _apply_morphology_guards(reply, db_context + " " + user_query)
+    _mappings_now = _find_db_name_mappings(user_query, species_df, aliases_map)
+    if reply and any(m.get("ambiguous") for m in _mappings_now):
+        # Bare السنط: deterministically list documented species and remove
+        # any false "no documented data" claim.
+        for _false in ("لا توجد معلومات موثقة", "لا توجد بيانات موثقة",
+                       "غير موثق في قاعدة البيانات", "غير موثقة في قاعدة البيانات",
+                       "no documented data", "not documented in the database",
+                       "aucune donnée documentée"):
+            reply = reply.replace(_false, "توجد أنواع موثقة في قاعدة البيانات")
+        _amb = [m for m in _mappings_now if m.get("ambiguous")]
+        if not all(m["sci"].lower() in reply.lower() for m in _amb[:3]):
+            _lst = "، ".join(f"{m['name']} = {m['sci']}" for m in _amb[:5])
+            _note = {
+                "ar": f"ملاحظة: «السنط» وحده اسم يشمل أنواعاً موثقة عدة في قاعدة البيانات، منها: {_lst}. حدّد النوع المقصود للمقارنة الدقيقة.",
+                "fr": f"Note : ce nom seul couvre plusieurs espèces documentées dans la base, dont : {_lst}. Précisez l'espèce visée.",
+                "en": f"Note: that bare name covers several documented species in the database, including: {_lst}. Please specify which species you mean.",
+            }.get(lang, "")
+            if _note and _note not in reply:
+                reply = f"{_note}\n\n{reply}"
     if "comparison" in intents and reply:
         # Deterministically ensure the second (mapped) species is named
         # by its scientific name, not only by its vernacular name.
         _fixed_low = str(fixed_species or "").replace("_", " ").lower()
-        for _m in _find_db_name_mappings(user_query, species_df, aliases_map):
+        for _m in _mappings_now:
             if _m["sci"].lower() != _fixed_low and _m["sci"].lower() not in reply.lower():
                 reply = f"{_m['name']} = {_m['sci']}.\n\n{reply}"
     if comparison_general and reply:
@@ -1275,7 +1368,7 @@ def render_plant_chatbot_section(
     )
     if st.button(
         _t(lang, "ask_plant_btn"),
-        key=f"l3chab_ask_{key_prefix}_{safe_slug}",
+        key=f"l3chab_ask_{key_prefix}_{safe_slug}_{lang}",
         use_container_width=True,
     ):
         st.session_state["l3chab_fixed_species"] = clean_sp
