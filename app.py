@@ -1104,6 +1104,14 @@ with top_right:
     )
 
 LANG = LANGUAGES[language_label]
+if st.session_state.get("_prev_lang") not in (None, LANG):
+    # Both mode panels stay mounted (inactive hidden by CSS); a language
+    # switch could leave PFAF/export/ask-button labels in the previous
+    # language in the hidden panel. One extra rerun flushes stale deltas
+    # so every label recomputes from the current LANG.
+    st.session_state["_prev_lang"] = LANG
+    st.rerun()
+st.session_state["_prev_lang"] = LANG
 
 if st.session_state.get("ui_theme") == "light":
     st.markdown("""<style>
@@ -1324,16 +1332,26 @@ def _google_translate_chunk(chunk: str, target: str) -> str:
     parts = [seg[0] for seg in payload[0] if seg and seg[0]]
     return "".join(parts).strip()
 
-@st.cache_data(ttl=86400, show_spinner=False)
+_TRANSLATE_CACHE = {}
+
 def translate_botanical_text(value, target):
+    # Manual cache storing ONLY successes: st.cache_data also cached the
+    # English fallback when Google Translate failed, so PFAF properties
+    # stayed English in the Arabic fiche for 24h (final live test).
     if value is None:
         return value
     original = str(value).strip()
     if not original or original in ("—", "nan", "None") or target == "en":
         return original
+    _key = (original, target)
+    if _key in _TRANSLATE_CACHE:
+        return _TRANSLATE_CACHE[_key]
     try:
         chunks = _split_text_chunks(original, max_len=1300)
-        return "\n".join(_google_translate_chunk(c, target) for c in chunks)
+        out = "\n".join(_google_translate_chunk(c, target) for c in chunks)
+        if out and out != original:
+            _TRANSLATE_CACHE[_key] = out
+        return out or original
     except Exception:
         return original
 
@@ -1557,17 +1575,33 @@ else:
 @st.cache_resource(show_spinner=False)
 def _load_fiche_lookups():
     base_dir = Path(__file__).resolve().parent
-    lookups = {}
+    lookups, dfs = {}, {}
     for key, fname in (("morocco", "species_info_morocco_750.csv"),
                        ("global", "species_info_4001.csv")):
         try:
             _df, _lookup = prepare_species_dataframe(resolve_asset_file(base_dir, fname))
             lookups[key] = _lookup
+            dfs[key] = _df
         except Exception:
             lookups[key] = {}
-    return lookups["morocco"], lookups["global"]
+            dfs[key] = None
+    # Assistant must see BOTH databases in either scope: in Global scope
+    # Acacia saligna (Moroccan 750 only) was absent, so العشاب claimed no
+    # documented data for السنط الصفصافي; in Moroccan scope Vachellia
+    # seyal etc. (Global only) were absent.
+    _frames = [d for d in (dfs.get("morocco"), dfs.get("global")) if d is not None and len(d)]
+    if _frames:
+        _merged = pd.concat(_frames, ignore_index=True, sort=False)
+        _merged = _merged.drop_duplicates(subset=["scientific_name"], keep="first").copy()
+        if "_search_blob" not in _merged.columns:
+            _merged["_search_blob"] = ""
+        _merged["_search_blob"] = _merged["_search_blob"].fillna("")
+    else:
+        _merged = None
+    return lookups["morocco"], lookups["global"], _merged
 
-MOROCCO_FICHE_LOOKUP, GLOBAL_FICHE_LOOKUP = _load_fiche_lookups()
+MOROCCO_FICHE_LOOKUP, GLOBAL_FICHE_LOOKUP, ASSISTANT_SPECIES_DF = _load_fiche_lookups()
+ASSISTANT_LOOKUP = {**GLOBAL_FICHE_LOOKUP, **MOROCCO_FICHE_LOOKUP}
 
 def _fiche_val_empty(v) -> bool:
     if v is None or (isinstance(v, float) and np.isnan(v)):
@@ -5527,7 +5561,7 @@ def build_exportable_plant_card(
 
     props_raw = clean_val(info.get("therapeutic_use_morocco"), "") or _clean_props_text(
         info.get("Medicinal Properties") or info.get("medicinal_uses")) or "—"
-    props_txt = _dedupe_props_display(translate_botanical_text(_truncate_text(props_raw, 900), lang))
+    props_txt = _dedupe_props_display(_tr_pfaf_properties(_truncate_text(props_raw, 900), lang))
 
     desc_native = clean_val(info.get(f"description_{lang}"), "") if lang in ("ar", "fr") else ""
     desc_en = clean_val(info.get("description"), "")
@@ -5861,6 +5895,152 @@ def _tr_ethno_value(val):
             out.append(part)
     return "".join(out).strip()
 
+
+_PFAF_PROP_TR = {
+    "antidiarrhoeal": {"ar": "مضاد للإسهال", "fr": "antidiarrhéique"},
+    "antidiarrheal": {"ar": "مضاد للإسهال", "fr": "antidiarrhéique"},
+    "dysentery": {"ar": "الزحار", "fr": "dysenterie"},
+    "astringent": {"ar": "قابض", "fr": "astringent"},
+    "antibacterial": {"ar": "مضاد للبكتيريا", "fr": "antibactérien"},
+    "cancer": {"ar": "السرطان", "fr": "cancer"},
+    "anodyne": {"ar": "مسكن للألم", "fr": "anodyn"},
+    "febrifuge": {"ar": "خافض للحرارة", "fr": "fébrifuge"},
+    "demulcent": {"ar": "ملطف", "fr": "émollient"},
+    "nutritive": {"ar": "مغذٍّ", "fr": "nutritif"},
+    "diuretic": {"ar": "مدر للبول", "fr": "diurétique"},
+    "ophthalmic": {"ar": "للعين", "fr": "ophtalmique"},
+    "antidote": {"ar": "ترياق", "fr": "antidote"},
+    "vitamin c": {"ar": "فيتامين ج", "fr": "vitamine C"},
+    "antiinflammatory": {"ar": "مضاد للالتهاب", "fr": "anti-inflammatoire"},
+    "anti-inflammatory": {"ar": "مضاد للالتهاب", "fr": "anti-inflammatoire"},
+    "antiseptic": {"ar": "مطهر", "fr": "antiseptique"},
+    "antitumor": {"ar": "مضاد للأورام", "fr": "antitumoral"},
+    "aromatic": {"ar": "عطري", "fr": "aromatique"},
+    "cytostatic": {"ar": "مثبط لنمو الخلايا", "fr": "cytostatique"},
+    "digestive": {"ar": "هاضم", "fr": "digestif"},
+    "disinfectant": {"ar": "معقم", "fr": "désinfectant"},
+    "eczema": {"ar": "الإكزيما", "fr": "eczéma"},
+    "expectorant": {"ar": "طارد للبلغم", "fr": "expectorant"},
+    "kidney": {"ar": "الكلى", "fr": "reins"},
+    "laxative": {"ar": "ملين", "fr": "laxatif"},
+    "skin": {"ar": "الجلد", "fr": "peau"},
+    "stimulant": {"ar": "منشط", "fr": "stimulant"},
+    "urinary": {"ar": "المسالك البولية", "fr": "urinaire"},
+    "vermifuge": {"ar": "طارد للديدان", "fr": "vermifuge"},
+    "stomachic": {"ar": "مقوٍّ للمعدة", "fr": "stomachique"},
+    "anthelmintic": {"ar": "مضاد للديدان", "fr": "anthelminthique"},
+    "antibilious": {"ar": "مضاد للصفراء", "fr": "antibilieux"},
+    "bitter": {"ar": "مر", "fr": "amer"},
+    "cholagogue": {"ar": "مدر للصفراء", "fr": "cholagogue"},
+    "emmenagogue": {"ar": "مدر للطمث", "fr": "emménagogue"},
+    "refrigerant": {"ar": "مبرد", "fr": "réfrigérant"},
+    "tonic": {"ar": "مقوٍّ", "fr": "tonique"},
+    "antispasmodic": {"ar": "مضاد للتشنج", "fr": "antispasmodique"},
+    "carminative": {"ar": "طارد للغازات", "fr": "carminatif"},
+    "hypnotic": {"ar": "منوم", "fr": "hypnotique"},
+    "nervine": {"ar": "مهدئ للأعصاب", "fr": "nervin"},
+    "sedative": {"ar": "مهدئ", "fr": "sédatif"},
+    "cardiotonic": {"ar": "مقوٍّ للقلب", "fr": "cardiotonique"},
+    "hypotensive": {"ar": "خافض لضغط الدم", "fr": "hypotenseur"},
+    "alterative": {"ar": "منقٍّ", "fr": "altératif"},
+    "anaesthetic": {"ar": "مخدر", "fr": "anesthésique"},
+    "anesthetic": {"ar": "مخدر", "fr": "anesthésique"},
+    "antiarthritic": {"ar": "مضاد لالتهاب المفاصل", "fr": "antiarthritique"},
+    "deobstruent": {"ar": "مزيل للانسداد", "fr": "désobstruant"},
+    "diaphoretic": {"ar": "معرق", "fr": "diaphorétique"},
+    "antirheumatic": {"ar": "مضاد للروماتيزم", "fr": "antirhumatismal"},
+    "antiscorbutic": {"ar": "مضاد للإسقربوط", "fr": "antiscorbutique"},
+    "appetizer": {"ar": "فاتح للشهية", "fr": "apéritif"},
+    "aphrodisiac": {"ar": "منشط جنسي", "fr": "aphrodisiaque"},
+    "tb": {"ar": "السل", "fr": "tuberculose"},
+    "antihaemorrhoidal": {"ar": "مضاد للبواسير", "fr": "antihémorroïdaire"},
+    "antihemorrhoidal": {"ar": "مضاد للبواسير", "fr": "antihémorroïdaire"},
+    "irritant": {"ar": "مهيج", "fr": "irritant"},
+    "rubefacient": {"ar": "محمر للجلد", "fr": "rubéfiant"},
+    "sialagogue": {"ar": "مدر للعاب", "fr": "sialagogue"},
+    "antitussive": {"ar": "مضاد للسعال", "fr": "antitussif"},
+    "antifungal": {"ar": "مضاد للفطريات", "fr": "antifongique"},
+    "antiviral": {"ar": "مضاد للفيروسات", "fr": "antiviral"},
+    "hypoglycaemic": {"ar": "خافض لسكر الدم", "fr": "hypoglycémiant"},
+    "hypoglycemic": {"ar": "خافض لسكر الدم", "fr": "hypoglycémiant"},
+    "vasodilator": {"ar": "موسع للأوعية", "fr": "vasodilatateur"},
+    "analgesic": {"ar": "مسكن", "fr": "analgésique"},
+    "antiasthmatic": {"ar": "مضاد للربو", "fr": "antiasthmatique"},
+    "cathartic": {"ar": "مسهل قوي", "fr": "cathartique"},
+    "emetic": {"ar": "مقيئ", "fr": "émétique"},
+    "emollient": {"ar": "ملين للجلد", "fr": "émollient"},
+    "hepatic": {"ar": "للكبد", "fr": "hépatique"},
+    "styptic": {"ar": "قاطع للنزيف", "fr": "styptique"},
+    "salve": {"ar": "مرهم", "fr": "pommade"},
+    "vulnerary": {"ar": "ملئم للجروح", "fr": "vulnéraire"},
+    "mouthwash": {"ar": "غسول للفم", "fr": "bain de bouche"},
+    "antipyretic": {"ar": "خافض للحرارة", "fr": "antipyrétique"},
+    "antacid": {"ar": "مضاد للحموضة", "fr": "antiacide"},
+    "antioxidant": {"ar": "مضاد للأكسدة", "fr": "antioxydant"},
+    "purgative": {"ar": "مسهل", "fr": "purgatif"},
+    "poultice": {"ar": "كمادة", "fr": "cataplasme"},
+    "parasiticide": {"ar": "مبيد للطفيليات", "fr": "parasiticide"},
+    "resolvent": {"ar": "محلل", "fr": "résolutif"},
+    "miscellany": {"ar": "استعمالات متنوعة", "fr": "usages divers"},
+    "stings": {"ar": "اللسعات", "fr": "piqûres"},
+    "vd": {"ar": "الأمراض التناسلية", "fr": "maladies vénériennes"},
+    "anticonvulsant": {"ar": "مضاد للتشنجات", "fr": "anticonvulsivant"},
+    "galactogogue": {"ar": "مدر للحليب", "fr": "galactogogue"},
+    "haemostatic": {"ar": "مرقئ", "fr": "hémostatique"},
+    "hemostatic": {"ar": "مرقئ", "fr": "hémostatique"},
+    "pectoral": {"ar": "للصدر", "fr": "pectoral"},
+    "antimalarial": {"ar": "مضاد للملاريا", "fr": "antipaludique"},
+    "malaria": {"ar": "الملاريا", "fr": "paludisme"},
+    "diabetes": {"ar": "السكري", "fr": "diabète"},
+    "hypertension": {"ar": "ارتفاع ضغط الدم", "fr": "hypertension"},
+    "constipation": {"ar": "الإمساك", "fr": "constipation"},
+    "diarrhoea": {"ar": "الإسهال", "fr": "diarrhée"},
+    "diarrhea": {"ar": "الإسهال", "fr": "diarrhée"},
+    "cough": {"ar": "السعال", "fr": "toux"},
+    "fever": {"ar": "الحمى", "fr": "fièvre"},
+    "wounds": {"ar": "الجروح", "fr": "plaies"},
+    "burns": {"ar": "الحروق", "fr": "brûlures"},
+    "ulcer": {"ar": "القرحة", "fr": "ulcère"},
+    "asthma": {"ar": "الربو", "fr": "asthme"},
+    "bronchitis": {"ar": "التهاب الشعب الهوائية", "fr": "bronchite"},
+    "rheumatism": {"ar": "الروماتيزم", "fr": "rhumatisme"},
+    "arthritis": {"ar": "التهاب المفاصل", "fr": "arthrite"},
+    "insomnia": {"ar": "الأرق", "fr": "insomnie"},
+    "headache": {"ar": "الصداع", "fr": "maux de tête"},
+    "toothache": {"ar": "ألم الأسنان", "fr": "mal de dents"},
+    "sore throat": {"ar": "التهاب الحلق", "fr": "mal de gorge"},
+}
+
+def _tr_pfaf_properties(text, lang):
+    """Translate PFAF medicinal-property tokens via mapping first (Google
+    Translate failures left them English in the Arabic fiche); unknown
+    tokens go through translate_botanical_text, known ones never depend
+    on the network."""
+    raw = str(text or "").strip()
+    if not raw or raw == "—" or lang == "en":
+        return raw
+    tokens = [t.strip(" .-") for t in re.split(r"[,;،•·|]+", raw) if t.strip(" .-")]
+    if not tokens:
+        return raw
+    out, unknown_idx = [], []
+    for i, tok in enumerate(tokens):
+        m = _PFAF_PROP_TR.get(tok.lower()) or _ETHNO_VALUE_TR.get(tok.lower())
+        if m and m.get(lang):
+            out.append(m[lang])
+        else:
+            out.append(tok)
+            unknown_idx.append(i)
+    if unknown_idx:
+        joined = "; ".join(tokens[i] for i in unknown_idx)
+        translated = translate_botanical_text(joined, lang)
+        if translated and translated != joined:
+            parts = [t.strip() for t in re.split(r"[;؛]+", translated) if t.strip()]
+            if len(parts) == len(unknown_idx):
+                for i, part in zip(unknown_idx, parts):
+                    out[i] = part
+    sep = "، " if lang == "ar" else ", "
+    return sep.join(out)
+
 def _fmt_count(val):
     txt = clean_val(val, "")
     try:
@@ -6043,7 +6223,7 @@ def render_full_botanical_profile(
     default_range = "—"
     raw_range = clean_val(info.get("native_range"), "") or clean_val(info.get("Native Range"), "") or default_range
     range_val = _truncate_text(translate_botanical_text(_clean_range_text(raw_range), LANG), 1000)
-    props_val = _dedupe_props_display(translate_botanical_text(_clean_props_text(info.get("Medicinal Properties") or info.get("medicinal_uses")) or "—", LANG))
+    props_val = _dedupe_props_display(_tr_pfaf_properties(_clean_props_text(info.get("Medicinal Properties") or info.get("medicinal_uses")) or "—", LANG))
 
     p_c1, p_c2 = st.columns(2, gap="medium")
     with p_c1:
@@ -6162,7 +6342,7 @@ def render_full_botanical_profile(
             data=png_bytes,
             file_name=f"{safe_slug}_card.png",
             mime="image/png",
-            key=f"dl_png_{key_prefix}_{safe_slug}",
+            key=f"dl_png_{key_prefix}_{safe_slug}_{LANG}",
             use_container_width=True,
         )
     with ex2:
@@ -6171,7 +6351,7 @@ def render_full_botanical_profile(
             data=pdf_bytes,
             file_name=f"{safe_slug}_card.pdf",
             mime="application/pdf",
-            key=f"dl_pdf_{key_prefix}_{safe_slug}",
+            key=f"dl_pdf_{key_prefix}_{safe_slug}_{LANG}",
             use_container_width=True,
         )
 
@@ -6179,8 +6359,8 @@ def render_full_botanical_profile(
         species_raw=best_sp_raw,
         lang=LANG,
         page_dir=page_dir,
-        species_df=species_df,
-        species_lookup={**species_lookup, best_sp: info, best_sp_raw: info},
+        species_df=ASSISTANT_SPECIES_DF if ASSISTANT_SPECIES_DF is not None else species_df,
+        species_lookup={**ASSISTANT_LOOKUP, **species_lookup, best_sp: info, best_sp_raw: info},
         aliases_map=ARABIC_MOROCCAN_ALIASES,
         key_prefix=key_prefix,
     )
@@ -6690,22 +6870,28 @@ with st.container(key="mode_search_panel"):
     sc1, sc2 = st.columns([2.4, 1.0], gap="medium")
     with sc1:
         search_query = st.text_input(
-            "Search",
+            {"ar": "البحث", "fr": "Recherche", "en": "Search"}.get(LANG, "Search"),
             placeholder=tr("search_placeholder"),
             key="reverse_search_query",
             label_visibility="collapsed"
         )
     with sc2:
+        # Stable values + translated format_func: storing the translated
+        # label itself left the previous language's scope after a switch.
+        _scope_labels = {"all": all_scope_label, "morocco": tr("filter_morocco")}
+        if st.session_state.get("reverse_search_scope") not in _scope_labels:
+            st.session_state["reverse_search_scope"] = "all"
         scope_opt = st.selectbox(
-            "Scope",
-            [all_scope_label, tr("filter_morocco")],
-            index=0,
+            {"ar": "النطاق", "fr": "Portée", "en": "Scope"}.get(LANG, "Scope"),
+            list(_scope_labels.keys()),
+            index=list(_scope_labels.keys()).index(st.session_state["reverse_search_scope"]),
+            format_func=lambda k: _scope_labels[k],
             key="reverse_search_scope",
             label_visibility="collapsed"
         )
 
     filtered_df = species_df.copy()
-    if scope_opt == tr("filter_morocco"):
+    if scope_opt == "morocco":
         m_mask = pd.Series(False, index=filtered_df.index)
         if "documented_in_morocco_sahara" in filtered_df.columns:
             m_mask = m_mask | filtered_df["documented_in_morocco_sahara"].apply(is_truthy)
@@ -6799,8 +6985,8 @@ with st.container(key="mode_search_panel"):
 render_floating_assistant(
     lang=LANG,
     page_dir=page_dir,
-    species_df=species_df,
-    species_lookup=species_lookup,
+    species_df=ASSISTANT_SPECIES_DF if ASSISTANT_SPECIES_DF is not None else species_df,
+    species_lookup={**ASSISTANT_LOOKUP, **species_lookup},
     aliases_map=ARABIC_MOROCCAN_ALIASES,
     theme=st.session_state.get("ui_theme", "dark"),
 )
