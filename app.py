@@ -63,6 +63,12 @@ TEXT = {
         "mode_photo": "📸 Identify by Photo (AI)",
         "mode_search": "🔎 Search by Name or Use",
         "search_header": "🔎 Smart Botanical & Moroccan Vernacular Search",
+        "search_header_global": "🔎 Smart Botanical Search by Scientific or Common Name",
+        "mode_photo_title": "Identify by Photo",
+        "mode_photo_sub": "Using artificial intelligence",
+        "mode_search_title": "Search by Name",
+        "mode_search_sub": "Moroccan or scientific name",
+        "upload_btn": "Upload",
         "search_placeholder": "Type Moroccan Darija name (e.g., أزير, فليو, الشيبة, أركان), scientific name, or medicinal use (e.g., cough, antiseptic)...",
         "filter_all_morocco_750": "🇲🇦 All 750 Moroccan Flora Species",
         "filter_all_global_4001": "🌍 All 4,001 Global Flora Species",
@@ -74,6 +80,8 @@ TEXT = {
         "map_legend_est": "🟡 estimated presence",
         "search_empty": "No matching species found. Try another keyword (e.g., Thymus, Mentha, أزير, الزعتر, fever).",
         "map_title": "🗺️ Indicative Geographical Distribution in Morocco",
+        "map_title_doc": "🗺️ Geographical Distribution in Morocco (documented)",
+        "map_title_mixed": "🗺️ Geographical Distribution in Morocco (documented / estimated)",
         "map_regions_lbl": "Estimated / documented ecological regions:",
         "map_not_native": "Global species (Not documented in local Moroccan flora studies)",
         "input": "📸 Input Plant Image(s)",
@@ -149,7 +157,7 @@ TEXT = {
         "saved": "Correction saved! Thank you for helping improve the dataset 🎉",
         "save_error": "Error saving feedback: ",
         "ready": "Ready to Analyse",
-        "ready_help": "Upload or capture one or more plant photos and click <b>Analyse Plant</b>",
+        "ready_help": "Upload or capture one or more plant photos and click&nbsp;<b>Analyse Plant</b>",
         "footer_disclaimer": "⚠️ This model can make mistakes. Please verify its answers and double-check important botanical or medical information."
     },
     "fr": {
@@ -159,6 +167,12 @@ TEXT = {
         "mode_photo": "📸 Identifier par Photo (IA)",
         "mode_search": "🔎 Rechercher par Nom ou Usage",
         "search_header": "🔎 Recherche Botanique & Vernaculaire Marocaine",
+        "search_header_global": "🔎 Recherche botanique par nom scientifique ou commun",
+        "mode_photo_title": "Identifier par photo",
+        "mode_photo_sub": "Avec l'intelligence artificielle",
+        "mode_search_title": "Rechercher par nom",
+        "mode_search_sub": "Nom marocain ou scientifique",
+        "upload_btn": "Choisir une image",
         "search_placeholder": "Tapez un nom marocain (ex. أزير, فليو, الشيبة, أركان), nom scientifique, ou usage médical (ex. cough, antiseptic)...",
         "filter_all_morocco_750": "🇲🇦 Toutes les 750 Espèces Marocaines",
         "filter_all_global_4001": "🌍 Toutes les 4 001 Espèces Mondiales",
@@ -170,6 +184,8 @@ TEXT = {
         "map_legend_est": "🟡 présence estimée",
         "search_empty": "Aucune espèce trouvée. Essayez un autre mot-clé (ex. Thymus, Mentha, أزير, الزعتر).",
         "map_title": "🗺️ Répartition géographique indicative au Maroc",
+        "map_title_doc": "🗺️ Répartition géographique au Maroc (documentée)",
+        "map_title_mixed": "🗺️ Répartition géographique au Maroc (documentée / estimée)",
         "map_regions_lbl": "Régions écologiques estimées / documentées :",
         "map_not_native": "Espèce mondiale (Non répertoriée dans la flore locale marocaine)",
         "input": "📸 Image(s) de la plante",
@@ -245,7 +261,7 @@ TEXT = {
         "saved": "Correction enregistrée ! Merci pour votre contribution 🎉",
         "save_error": "Erreur lors de l’enregistrement : ",
         "ready": "Prêt à analyser",
-        "ready_help": "Importez une ou plusieurs photos de plante puis cliquez sur <b>Analyser la plante</b>",
+        "ready_help": "Importez une ou plusieurs photos de plante puis cliquez sur&nbsp;<b>Analyser la plante</b>",
         "footer_disclaimer": "⚠️ Ce modèle peut commettre des erreurs. Veuillez vérifier ses réponses avant de vous y fier."
     },
     "ar": {
@@ -255,17 +271,25 @@ TEXT = {
         "mode_photo": "📸 التعرّف بالصورة (ذكاء اصطناعي)",
         "mode_search": "🔎 البحث بالاسم المغربي أو العالمي",
         "search_header": "🔎 البحث الذكي بالاسم المغربي أو الاستعمال العلاجي",
+        "search_header_global": "🔎 البحث الذكي بالاسم العلمي أو الشائع أو الاستعمال العلاجي",
+        "mode_photo_title": "التعرّف بالصورة",
+        "mode_photo_sub": "باستخدام الذكاء الاصطناعي",
+        "mode_search_title": "البحث بالاسم",
+        "mode_search_sub": "بالاسم المغربي أو العلمي",
+        "upload_btn": "ارفع صورة",
         "search_placeholder": "اكتب الاسم بالدارجة (مثل: أزير، فليو، الشيبة، الزعتر، أركان) أو الاسم العلمي أو المرض (مثل: cough, stomach)...",
         "filter_all_morocco_750": "🇲🇦 جميع الأنواع المغربية (750 نوعاً)",
         "filter_all_global_4001": "🌍 جميع الأنواع العالمية (4,001 نوع)",
         "filter_morocco": "🏥 الموثقة في الدراسات الطبية المغربية",
-        "search_matches": "الأنواع المطابقة:",
+        "search_matches": "الأنواع المطابقة : ",
         "search_select": "اختر النبتة لعرض بطاقتها العلمية وصورها وخريطة انتشارها في المغرب:",
         "search_prompt": "🔎 اكتب اسماً في الأعلى لعرض بطاقة النبتة. لا تُعرض أي نبتة افتراضياً.",
         "map_legend_doc": "🟢 حضور موثق",
         "map_legend_est": "🟡 حضور تقديري",
         "search_empty": "لم يتم العثور على نتائج مطابقة. جرّب كلمة أخرى (مثل: أزير، الزعتر، Thymus، Mentha، antiseptic).",
         "map_title": "🗺️ خريطة الانتشار الجغرافي التقديري للنبتة في المغرب",
+        "map_title_doc": "🗺️ خريطة الانتشار الجغرافي للنبتة في المغرب (موثقة)",
+        "map_title_mixed": "🗺️ خريطة الانتشار الجغرافي للنبتة في المغرب (موثقة / تقديرية)",
         "map_regions_lbl": "المناطق البيئية المقدّرة / الموثقة:",
         "map_not_native": "نبتة عالمية (غير موثقة ضمن الفلورا المحلية بالمغرب)",
         "input": "📸 صورة أو صور النبتة",
@@ -341,7 +365,7 @@ TEXT = {
         "saved": "تم حفظ التصحيح بنجاح! شكراً لمساهمتك في تحسين قاعدة البيانات 🎉",
         "save_error": "خطأ أثناء حفظ الملاحظة: ",
         "ready": "جاهز للتحليل",
-        "ready_help": "ارفع صورة أو عدة صور للنبتة من الجهة الجانبية ثم اضغط على <b>تحليل النبتة</b>",
+        "ready_help": "ارفع صورة أو عدة صور للنبتة من الجهة الجانبية ثم اضغط على&nbsp;<b>تحليل النبتة</b>",
         "footer_disclaimer": "⚠️ قد يرتكب هذا النموذج أخطاءً. يُرجى التحقق من إجابته والتأكد من المعلومات قبل الاعتماد عليها."
     }
 }
@@ -1056,6 +1080,23 @@ with top_right:
 
 LANG = LANGUAGES[language_label]
 
+# Localize Streamlit's built-in "Upload" dropzone button: hide its own
+# label and overlay the translated one via ::after. The pseudo-element is
+# part of the button, so it stays fully clickable.
+_upload_btn_label = TEXT[LANG].get("upload_btn", "Upload").replace('"', "")
+st.markdown(f"""<style>
+  [data-testid="stFileUploaderDropzone"] button {{
+      position: relative !important; color: transparent !important;
+      min-width: 190px !important; }}
+  [data-testid="stFileUploaderDropzone"] button * {{
+      color: transparent !important; visibility: hidden !important; }}
+  [data-testid="stFileUploaderDropzone"] button::after {{
+      content: "{_upload_btn_label}";
+      position: absolute; inset: 0; display: flex; align-items: center;
+      justify-content: center; color: #ffffff; font-weight: 800;
+      font-size: 1rem; visibility: visible; pointer-events: none; }}
+</style>""", unsafe_allow_html=True)
+
 if st.session_state.get("ui_theme") == "light":
     st.markdown("""<style>
   .stApp {
@@ -1744,9 +1785,16 @@ def render_morocco_distribution_map(info: dict, lang: str, page_dir: str):
 
     status_note = tr("map_regions_lbl") if is_present else tr("map_not_native")
 
+    _estimated_regions = set(active_regions) - set(documented_regions)
+    if documented_regions and _estimated_regions:
+        _map_title = TEXT[lang].get("map_title_mixed", tr("map_title"))
+    elif documented_regions:
+        _map_title = TEXT[lang].get("map_title_doc", tr("map_title"))
+    else:
+        _map_title = tr("map_title")
     st.markdown(
         f'<div dir="{page_dir}" class="plant-section-heading">'
-        f'<span class="section-mark">🗺️</span>{html.escape(tr("map_title"))}</div>',
+        f'<span class="section-mark">🗺️</span>{html.escape(_map_title)}</div>',
         unsafe_allow_html=True,
     )
     _absent_lbl = {"ar": "⚪ غير موجودة / لا بيانات", "fr": "⚪ absente / pas de données",
@@ -6092,16 +6140,108 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-if st.session_state.get("active_mode") not in ("photo", "search"):
-    st.session_state["active_mode"] = "photo"
-_active_mode = st.radio(
-    "Mode",
-    ["photo", "search"],
-    format_func=lambda k: tr("mode_photo") if k == "photo" else tr("mode_search"),
-    key="active_mode",
-    horizontal=True,
-    label_visibility="collapsed",
+# Persistent mode truth, same pattern as the model selector: the radio
+# widget was re-created when its translated format_func labels changed
+# (fr->en reset to photo / sometimes nothing selected), so the widget
+# state cannot be trusted. "selected_mode_key" is the source of truth,
+# updated only by a real user click; "active_mode" is kept in sync.
+if st.session_state.get("selected_mode_key") not in ("photo", "search"):
+    _legacy_mode = st.session_state.get("active_mode")
+    st.session_state["selected_mode_key"] = _legacy_mode if _legacy_mode in ("photo", "search") else "photo"
+st.session_state["active_mode"] = st.session_state["selected_mode_key"]
+_active_mode = st.session_state["selected_mode_key"]
+
+def _select_mode(mode_key):
+    st.session_state["selected_mode_key"] = mode_key
+    st.session_state["active_mode"] = mode_key
+
+# Two large cards (reference design): selected = dark green fill +
+# bright green border + green check circle; unselected = dark navy +
+# grey border + empty circle; icon box at inline-start (right in RTL),
+# check circle at inline-end. Title/subtitle in the button label,
+# icon/check via ::after/::before, direction follows the language.
+_mode_dir = "rtl" if LANG == "ar" else "ltr"
+_is_light_ui = st.session_state.get("ui_theme") == "light"
+def _mode_card_css(btn_key, icon, selected):
+    if selected:
+        bg, border, title_c, sub_c = ("linear-gradient(135deg,#064e3b,#065f46)",
+            "#34d399", "#ffffff", "#6ee7b7")
+        check_bg, check_c, check_border = "#34d399", "#052e22", "#34d399"
+        icon_bg = "rgba(52,211,153,.22)"
+    elif _is_light_ui:
+        bg, border, title_c, sub_c = "#ffffff", "#94a3b8", "#0f2a3d", "#64748b"
+        check_bg, check_c, check_border = "transparent", "transparent", "#94a3b8"
+        icon_bg = "rgba(15,42,61,.08)"
+    else:
+        bg, border, title_c, sub_c = ("linear-gradient(135deg,#0b2233,#0a1a2b)",
+            "#3d5a6b", "#f2fbf5", "#9db8c6")
+        check_bg, check_c, check_border = "transparent", "transparent", "#7d99a8"
+        icon_bg = "rgba(148,197,255,.10)"
+    check = "✓" if selected else ""
+    _pad = "18px 118px 18px 84px" if _mode_dir == "rtl" else "18px 84px 18px 118px"
+    _pad_m = "14px 88px 14px 62px" if _mode_dir == "rtl" else "14px 62px 14px 88px"
+    return f"""
+  .st-key-{btn_key} button {{
+      position: relative !important; width: 100% !important;
+      min-height: 118px !important; border-radius: 22px !important;
+      background: {bg} !important; border: 2px solid {border} !important;
+      padding: {_pad} !important; cursor: pointer !important;
+      box-shadow: {"0 0 0 1px rgba(52,211,153,.35), 0 14px 34px rgba(6,63,46,.45)" if selected else "none"} !important;
+      transition: all .2s ease !important; }}
+  .st-key-{btn_key} button:hover {{ border-color: #34d399 !important;
+      transform: translateY(-1px); }}
+  .st-key-{btn_key} button p {{
+      white-space: pre-line !important; text-align: center !important;
+      color: {sub_c} !important; font-size: 1.02rem !important;
+      font-weight: 600 !important; line-height: 1.55 !important; margin: 0 !important; }}
+  .st-key-{btn_key} button p::first-line {{
+      color: {title_c} !important; font-size: 1.55rem !important;
+      font-weight: 800 !important; }}
+  .st-key-{btn_key} button::after {{
+      content: "{icon}"; position: absolute; top: 50%;
+      inset-inline-start: 20px; transform: translateY(-50%);
+      width: 78px; height: 78px; border-radius: 18px;
+      background: {icon_bg}; display: flex; align-items: center;
+      justify-content: center; font-size: 2.1rem; pointer-events: none; }}
+  .st-key-{btn_key} button::before {{
+      content: "{check}"; position: absolute; top: 50%;
+      inset-inline-end: 26px; transform: translateY(-50%);
+      width: 42px; height: 42px; border-radius: 50%;
+      background: {check_bg}; color: {check_c};
+      border: 2.5px solid {check_border};
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.35rem; font-weight: 900; pointer-events: none; }}
+  @media (max-width: 640px) {{
+    .st-key-{btn_key} button {{ min-height: 96px !important;
+        padding: {_pad_m} !important; }}
+    .st-key-{btn_key} button::after {{ width: 56px; height: 56px;
+        font-size: 1.6rem; inset-inline-start: 12px; }}
+    .st-key-{btn_key} button::before {{ width: 34px; height: 34px;
+        inset-inline-end: 14px; }}
+    .st-key-{btn_key} button p::first-line {{ font-size: 1.2rem !important; }}
+    .st-key-{btn_key} button p {{ font-size: .9rem !important; }}
+  }}"""
+st.markdown(
+    "<style>.st-key-mode_cards button { direction: " + _mode_dir + " !important; }"
+    + _mode_card_css("mode_photo_btn", "📸", _active_mode == "photo")
+    + _mode_card_css("mode_search_btn", "🔎", _active_mode == "search")
+    + "</style>",
+    unsafe_allow_html=True,
 )
+with st.container(key="mode_cards"):
+    _mode_col_photo, _mode_col_search = st.columns(2, gap="medium")
+    with _mode_col_photo:
+        st.button(
+            tr("mode_photo_title") + "\n" + tr("mode_photo_sub"),
+            key="mode_photo_btn", use_container_width=True,
+            on_click=_select_mode, args=("photo",),
+        )
+    with _mode_col_search:
+        st.button(
+            tr("mode_search_title") + "\n" + tr("mode_search_sub"),
+            key="mode_search_btn", use_container_width=True,
+            on_click=_select_mode, args=("search",),
+        )
 _hidden_panel = "search" if _active_mode == "photo" else "photo"
 st.markdown(
     f"<style>.st-key-mode_{_hidden_panel}_panel {{ display: none !important; }}</style>",
@@ -6471,7 +6611,7 @@ with st.container(key="mode_photo_panel"):
 with st.container(key="mode_search_panel"):
     st.markdown(
         f'<div dir="{page_dir}" class="plant-section-heading">'
-        f'<span class="section-mark">🔎</span>{html.escape(tr("search_header"))}</div>',
+        f'<span class="section-mark">🔎</span>{html.escape(tr("search_header" if selected_model_key == "morocco_750" else "search_header_global"))}</div>',
         unsafe_allow_html=True,
     )
 
@@ -6522,7 +6662,7 @@ with st.container(key="mode_search_panel"):
     else:
         st.markdown(
             f'<div dir="{page_dir}" style="font-size:0.9rem;color:#6ee7b7;font-weight:700;margin:8px 0;">'
-            f'{html.escape(tr("search_matches"))} <span dir="ltr">{len(filtered_df)}</span></div>',
+            f'{html.escape(tr("search_matches"))}&nbsp;<span dir="ltr">{len(filtered_df)}</span></div>',
             unsafe_allow_html=True,
         )
 
