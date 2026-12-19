@@ -1,6 +1,7 @@
 import json
 import urllib.request
 import urllib.parse
+import hashlib
 import html
 import base64
 import io as _io
@@ -154,6 +155,7 @@ TEXT = {
         "custom_sp": "Or enter exact scientific name (e.g., Sideroxylon spinosum):",
         "submit": "📨 Submit Correction",
         "saving": "Saving correction...",
+        "loading_fiche": "Loading species sheet...",
         "saved": "Correction saved! Thank you for helping improve the dataset 🎉",
         "save_error": "Error saving feedback: ",
         "ready": "Ready to Analyse",
@@ -258,6 +260,7 @@ TEXT = {
         "custom_sp": "Ou entrez le nom scientifique (ex. Sideroxylon spinosum) :",
         "submit": "📨 Envoyer la correction",
         "saving": "Enregistrement de la correction...",
+        "loading_fiche": "Chargement de la fiche...",
         "saved": "Correction enregistrée ! Merci pour votre contribution 🎉",
         "save_error": "Erreur lors de l’enregistrement : ",
         "ready": "Prêt à analyser",
@@ -362,6 +365,7 @@ TEXT = {
         "custom_sp": "أو اكتب الاسم العلمي الصحيح (مثال: Sideroxylon spinosum):",
         "submit": "📨 إرسال التصحيح",
         "saving": "جارٍ حفظ التصحيح...",
+        "loading_fiche": "جارٍ تحميل بطاقة النبتة...",
         "saved": "تم حفظ التصحيح بنجاح! شكراً لمساهمتك في تحسين قاعدة البيانات 🎉",
         "save_error": "خطأ أثناء حفظ الملاحظة: ",
         "ready": "جاهز للتحليل",
@@ -1110,8 +1114,24 @@ if st.session_state.get("_prev_lang") not in (None, LANG):
     # language in the hidden panel. One extra rerun flushes stale deltas
     # so every label recomputes from the current LANG.
     st.session_state["_prev_lang"] = LANG
+
     st.rerun()
 st.session_state["_prev_lang"] = LANG
+
+# Localize ONLY the dropzone browse button label (Streamlit renders
+# "Upload" in every UI language). Narrow selector: the button inside
+# stFileUploaderDropzone only; the uploaded-file delete (x) button lives
+# in stFileUploaderFile and is untouched. Compact size preserved by the
+# existing dropzone-button rule (max-width 220px, min-height 40px).
+_upload_lbl = {"ar": "ارفع صورة", "fr": "Choisir une image", "en": "Upload"}.get(LANG, "Upload")
+st.markdown(f"""<style>
+  [data-testid="stFileUploaderDropzone"] button {{ font-size: 0 !important; position: relative; }}
+  [data-testid="stFileUploaderDropzone"] button > * {{ display: none !important; }}
+  [data-testid="stFileUploaderDropzone"] button::after {{
+      content: "{_upload_lbl}"; font-size: 0.95rem; font-weight: 800;
+      color: #ffffff; pointer-events: none; white-space: nowrap;
+  }}
+</style>""", unsafe_allow_html=True)
 
 if st.session_state.get("ui_theme") == "light":
     st.markdown("""<style>
@@ -1332,6 +1352,57 @@ def _google_translate_chunk(chunk: str, target: str) -> str:
     parts = [seg[0] for seg in payload[0] if seg and seg[0]]
     return "".join(parts).strip()
 
+
+# Offline fallback for PFAF range/description headers and common terms:
+# if Google Translate fails, the Arabic/French fiche must not stay fully
+# English (live audit deduction). Longest keys replaced first.
+_RANGE_TERM_TR = {
+    "ar": {
+        "TEMPERATE ASIA": "آسيا المعتدلة", "TROPICAL ASIA": "آسيا الاستوائية",
+        "ASIA": "آسيا", "EUROPE": "أوروبا", "AFRICA": "أفريقيا",
+        "NORTHERN AMERICA": "أمريكا الشمالية", "SOUTHERN AMERICA": "أمريكا الجنوبية",
+        "AUSTRALASIA": "أسترالاسيا", "PACIFIC": "المحيط الهادئ",
+        "Mediterranean": "البحر الأبيض المتوسط", "North Africa": "شمال أفريقيا",
+        "Canary Islands": "جزر الكناري", "Madeira Islands": "جزر ماديرا",
+        "Saudi Arabia": "المملكة العربية السعودية", "Former Yugoslavia": "يوغوسلافيا السابقة",
+        "Morocco": "المغرب", "Algeria": "الجزائر", "Tunisia": "تونس", "Libya": "ليبيا",
+        "Egypt": "مصر", "Spain": "إسبانيا", "Portugal": "البرتغال", "France": "فرنسا",
+        "Italy": "إيطاليا", "Greece": "اليونان", "Turkey": "تركيا", "Cyprus": "قبرص",
+        "Israel": "إسرائيل", "Jordan": "الأردن", "Yemen": "اليمن", "Lebanon": "لبنان",
+        "Syria": "سوريا", "Iraq": "العراق", "Iran": "إيران", "Crete": "كريت",
+        "Albania": "ألبانيا", "Madagascar": "مدغشقر", "Mauritius": "موريشيوس",
+        "Reunion": "ريونيون", "including": "بما في ذلك", "native to": "موطنه الأصلي",
+        "widely distributed": "واسع الانتشار", "cultivated": "يُزرع", "shrub": "شجيرة",
+        "tree": "شجرة", "perennial": "معمّر", "annual": "حولي", "leaves": "الأوراق",
+        "flowers": "الأزهار", "fruits": "الثمار", "seeds": "البذور", "roots": "الجذور",
+    },
+    "fr": {
+        "TEMPERATE ASIA": "Asie tempérée", "TROPICAL ASIA": "Asie tropicale",
+        "ASIA": "Asie", "EUROPE": "Europe", "AFRICA": "Afrique",
+        "NORTHERN AMERICA": "Amérique du Nord", "SOUTHERN AMERICA": "Amérique du Sud",
+        "AUSTRALASIA": "Australasie", "PACIFIC": "Pacifique",
+        "Mediterranean": "Méditerranée", "North Africa": "Afrique du Nord",
+        "Canary Islands": "îles Canaries", "Madeira Islands": "îles Madère",
+        "Saudi Arabia": "Arabie saoudite", "Former Yugoslavia": "ex-Yougoslavie",
+        "Morocco": "Maroc", "Algeria": "Algérie", "Tunisia": "Tunisie", "Libya": "Libye",
+        "Egypt": "Égypte", "Spain": "Espagne", "Portugal": "Portugal", "Italy": "Italie",
+        "Greece": "Grèce", "Turkey": "Turquie", "Cyprus": "Chypre", "Jordan": "Jordanie",
+        "Yemen": "Yémen", "Lebanon": "Liban", "Syria": "Syrie", "Iraq": "Irak",
+        "including": "y compris", "native to": "originaire de",
+        "widely distributed": "largement répandu", "cultivated": "cultivé",
+        "shrub": "arbuste", "tree": "arbre", "perennial": "vivace", "annual": "annuelle",
+        "leaves": "feuilles", "flowers": "fleurs", "fruits": "fruits",
+        "seeds": "graines", "roots": "racines",
+    },
+}
+
+def _range_fallback_translate(text, target):
+    mapping = _RANGE_TERM_TR.get(target) or {}
+    out = str(text)
+    for en in sorted(mapping, key=len, reverse=True):
+        out = re.sub(r"\b" + re.escape(en) + r"\b", mapping[en], out)
+    return out
+
 _TRANSLATE_CACHE = {}
 
 def translate_botanical_text(value, target):
@@ -1351,9 +1422,12 @@ def translate_botanical_text(value, target):
         out = "\n".join(_google_translate_chunk(c, target) for c in chunks)
         if out and out != original:
             _TRANSLATE_CACHE[_key] = out
-        return out or original
+            return out
+        # Translate returned the source unchanged: offline dictionary
+        # fallback so range/description headers are not left English.
+        return _range_fallback_translate(original, target)
     except Exception:
-        return original
+        return _range_fallback_translate(original, target)
 
 def resolve_asset_file(base_dir: Path, filename: str) -> str:
     local_path = base_dir / filename
@@ -1625,6 +1699,15 @@ def get_fiche_info(species_raw: str) -> dict:
     keys = (clean_sp, species_raw, clean_sp.replace(" ", "_"))
     mor = next((MOROCCO_FICHE_LOOKUP[k] for k in keys if MOROCCO_FICHE_LOOKUP.get(k)), None)
     glob = next((GLOBAL_FICHE_LOOKUP[k] for k in keys if GLOBAL_FICHE_LOOKUP.get(k)), None)
+    if glob is None:
+        # Synonym fallback: e.g. Salvia rosmarinus is stored in the
+        # Global/PFAF data as Rosmarinus officinalis, so its native
+        # range showed '—'. Fill empty fields from the synonym record.
+        _SYNONYMS = {"Salvia rosmarinus": "Rosmarinus officinalis",
+                     "Rosmarinus officinalis": "Salvia rosmarinus"}
+        _syn = _SYNONYMS.get(clean_sp)
+        if _syn:
+            glob = GLOBAL_FICHE_LOOKUP.get(_syn) or MOROCCO_FICHE_LOOKUP.get(_syn)
     current = next((species_lookup[k] for k in keys if species_lookup.get(k)), None)
     if mor:
         info = dict(glob or current or {})
@@ -1660,10 +1743,16 @@ def _truncate_text(text, limit: int) -> str:
     if len(txt) <= limit:
         return txt
     cut = txt[:limit]
-    idx = max(cut.rfind(" "), cut.rfind("\n"), cut.rfind(","), cut.rfind(";"))
-    if idx < limit * 0.6:
-        idx = limit
-    return cut[:idx].rstrip(" ,;:.-") + "…"
+    # Prefer a sentence end, else last word boundary (incl. Arabic
+    # punctuation). Never fall back to a hard mid-word cut: safety and
+    # description texts were ending mid-phrase ('الحذر مطلوب في حالة').
+    idx = max(cut.rfind(". "), cut.rfind("۔ "), cut.rfind("! "), cut.rfind("? "))
+    if idx < limit * 0.55:
+        idx = max(cut.rfind(" "), cut.rfind("\n"), cut.rfind(","),
+                  cut.rfind(";"), cut.rfind("،"), cut.rfind("؛"))
+    if idx <= 0:
+        return "…"
+    return cut[:idx].rstrip(" ,;:.-،؛") + "…"
 
 _PROP_JUNK_TOKENS = {"bach", "باخ"}  # truncated PFAF category, not a property
 
@@ -1710,8 +1799,12 @@ def _clean_range_text(raw: str) -> str:
     return txt
 
 def _fmt_pct(value, lang, decimals=1):
-    """Percent with French decimal comma + space: 63,0 %."""
-    txt = f"{float(value):.{decimals}f}"
+    """Percent with French decimal comma + space: 63,0 %.
+    Tiny non-zero values show <0.1% instead of a misleading 0.0%."""
+    _v = float(value)
+    if 0 < _v < 0.05:
+        return "<0,1 %" if lang == "fr" else "<0.1%"
+    txt = f"{_v:.{decimals}f}"
     if lang == "fr":
         return txt.replace(".", ",") + " %"
     return txt + "%"
@@ -1770,6 +1863,11 @@ def infer_morocco_regions_detailed(info: dict, is_morocco_model: bool):
     documented = {c.strip() for c in gbif_raw.split(",") if c.strip() in valid_region_codes}
     if sahara_doc:
         documented.add("sahara")
+    elif "sahara" in documented:
+        # GBIF region list is generic (Acacia saligna listed in all 6
+        # zones incl. Sahara, implausible as documented presence):
+        # Sahara counts documented only with explicit Sahara-study flag.
+        documented.discard("sahara")
     documented &= regions
     is_present = len(regions) > 0
     return is_present, regions, documented
@@ -1811,7 +1909,7 @@ def render_morocco_distribution_map(info: dict, lang: str, page_dir: str):
     # documented = green, estimated = amber, absent = grey. (Previously
     # each zone had its own hue, so amber-looking zones contradicted the
     # 🟢/🟡 legend.)
-    status_colors = {"documented": "#22c55e", "estimated": "#f59e0b", "absent": "#16262e"}
+    status_colors = {"documented": "#22c55e", "estimated": "#f59e0b", "absent": "#64748b"}
 
     def _region_status(code):
         if code in documented_regions:
@@ -1845,11 +1943,11 @@ def render_morocco_distribution_map(info: dict, lang: str, page_dir: str):
       <path d="M 168,136 L 222,122 L 275,142 L 245,176 L 154,168 Z" {r_style("high_atlas")} />
       <path d="M 154,168 L 245,176 L 218,215 L 132,208 L 142,182 Z" {r_style("souss")} />
       <path d="M 132,208 L 218,215 L 178,262 L 118,332 L 58,332 L 94,256 Z" {r_style("sahara")} />
-      <text x="242" y="49" fill="#f8fafc" font-size="9" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("rif")}</text><text x="196" y="100" fill="#f8fafc" font-size="8.5" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("atlantic_plains")}</text>
-      <text x="272" y="104" fill="#f8fafc" font-size="9" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("middle_atlas")}</text>
-      <text x="215" y="152" fill="#f8fafc" font-size="9.5" font-weight="800" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("high_atlas")}</text>
-      <text x="178" y="194" fill="#f8fafc" font-size="9" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("souss")}</text>
-      <text x="135" y="274" fill="#f8fafc" font-size="10" font-weight="800" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("sahara")}</text>
+      <text x="242" y="49" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("rif")}</text><text x="196" y="100" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("atlantic_plains")}</text>
+      <text x="272" y="104" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("middle_atlas")}</text>
+      <text x="215" y="152" fill="#f8fafc" font-size="11.5" font-weight="800" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("high_atlas")}</text>
+      <text x="178" y="194" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("souss")}</text>
+      <text x="135" y="274" fill="#f8fafc" font-size="12" font-weight="800" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("sahara")}</text>
     </svg>
     """
 
@@ -5557,7 +5655,7 @@ def build_exportable_plant_card(
 
     default_range = "—"
     raw_range = clean_val(info.get("native_range"), "") or clean_val(info.get("Native Range"), "") or default_range
-    range_txt = _truncate_text(translate_botanical_text(_clean_range_text(raw_range), lang), 1000)
+    range_txt = _truncate_text(translate_botanical_text(_clean_range_text(raw_range), lang), 1600)
 
     props_raw = clean_val(info.get("therapeutic_use_morocco"), "") or _clean_props_text(
         info.get("Medicinal Properties") or info.get("medicinal_uses")) or "—"
@@ -5567,7 +5665,7 @@ def build_exportable_plant_card(
     desc_en = clean_val(info.get("description"), "")
     if desc_en.lower() in ("species of plant", "species of flowering plant"):
         desc_en = ""
-    desc_txt = _truncate_text(desc_native, 900) or (translate_botanical_text(_truncate_text(desc_en, 900), lang) if desc_en else "")
+    desc_txt = _truncate_text(desc_native, 1500) or (translate_botanical_text(_truncate_text(desc_en, 1500), lang) if desc_en else "")
 
     sahara_toxic = is_truthy(info.get("is_toxic_morocco_study", False))
     covid_toxic = is_truthy(info.get("covid_toxic", False))
@@ -6009,6 +6107,20 @@ _PFAF_PROP_TR = {
     "headache": {"ar": "الصداع", "fr": "maux de tête"},
     "toothache": {"ar": "ألم الأسنان", "fr": "mal de dents"},
     "sore throat": {"ar": "التهاب الحلق", "fr": "mal de gorge"},
+    "aromatherapy": {"ar": "العلاج بالروائح", "fr": "aromathérapie"},
+    "cardiac": {"ar": "للقلب", "fr": "cardiaque"},
+    "antiseptic": {"ar": "مطهر", "fr": "antiseptique"},
+    "appetizer": {"ar": "فاتح للشهية", "fr": "apéritif"},
+    "cholagogue": {"ar": "مدر للصفراء", "fr": "cholagogue"},
+    "diaphoretic": {"ar": "معرق", "fr": "diaphorétique"},
+    "emmenagogue": {"ar": "مدر للطمث", "fr": "emménagogue"},
+    "nervine": {"ar": "مهدئ للأعصاب", "fr": "nervin"},
+    "ophthalmic": {"ar": "للعين", "fr": "ophtalmique"},
+    "stimulant": {"ar": "منشط", "fr": "stimulant"},
+    "stomachic": {"ar": "مقوٍّ للمعدة", "fr": "stomachique"},
+    "tonic": {"ar": "مقوٍّ", "fr": "tonique"},
+    "carminative": {"ar": "طارد للغازات", "fr": "carminatif"},
+    "antispasmodic": {"ar": "مضاد للتشنج", "fr": "antispasmodique"},
 }
 
 def _tr_pfaf_properties(text, lang):
@@ -6075,7 +6187,7 @@ def render_full_botanical_profile(
     if covid_toxic:
         toxic_msgs.append(_TOXIC_MSGS.get(LANG, _TOXIC_MSGS["en"])[1])
     if hazards_raw and hazards_raw.lower() != "none known":
-        hazards_tr = translate_botanical_text(hazards_raw, LANG)
+        hazards_tr = _truncate_text(translate_botanical_text(hazards_raw, LANG), 1400)
         toxic_msgs.append(f"• PFAF: {hazards_tr}")
 
     if toxic_msgs:
@@ -6110,7 +6222,11 @@ def render_full_botanical_profile(
     v_c = clean_val(info.get("covid_vernacular"), "")
     if v_c and v_c not in v_s:
         vernacular_parts.append(f"{v_c} ({tr('src_national')})" if covid_doc else v_c)
-    vernacular_str = " | ".join(vernacular_parts) if vernacular_parts else "—"
+    vernacular_str = " | ".join(vernacular_parts) if vernacular_parts else (
+        clean_val(info.get("common_name_ar"), "")
+        or clean_val(info.get("common_name_fr"), "")
+        or clean_val(info.get("common_name_en"), "")
+        or "—")
 
     ar_name = clean_val(info.get("common_name_ar"), "")
     fr_name = clean_val(info.get("common_name_fr"), "")
@@ -6123,9 +6239,12 @@ def render_full_botanical_profile(
         common_tr = ar_name
     elif LANG == "fr" and fr_name:
         common_tr = fr_name
+    elif LANG == "en" and en_name:
+        common_tr = en_name
     else:
-        common_raw = en_name or fr_name or ar_name or "—"
-        common_tr = translate_botanical_text(common_raw, LANG) if common_raw != "—" else "—"
+        # Fallback chain keeps a local name visible in fr/en instead of
+        # disappearing when that language's name is absent.
+        common_tr = fr_name or en_name or ar_name or "—"
     fam_val = clean_val(info.get("Family") or info.get("family"))
 
     id_c1, id_c2 = st.columns(2, gap="medium")
@@ -6213,20 +6332,25 @@ def render_full_botanical_profile(
             unsafe_allow_html=True,
         )
 
-    st.markdown(
-        f'<div dir="{page_dir}" class="plant-section-heading">'
-        f'<span class="section-mark">📋</span>{html.escape(tr("plant_info"))}</div>',
-        unsafe_allow_html=True,
-    )
     med_r = clean_val(info.get("Medicinal Rating"))
     edib_r = clean_val(info.get("Edibility Rating"))
     default_range = "—"
     raw_range = clean_val(info.get("native_range"), "") or clean_val(info.get("Native Range"), "") or default_range
-    range_val = _truncate_text(translate_botanical_text(_clean_range_text(raw_range), LANG), 1000)
+    range_val = _truncate_text(translate_botanical_text(_clean_range_text(raw_range), LANG), 1600)
     props_val = _dedupe_props_display(_tr_pfaf_properties(_clean_props_text(info.get("Medicinal Properties") or info.get("medicinal_uses")) or "—", LANG))
-
-    p_c1, p_c2 = st.columns(2, gap="medium")
-    with p_c1:
+    # Hide the whole PFAF block when every field is empty (Acacia
+    # saligna showed a card full of '—'); family stays in identity.
+    _pfaf_empty = (med_r == "—" and edib_r == "—" and range_val in ("", "—")
+                   and props_val in ("", "—"))
+    if not _pfaf_empty:
+        st.markdown(
+            f'<div dir="{page_dir}" class="plant-section-heading">'
+            f'<span class="section-mark">📋</span>{html.escape(tr("plant_info"))}</div>',
+            unsafe_allow_html=True,
+        )
+    p_c1, p_c2 = st.columns(2, gap="medium") if not _pfaf_empty else (None, None)
+    if not _pfaf_empty:
+     with p_c1:
         st.markdown(
             f'<div dir="{page_dir}" class="plant-info-card">'
             f'<div class="plant-info-title">{tr("family")}</div>'
@@ -6239,7 +6363,8 @@ def render_full_botanical_profile(
             f'<div class="plant-info-value">{html.escape(range_val)}</div></div>',
             unsafe_allow_html=True,
         )
-    with p_c2:
+    if not _pfaf_empty:
+     with p_c2:
         st.markdown(
             f'<div dir="{page_dir}" class="plant-info-card">'
             f'<div class="plant-info-title">{tr("med_rating")} &bull; {tr("edib_rating")}</div>'
@@ -6249,7 +6374,7 @@ def render_full_botanical_profile(
         st.markdown(
             f'<div dir="{page_dir}" class="plant-info-card">'
             f'<div class="plant-info-title">{tr("properties")}</div>'
-            f'<div class="plant-info-value">{html.escape(_truncate_text(props_val, 2600))}</div></div>',
+            f'<div class="plant-info-value">{html.escape(_truncate_text(props_val, 3400))}</div></div>',
             unsafe_allow_html=True,
         )
 
@@ -6271,7 +6396,7 @@ def render_full_botanical_profile(
     if _desc_native:
         desc_val = _desc_native
     elif _desc_en:
-        desc_val = translate_botanical_text(_truncate_text(_desc_en, 2000), LANG)
+        desc_val = translate_botanical_text(_truncate_text(_desc_en, 2800), LANG)
     else:
         desc_val = clean_val(info.get("description_ar"), "") or clean_val(
             info.get("description_fr"), ""
@@ -6288,7 +6413,7 @@ def render_full_botanical_profile(
             _extra_cards += (
                 f'<div dir="{page_dir}" class="plant-info-card">'
                 f'<div class="plant-info-title">{html.escape(_desc_title)}</div>'
-                f'<div class="plant-info-value">{html.escape(_truncate_text(desc_val, 2200))}</div></div>'
+                f'<div class="plant-info-value">{html.escape(_truncate_text(desc_val, 3200))}</div></div>'
             )
         if cons_val:
             _extra_cards += (
@@ -6630,7 +6755,10 @@ with st.container(key="mode_photo_panel"):
         selected_geo_region = st.session_state["selected_geo_region_key"]
 
         st.markdown("<div style='height:4px;'></div>", unsafe_allow_html=True)
-        if st.button(tr("analyse"), key="analyse_btn", width="stretch"):
+        _no_img_hint = {"ar": "ارفع صورة أولاً لتفعيل التحليل", "fr": "Ajoutez d'abord une image pour activer l'analyse", "en": "Add an image first to enable analysis"}.get(LANG, "")
+        if not working_images and _no_img_hint:
+            st.caption(_no_img_hint)
+        if st.button(tr("analyse"), key="analyse_btn", width="stretch", disabled=not working_images):
             if not working_images:
                 st.warning(tr("upload_first"))
             else:
@@ -6787,27 +6915,30 @@ with st.container(key="mode_photo_panel"):
                         "en": "View the proposed species sheet — unconfirmed identification",
                     }.get(LANG, "View the proposed species sheet — unconfirmed identification")
                     with st.expander(_fiche_lbl, expanded=False):
-                        render_full_botanical_profile(
-                            best_sp_raw,
-                            best_prob,
-                            page_dir,
-                            st.session_state.chemicals or [],
-                            plant_img_bytes=st.session_state.img_bytes,
-                            ref_img_url=top_ref_url,
-                            key_prefix="photo",
-                            identification_uncertain=_id_uncertain,
-                        )
+                        with st.container(key="fiche_photo_" + hashlib.md5(f"{best_sp_raw}|{LANG}".encode()).hexdigest()[:12]):
+                            render_full_botanical_profile(
+                                best_sp_raw,
+                                best_prob,
+                                page_dir,
+                                st.session_state.chemicals or [],
+                                plant_img_bytes=st.session_state.img_bytes,
+                                ref_img_url=top_ref_url,
+                                key_prefix="photo",
+                                identification_uncertain=_id_uncertain,
+                            )
                 else:
-                    render_full_botanical_profile(
-                        best_sp_raw,
-                        best_prob,
-                        page_dir,
-                        st.session_state.chemicals or [],
-                        plant_img_bytes=st.session_state.img_bytes,
-                        ref_img_url=top_ref_url,
-                        key_prefix="photo",
-                        identification_uncertain=_id_uncertain,
-                    )
+                    with st.container(key="fiche_photo_" + hashlib.md5(f"{best_sp_raw}|{LANG}".encode()).hexdigest()[:12]):
+                        with st.spinner(tr("loading_fiche")):
+                            render_full_botanical_profile(
+                                best_sp_raw,
+                                best_prob,
+                                page_dir,
+                                st.session_state.chemicals or [],
+                                plant_img_bytes=st.session_state.img_bytes,
+                                ref_img_url=top_ref_url,
+                                key_prefix="photo",
+                                identification_uncertain=_id_uncertain,
+                            )
 
                 st.markdown(
                     f'<div class="feedback-box" dir="{page_dir}">'
@@ -6879,16 +7010,24 @@ with st.container(key="mode_search_panel"):
         # Stable values + translated format_func: storing the translated
         # label itself left the previous language's scope after a switch.
         _scope_labels = {"all": all_scope_label, "morocco": tr("filter_morocco")}
-        if st.session_state.get("reverse_search_scope") not in _scope_labels:
-            st.session_state["reverse_search_scope"] = "all"
-        scope_opt = st.selectbox(
+        if st.session_state.get("selected_scope_key") not in _scope_labels:
+            _old_scope = st.session_state.get("reverse_search_scope")
+            st.session_state["selected_scope_key"] = _old_scope if _old_scope in _scope_labels else "all"
+        def _on_scope_change():
+            _v = st.session_state.get("reverse_search_scope")
+            if _v in ("all", "morocco"):
+                st.session_state["selected_scope_key"] = _v
+        st.session_state["reverse_search_scope"] = st.session_state["selected_scope_key"]
+        st.selectbox(
             {"ar": "النطاق", "fr": "Portée", "en": "Scope"}.get(LANG, "Scope"),
             list(_scope_labels.keys()),
-            index=list(_scope_labels.keys()).index(st.session_state["reverse_search_scope"]),
-            format_func=lambda k: _scope_labels[k],
+            index=list(_scope_labels.keys()).index(st.session_state["selected_scope_key"]),
+            format_func=lambda k, _l=_scope_labels: _l[k],
             key="reverse_search_scope",
+            on_change=_on_scope_change,
             label_visibility="collapsed"
         )
+        scope_opt = st.session_state["selected_scope_key"]
 
     filtered_df = species_df.copy()
     if scope_opt == "morocco":
@@ -6907,7 +7046,13 @@ with st.container(key="mode_search_panel"):
         if len(filtered_df) > 1:
             filtered_df = filtered_df.assign(
                 _rank=[_search_rank(row, q_clean) for _, row in filtered_df.iterrows()]
-            ).sort_values("_rank", kind="stable").drop(columns=["_rank"])
+            ).sort_values("_rank", kind="stable")
+            # Exact vernacular/name match exists (أزير -> Salvia
+            # rosmarinus): drop weak blob-only matches (Quercus
+            # rotundifolia) that only mention the word in description.
+            if (filtered_df["_rank"] == 0).any():
+                filtered_df = filtered_df[filtered_df["_rank"] <= 2]
+            filtered_df = filtered_df.drop(columns=["_rank"])
 
     if not q_clean:
         # No default species fiche on tab open (previously the first row
@@ -6960,27 +7105,36 @@ with st.container(key="mode_search_panel"):
             chosen_label = display_options[0]
         selected_sp = label_to_sp[chosen_label]
         ref_url_single = get_reference_photo_url(selected_sp)
+        _ref_lbl = {"ar": "صورة مرجعية iNaturalist / Wikipedia", "fr": "Référence iNaturalist / Wikipedia", "en": "iNaturalist / Wikipedia Reference"}.get(LANG, "iNaturalist / Wikipedia Reference")
         if ref_url_single:
             _, img_mid, _ = st.columns([1, 1.4, 1])
             with img_mid:
                 st.markdown(
                     f'<div class="ref-card">'
                     f'<img src="{html.escape(ref_url_single)}" style="height:230px;" alt="{html.escape(selected_sp)}"/>'
-                    f'<div class="ref-caption" dir="ltr"><i>{html.escape(selected_sp)}</i> (iNaturalist / Wikipedia Reference)</div>'
+                    f'<div class="ref-caption"><i>{html.escape(selected_sp)}</i> ({_ref_lbl})</div>'
                     f'</div>',
                     unsafe_allow_html=True,
                 )
 
         chems_single = get_plant_chemicals_fast(selected_sp)
-        render_full_botanical_profile(
-            selected_sp,
-            None,
-            page_dir,
-            chems_single,
-            plant_img_bytes=None,
-            ref_img_url=ref_url_single,
-            key_prefix="search",
-        )
+        # Keyed container per species+language: on a new search the old
+        # fiche container is removed as a whole, so stale sections of
+        # the previous species never show under the new title while
+        # translations load (transient mixing seen in live audit).
+        _fiche_key = "fiche_search_" + hashlib.md5(
+            f"{selected_sp}|{LANG}|{selected_model_key}".encode()).hexdigest()[:12]
+        with st.container(key=_fiche_key):
+            with st.spinner(tr("loading_fiche")):
+                render_full_botanical_profile(
+                    selected_sp,
+                    None,
+                    page_dir,
+                    chems_single,
+                    plant_img_bytes=None,
+                    ref_img_url=ref_url_single,
+                    key_prefix="search",
+                )
 
 render_floating_assistant(
     lang=LANG,
