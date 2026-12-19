@@ -1054,20 +1054,37 @@ if st.session_state.get("ui_theme") == "light":
   [data-testid="stCaptionContainer"], .stCaption { color: #46655a !important; }
   </style>""", unsafe_allow_html=True)
 
+def _on_model_change():
+    # Only a real user interaction fires this callback, so this is the
+    # single place where the persistent model choice is updated.
+    st.session_state["selected_model_key"] = st.session_state.get(
+        "active_model_selector", "morocco_750"
+    )
+
 with top_mid:
     model_keys = list(MODELS.keys())
-    # Model choice is stored by its stable key only; the translated label
-    # (format_func) must never reset the selection on language change.
-    if st.session_state.get("active_model_selector") not in model_keys:
-        st.session_state["active_model_selector"] = "morocco_750"
+    # Root cause of the reset: Streamlit re-creates the selectbox widget
+    # when its rendered options change (format_func labels are translated),
+    # and the re-created widget falls back to index 0 on the next rerun
+    # (e.g. search Enter after a language change), overwriting the widget
+    # state. So the widget state is NOT the source of truth:
+    # "selected_model_key" is, updated only via on_change, and the widget
+    # is re-seeded from it before instantiation on every run.
+    if st.session_state.get("selected_model_key") not in model_keys:
+        st.session_state["selected_model_key"] = "morocco_750"
+    st.session_state["active_model_selector"] = st.session_state["selected_model_key"]
     selected_model_key = st.selectbox(
         "Model",
         model_keys,
+        index=model_keys.index(st.session_state["selected_model_key"]),
         format_func=lambda k: MODELS[k][LANG],
         key="active_model_selector",
+        on_change=_on_model_change,
         label_visibility="collapsed"
     )
-    st.session_state["selected_model_key"] = selected_model_key
+    # A widget re-creation may return index 0 without firing on_change;
+    # trust the persistent key unless the callback recorded a user change.
+    selected_model_key = st.session_state["selected_model_key"]
 
 if st.session_state.prev_model_key is not None and st.session_state.prev_model_key != selected_model_key:
     for k in ("top5", "feedback_sent", "chemicals", "ref_photos", "is_ood", "ood_override", "gradcam_pair", "used_geo_region", "used_fusion_count"):
@@ -1308,6 +1325,7 @@ def prepare_species_dataframe(csv_path: str):
 def build_gradcam_extractor(model_eff):
     grad_model = None
     head_layer = None
+    bn_layer = None
     try:
         backbone = next(
             (l for l in model_eff.layers if isinstance(l, tf.keras.Model) and "efficientnet" in l.name.lower()),
@@ -1330,10 +1348,20 @@ def build_gradcam_extractor(model_eff):
                 (l for l in reversed(model_eff.layers) if isinstance(l, tf.keras.layers.Dense)),
                 None
             )
+        # Global model: backbone output is unpooled (7x7x1280), then
+        # GlobalAveragePooling -> BatchNormalization -> Dense. Capture the
+        # BN so its per-channel affine can be folded into the Grad-CAM
+        # logits; Moroccan model has no such BN (head directly on pooled).
+        bn_layer = next(
+            (l for l in model_eff.layers
+             if isinstance(l, tf.keras.layers.BatchNormalization)),
+            None
+        )
     except Exception:
         grad_model = None
         head_layer = None
-    return grad_model, head_layer
+        bn_layer = None
+    return grad_model, head_layer, bn_layer
 
 @st.cache_resource(show_spinner="⏳ جاري تحميل نموذج النباتات المغربية (750)...")
 def load_morocco_assets():
@@ -1361,8 +1389,8 @@ def load_morocco_assets():
             ref_urls[k] = v
             ref_urls[display_sci_name(k)] = v
 
-    grad_model, head_layer = build_gradcam_extractor(model_eff)
-    return model_eff, model_cnx, all_species, df, lookup, ref_urls, grad_model, head_layer
+    grad_model, head_layer, bn_layer = build_gradcam_extractor(model_eff)
+    return model_eff, model_cnx, all_species, df, lookup, ref_urls, grad_model, head_layer, bn_layer
 
 @st.cache_resource(show_spinner="⏳ جاري تحميل نموذج النباتات العالمية (4,001)...")
 def load_global_assets():
@@ -1387,13 +1415,13 @@ def load_global_assets():
             ref_urls[k] = v
             ref_urls[display_sci_name(k)] = v
 
-    grad_model, head_layer = build_gradcam_extractor(model_eff)
-    return model_eff, all_species, df, lookup, ref_urls, grad_model, head_layer
+    grad_model, head_layer, bn_layer = build_gradcam_extractor(model_eff)
+    return model_eff, all_species, df, lookup, ref_urls, grad_model, head_layer, bn_layer
 
 if selected_model_key == "morocco_750":
-    model_effnet, model_convnext, all_species, species_df, species_lookup, ref_urls_map, gradcam_backbone, gradcam_head = load_morocco_assets()
+    model_effnet, model_convnext, all_species, species_df, species_lookup, ref_urls_map, gradcam_backbone, gradcam_head, gradcam_bn = load_morocco_assets()
 else:
-    model_effnet, all_species, species_df, species_lookup, ref_urls_map, gradcam_backbone, gradcam_head = load_global_assets()
+    model_effnet, all_species, species_df, species_lookup, ref_urls_map, gradcam_backbone, gradcam_head, gradcam_bn = load_global_assets()
     model_convnext = None
 
 def clean_val(val, default="—"):
@@ -1550,7 +1578,23 @@ def generate_gradcam_overlay(img: Image.Image, top_class_idx: int):
             inp_tensor = tf.convert_to_tensor(inp)
             with tf.GradientTape() as tape:
                 conv_outputs, features = gradcam_backbone(inp_tensor, training=False)
-                logits = tf.matmul(tf.cast(features, tf.float32), tf.cast(gradcam_head.kernel, tf.float32)) + tf.cast(gradcam_head.bias, tf.float32)
+                feats = tf.cast(features, tf.float32)
+                if len(feats.shape) == 4:
+                    # Global model: backbone is unpooled; apply the same
+                    # global average pooling the model itself uses.
+                    feats = tf.reduce_mean(feats, axis=(1, 2))
+                if gradcam_bn is not None:
+                    # Fold BatchNormalization (inference mode) so channel
+                    # weighting matches the real forward pass.
+                    feats = tf.nn.batch_normalization(
+                        feats,
+                        tf.cast(gradcam_bn.moving_mean, tf.float32),
+                        tf.cast(gradcam_bn.moving_variance, tf.float32),
+                        tf.cast(gradcam_bn.beta, tf.float32) if gradcam_bn.beta is not None else None,
+                        tf.cast(gradcam_bn.gamma, tf.float32) if gradcam_bn.gamma is not None else None,
+                        gradcam_bn.epsilon,
+                    )
+                logits = tf.matmul(feats, tf.cast(gradcam_head.kernel, tf.float32)) + tf.cast(gradcam_head.bias, tf.float32)
                 class_score = logits[:, top_class_idx]
             grads = tape.gradient(class_score, conv_outputs)
             pooled_grads = tf.reduce_mean(grads, axis=(0, 1, 2))
@@ -5440,6 +5484,66 @@ def save_correction_to_github(wrong: str, correct: str, img_bytes: bytes):
     with urllib.request.urlopen(req2) as r:
         return json.loads(r.read())["html_url"]
 
+
+_ETHNO_VALUE_TR = {
+    "leaves": {"ar": "الأوراق", "fr": "feuilles", "en": "leaves"},
+    "leaf": {"ar": "الأوراق", "fr": "feuilles", "en": "leaves"},
+    "fumigation": {"ar": "التبخير", "fr": "fumigation", "en": "fumigation"},
+    "medicinal": {"ar": "طبي", "fr": "médicinal", "en": "medicinal"},
+    "edibility": {"ar": "قابلية الأكل", "fr": "comestibilité", "en": "edibility"},
+    "least concern": {"ar": "أقل قلقاً", "fr": "préoccupation mineure", "en": "least concern"},
+    "vulnerable": {"ar": "معرض للخطر", "fr": "vulnérable", "en": "vulnerable"},
+    "endangered": {"ar": "مهدد بالانقراض", "fr": "en danger", "en": "endangered"},
+    "near threatened": {"ar": "قريب من التهديد", "fr": "quasi menacé", "en": "near threatened"},
+    "data deficient": {"ar": "بيانات غير كافية", "fr": "données insuffisantes", "en": "data deficient"},
+    "decoction": {"ar": "المغلي", "fr": "décoction", "en": "decoction"},
+    "infusion": {"ar": "النقيع", "fr": "infusion", "en": "infusion"},
+    "powder": {"ar": "المسحوق", "fr": "poudre", "en": "powder"},
+    "roots": {"ar": "الجذور", "fr": "racines", "en": "roots"},
+    "root": {"ar": "الجذور", "fr": "racines", "en": "roots"},
+    "flowers": {"ar": "الأزهار", "fr": "fleurs", "en": "flowers"},
+    "fruits": {"ar": "الثمار", "fr": "fruits", "en": "fruits"},
+    "seeds": {"ar": "البذور", "fr": "graines", "en": "seeds"},
+    "bark": {"ar": "اللحاء", "fr": "écorce", "en": "bark"},
+    "whole plant": {"ar": "النبتة كاملة", "fr": "plante entière", "en": "whole plant"},
+    "aerial parts": {"ar": "الأجزاء الهوائية", "fr": "parties aériennes", "en": "aerial parts"},
+}
+_ETHNO_LABELS = {
+    "ar": ("الجزء المستعمل", "طريقة الاستعمال", "التحضير", "الاستعمال العلاجي", "عدد الاستشهادات"),
+    "fr": ("Partie utilisée", "Mode d'utilisation", "Préparation", "Usage thérapeutique", "Nombre de citations"),
+    "en": ("Part used", "Mode of use", "Preparation", "Therapeutic use", "Number of citations"),
+}
+_TOXIC_MSGS = {
+    "ar": ("• دراسة الصحراء المغربية: مصنفة كنبتة سامة في الاستعمال التقليدي المحلي.",
+           "• الدراسة الوطنية المغربية: ورد تحذير من سميتها."),
+    "fr": ("• Étude du Sahara marocain : classée toxique dans l'usage traditionnel local.",
+           "• Étude nationale marocaine : un avertissement de toxicité a été rapporté."),
+    "en": ("• Moroccan Sahara study: classified as toxic in local traditional use.",
+           "• Moroccan national study: a toxicity warning was reported."),
+}
+
+def _tr_ethno_value(val):
+    """Translate common ethnobotany/conservation values; keep unknowns as-is."""
+    txt = clean_val(val, "")
+    if not txt:
+        return txt
+    parts = re.split(r"([,;/])", txt)
+    out = []
+    for part in parts:
+        key = part.strip().lower()
+        if key in _ETHNO_VALUE_TR:
+            out.append(_ETHNO_VALUE_TR[key].get(LANG, part.strip()))
+        else:
+            out.append(part)
+    return "".join(out).strip()
+
+def _fmt_count(val):
+    txt = clean_val(val, "")
+    try:
+        return str(int(float(txt)))
+    except (TypeError, ValueError):
+        return txt
+
 def render_full_botanical_profile(
     best_sp_raw: str,
     best_prob: float,
@@ -5462,9 +5566,9 @@ def render_full_botanical_profile(
 
     toxic_msgs = []
     if sahara_toxic:
-        toxic_msgs.append("• دراسة الصحراء المغربية: مصنفة كنبتة سامة في الاستعمال التقليدي المحلي.")
+        toxic_msgs.append(_TOXIC_MSGS.get(LANG, _TOXIC_MSGS["en"])[0])
     if covid_toxic:
-        toxic_msgs.append("• الدراسة الوطنية المغربية: ورد تحذير من سميتها.")
+        toxic_msgs.append(_TOXIC_MSGS.get(LANG, _TOXIC_MSGS["en"])[1])
     if hazards_raw and hazards_raw.lower() != "none known":
         hazards_tr = translate_botanical_text(hazards_raw, LANG)
         toxic_msgs.append(f"• PFAF: {hazards_tr}")
@@ -5565,10 +5669,11 @@ def render_full_botanical_profile(
         m_cols = st.columns(2 if (sahara_doc and covid_doc) else 1, gap="medium")
         col_i = 0
         if sahara_doc:
+            _lbl = _ETHNO_LABELS.get(LANG, _ETHNO_LABELS["en"])
             s_txt = (
-                f"الجزء المستعمل: {clean_val(info.get('part_used_morocco'))}\n"
-                f"التحضير: {clean_val(info.get('preparation_morocco'))}\n"
-                f"الاستعمال العلاجي: {clean_val(info.get('therapeutic_use_morocco'))}"
+                f"{_lbl[0]} : {_tr_ethno_value(info.get('part_used_morocco'))}\n"
+                f"{_lbl[2]} : {_tr_ethno_value(info.get('preparation_morocco'))}\n"
+                f"{_lbl[3]} : {_tr_ethno_value(info.get('therapeutic_use_morocco'))}"
             )
             with m_cols[col_i]:
                 st.markdown(
@@ -5579,10 +5684,11 @@ def render_full_botanical_profile(
                 )
             col_i += 1
         if covid_doc:
+            _lbl = _ETHNO_LABELS.get(LANG, _ETHNO_LABELS["en"])
             c_txt = (
-                f"الجزء المستعمل: {clean_val(info.get('covid_part'))}\n"
-                f"طريقة الاستعمال: {clean_val(info.get('covid_use_mode'))}\n"
-                f"عدد الاستشهادات: {clean_val(info.get('covid_ntc'))}"
+                f"{_lbl[0]} : {_tr_ethno_value(info.get('covid_part'))}\n"
+                f"{_lbl[1]} : {_tr_ethno_value(info.get('covid_use_mode'))}\n"
+                f"{_lbl[4]} : {_fmt_count(info.get('covid_ntc'))}"
             )
             with m_cols[col_i]:
                 st.markdown(
@@ -5628,7 +5734,7 @@ def render_full_botanical_profile(
         st.markdown(
             f'<div dir="{page_dir}" class="plant-info-card">'
             f'<div class="plant-info-title">{tr("med_rating")} &bull; {tr("edib_rating")}</div>'
-            f'<div class="plant-info-value" dir="ltr">Medicinal: {html.escape(med_r)} / 5  |  Edibility: {html.escape(edib_r)} / 5</div></div>',
+            f'<div class="plant-info-value" dir="ltr">{html.escape(_tr_ethno_value("Medicinal"))} : {html.escape(med_r)} / 5  |  {html.escape(_tr_ethno_value("Edibility"))} : {html.escape(edib_r)} / 5</div></div>',
             unsafe_allow_html=True,
         )
         st.markdown(
@@ -5661,7 +5767,7 @@ def render_full_botanical_profile(
         desc_val = clean_val(info.get("description_ar"), "") or clean_val(
             info.get("description_fr"), ""
         )
-    cons_val = clean_val(info.get("conservation_status"), "")
+    cons_val = _tr_ethno_value(info.get("conservation_status"))
     wiki_url = (
         clean_val(info.get(f"wikipedia_url_{LANG}"), "") if LANG in ("ar", "fr") else ""
     ) or clean_val(info.get("wikipedia_url"), "")
@@ -6024,6 +6130,14 @@ with mode_photo_tab:
                         unsafe_allow_html=True,
                     )
 
+                if not (orig_b64 and heat_b64):
+                    _gc_note = {
+                        "ar": "Grad-CAM غير متاحة لهذا النموذج حالياً.",
+                        "fr": "Grad-CAM : non disponible pour ce modèle actuellement.",
+                        "en": "Grad-CAM is not available for this model currently.",
+                    }.get(LANG, "Grad-CAM is not available for this model currently.")
+                    st.caption(_gc_note)
+
                 ref_photos = st.session_state.ref_photos or []
                 valid_refs = [r for r in ref_photos if r[2]]
                 if valid_refs:
@@ -6045,15 +6159,32 @@ with mode_photo_tab:
                             )
 
                 top_ref_url = ref_photos[0][2] if ref_photos else ""
-                render_full_botanical_profile(
-                    best_sp_raw,
-                    best_prob,
-                    page_dir,
-                    st.session_state.chemicals or [],
-                    plant_img_bytes=st.session_state.img_bytes,
-                    ref_img_url=top_ref_url,
-                    key_prefix="photo",
-                )
+                if best_prob < 0.30:
+                    _fiche_lbl = {
+                        "ar": "عرض بطاقة النبتة المقترحة — تعرّف غير مؤكد",
+                        "fr": "Consulter la fiche de l'espèce proposée — identification non confirmée",
+                        "en": "View the proposed species sheet — unconfirmed identification",
+                    }.get(LANG, "View the proposed species sheet — unconfirmed identification")
+                    with st.expander(_fiche_lbl, expanded=False):
+                        render_full_botanical_profile(
+                            best_sp_raw,
+                            best_prob,
+                            page_dir,
+                            st.session_state.chemicals or [],
+                            plant_img_bytes=st.session_state.img_bytes,
+                            ref_img_url=top_ref_url,
+                            key_prefix="photo",
+                        )
+                else:
+                    render_full_botanical_profile(
+                        best_sp_raw,
+                        best_prob,
+                        page_dir,
+                        st.session_state.chemicals or [],
+                        plant_img_bytes=st.session_state.img_bytes,
+                        ref_img_url=top_ref_url,
+                        key_prefix="photo",
+                    )
 
                 st.markdown(
                     f'<div class="feedback-box" dir="{page_dir}">'
