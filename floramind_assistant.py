@@ -210,6 +210,29 @@ def _format_plant_record(info: dict, intents: list = None) -> str:
         desc = _clean_field(info.get("description_fr"))
     cons = _clean_field(info.get("conservation_status"))
     wiki = _clean_field(info.get("wikipedia_url"))
+    # Moroccan ethnobotany / national-study fields (always included below,
+    # regardless of intent: fiche questions must be answerable from context)
+    ethno = {}
+    for label, keys in [
+        ("National Study (Morocco) Vernacular Name", ("covid_vernacular",)),
+        ("National Study (Morocco) Part Used", ("covid_part", "part_used_morocco")),
+        ("National Study (Morocco) Mode of Use", ("covid_use_mode", "preparation_morocco")),
+        ("National Study (Morocco) Citations Count", ("covid_ntc", "citations_morocco", "ntc")),
+        ("National Study (Morocco) Toxicity Warning", ("covid_toxic", "is_toxic_morocco_study")),
+        ("Moroccan Therapeutic Use", ("therapeutic_use_morocco",)),
+        ("Morocco Study Context", ("morocco_study_context",)),
+        ("Documented in Moroccan National Study", ("documented_in_morocco_national_covid",)),
+        ("Documented in Moroccan Sahara Study", ("documented_in_morocco_sahara",)),
+    ]:
+        for k in keys:
+            v = info.get(k)
+            if v is not None and str(v).strip() not in ("", "nan", "None"):
+                # citations as int (46 not 46.0)
+                if "Citations" in label:
+                    try: v = int(float(v))
+                    except Exception: pass
+                ethno[label] = v
+                break
 
     allowed = None
     if intents:
@@ -252,6 +275,8 @@ def _format_plant_record(info: dict, intents: list = None) -> str:
         lines.append(f"Description: {desc[:900]}")
     if _keep("cons") and cons:
         lines.append(f"IUCN Conservation Status: {cons}")
+    for label, v in ethno.items():
+        lines.append(f"{label}: {v}")
     if wiki:
         lines.append(f"Wikipedia: {wiki}")
     return "\n".join(lines)
@@ -492,14 +517,15 @@ def _build_system_prompt(lang: str, db_context: str, fixed_species: str = "", in
         "- Always finish your last sentence completely; never stop mid-sentence. Prefer a shorter complete answer over a longer truncated one.\n"
         "- NEVER include URLs or source links unless they appear verbatim in the verified database records below.\n"
         "- Safety: add ONE brief safety sentence ONLY when the asked topic involves eating/drinking/medicinal use AND a real risk exists. Otherwise no disclaimer.\n"
-        "- If verified local database records are provided below, use them as priority facts for the asked aspect. If they lack the asked detail, use your botanical knowledge; never invent precise dosages or ratings you do not know — say briefly that it is not documented.\n"
+        "- DATABASE FIRST, GENERAL KNOWLEDGE SECOND (CRITICAL): verified local database records below always win. If the asked detail is present there, answer from it exactly. If it is NOT in the database, you MAY answer from your general botanical knowledge, but you MUST clearly label that part as general information not from the project database, using exactly this label in the answer language: Arabic 'هذه معلومة عامة ليست من قاعدة بيانات المشروع', French 'Ceci est une information générale, elle ne provient pas de la base de données du projet', English 'This is general information, not from the project database'. Never present general knowledge as documented fiche / national-study data. Never invent numbers, citation counts, dosages, ratings or links: if you do not know a precise figure, say so instead of inventing it.\n"
         f"- Language requirement: {lang_instruction}\n\n"
         "SCIENTIFIC-NAME GROUNDING (CRITICAL):\n"
         "- NEVER invent or guess a scientific name for a vernacular/Darija name. Only give a scientific name that appears in the verified database records below, in the CURRENT ACTIVE PLANT line, in the identity rules below, or that the user wrote themselves.\n"
         "- If the user gives a scientific name, use EXACTLY that name for that plant throughout the answer; never silently replace it with a different species (e.g. never turn Acacia saligna into Acacia dealbata).\n"
-        "- In a comparison, if either species is not present in the provided database records / active plant context, say briefly that its details are not documented in the local database and limit yourself to what is documented; do not fill the gap from memory as if it were verified.\n"
-        "- Do NOT describe leaf/flower/fruit morphology that is not in the provided context. If morphology is not documented there, say so briefly instead of describing it.\n"
+        "- In a comparison, if either species is not present in the provided database records / active plant context, you may still compare using general botanical knowledge for the undocumented species, clearly labeled as general information not from the project database (label above); documented traits from the records stay unlabeled and authoritative. Scientific names must still come only from the DB NAME MAPPING / records / user — never substitute a similar species.\n"
+        "- Leaf/flower/fruit morphology not in the provided context may be described from general knowledge ONLY with the general-information label, and only if you are confident; if unsure, say briefly that it is not documented and you are not certain, instead of guessing.\n"
         "- When the database record and your own knowledge disagree on identity, the database record wins.\n"
+        "- FICHE / NATIONAL-STUDY QUESTIONS (CRITICAL): if the user asks about the fiche, البطاقة, الدراسة الوطنية, or Moroccan ethnobotany data (part used, mode of use, citations count, toxicity warning), answer the documented fields FIRST and exactly from the National Study / Moroccan ethnobotany fields in the records below, quoting numbers exactly as given (e.g. citations count). Never substitute general knowledge (e.g. fruit/oil) for a documented field (e.g. documented part used = leaves). Only a field that is absent may be supplemented with general knowledge, clearly labeled as general information not from the project database, and never with invented numbers or citation counts.\n"
         "- If a DB NAME MAPPING block is provided, it is authoritative: the vernacular name equals exactly that scientific name. Never replace it with a similar species from memory (e.g. السنط الصفصافي = Acacia saligna, NEVER Acacia dealbata).\n\n"
         "MOROCCAN DARIJA NAME IDENTITY (CRITICAL — never confuse these):\n"
         "- أزير (azir) = rosemary, Salvia rosmarinus (syn. Rosmarinus officinalis). It is NOT oregano and NOT thyme.\n"
@@ -691,10 +717,13 @@ def _strip_unverified_urls(answer: str, db_context: str) -> str:
     answer = re.sub(r"\n{3,}", "\n\n", answer)
     return answer.strip()
 
-_COMPARISON_REFUSAL = {
-    "ar": "النبتة الثانية غير موثقة في قاعدة بياناتنا المحلية، لذلك لا أستطيع مقارنة شكل الأوراق أو الصفات بدقة دون اختراع معلومات. أنصحك بمقارنة الصور المرجعية للنبتتين، والانتباه إلى شكل الورقة والثمار والأزهار، أو اسألني عن النبتة المعروضة حالياً وسأجيبك من بياناتها الموثقة.",
-    "fr": "La deuxième espèce n'est pas documentée dans notre base locale, donc je ne peux pas comparer précisément les feuilles ou les caractères sans inventer d'informations. Comparez les photos de référence des deux espèces (forme des feuilles, fruits et fleurs), ou posez-moi une question sur la plante affichée : je répondrai à partir de ses données documentées.",
-    "en": "The second species is not documented in our local database, so I cannot compare leaf shape or other traits accurately without inventing information. Compare reference photos of both species (leaf, fruit and flower shape), or ask me about the plant currently displayed and I will answer from its documented data.",
+# Deterministic label prepended when a comparison uses general knowledge
+# for a species absent from the DB (Hamza's rule: general knowledge is
+# allowed, but must be clearly labeled as not from the project database).
+_GENERAL_KNOWLEDGE_LABEL = {
+    "ar": "ملاحظة: النوع الثاني غير موثق في قاعدة بيانات المشروع، فما يلي عنه معلومة عامة ليست من قاعدة بيانات المشروع.",
+    "fr": "Note : la deuxième espèce n'est pas documentée dans la base du projet ; ce qui la concerne ci-dessous est une information générale, elle ne provient pas de la base de données du projet.",
+    "en": "Note: the second species is not documented in the project database, so what follows about it is general information, not from the project database.",
 }
 
 def _generate_assistant_reply(
@@ -719,11 +748,13 @@ def _generate_assistant_reply(
         fixed_species=fixed_species,
         intents=intents
     )
-    # Deterministic guard: a comparison/morphology answer needs BOTH
-    # species documented in context. Prompt instructions alone proved
-    # insufficient (invented Acacia morphology), so refuse in code.
-    if "comparison" in intents and db_context.count("Scientific Name:") < 2:
-        return _COMPARISON_REFUSAL.get(lang, _COMPARISON_REFUSAL["en"])
+    # Comparison with an undocumented species is allowed from general
+    # knowledge (Hamza's rule), but the answer gets a deterministic
+    # general-information label prepended below; DB name mapping in
+    # db_context remains authoritative and URL stripping still applies.
+    comparison_general = (
+        "comparison" in intents and db_context.count("Scientific Name:") < 2
+    )
 
     system_prompt = _build_system_prompt(lang=lang, db_context=db_context, fixed_species=fixed_species, intents=intents)
 
@@ -749,6 +780,10 @@ def _generate_assistant_reply(
 
     reply = re.sub(r"```[\s\S]*?```", "", reply).strip()
     reply = _strip_unverified_urls(reply, db_context)
+    if comparison_general and reply:
+        label = _GENERAL_KNOWLEDGE_LABEL.get(lang, _GENERAL_KNOWLEDGE_LABEL["en"])
+        if label not in reply:
+            reply = f"{label}\n\n{reply}"
     return reply
 
 def _flora_chat_style(theme: str = "dark"):
