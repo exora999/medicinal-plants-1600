@@ -36,7 +36,7 @@ ASSISTANT_TEXT = {
         "general_chat_btn": "💬 محادثة عامة",
         "ask_plant_btn": "🌿 اسأل العشاب عن هذه النبتة",
         "ask_plant_hint": "فوائد، تحضير، سمية، مركبات… اضغط وسيفتح العشاب أسفل الشاشة.",
-"out_of_scope": "عذراً، أنا **العشاب (L3CHAB)**، مساعد ذكي متخصص حصرياً في عالم النباتات، الأعشاب الطبية، الفلورا المغربية، واستعمالاتها العلمية والتقليدية. يسعدني جداً مساعدتك في أي سؤال حول النباتات!"
+"out_of_scope": "عذراً، أنا متخصص في النباتات فقط."
     },
     "fr": {
         "tab_label": "🌿 L'herboriste",
@@ -64,7 +64,7 @@ ASSISTANT_TEXT = {
         "general_chat_btn": "💬 Discussion générale",
         "ask_plant_btn": "🌿 Demander à l'herboriste sur cette plante",
         "ask_plant_hint": "Bienfaits, préparation, toxicité, composés… L3CHAB s'ouvrira en bas de l'écran.",
-"out_of_scope": "Désolé, je suis **L3CHAB (العشاب)**, un assistant spécialisé exclusivement dans les plantes, la botanique, la flore marocaine et la phytothérapie. N'hésitez pas à me poser toute question liée au monde végétal !"
+"out_of_scope": "Désolé, je suis spécialisé uniquement dans les plantes."
     },
     "en": {
         "tab_label": "🌿 Herbalist",
@@ -92,7 +92,7 @@ ASSISTANT_TEXT = {
         "general_chat_btn": "💬 General chat",
         "ask_plant_btn": "🌿 Ask the Herbalist about this plant",
         "ask_plant_hint": "Benefits, preparation, toxicity, compounds… L3CHAB will open at the bottom of the screen.",
-"out_of_scope": "Sorry, I am **L3CHAB (العشاب)**, an AI assistant specialized exclusively in plants, botany, Moroccan flora, and phytotherapy. I would be happy to help with any plant-related question!"
+"out_of_scope": "Sorry, I specialize only in plants."
     }
 }
 
@@ -652,7 +652,9 @@ def _build_system_prompt(lang: str, db_context: str, fixed_species: str = "", in
         "- ONLY answer questions about plants, herbs, botany, taxonomy, phytochemistry, medicinal plants, traditional remedies, plant toxicity, agriculture and plant care.\n"
         "- For ANY question outside the plant domain, reply ONLY with this exact message and nothing else:\n"
         f"{out_of_scope_msg}\n"
-        "- NEVER output programming code, JSON, HTML tags, or attribution footers.\n\n"
+        "- NEVER output programming code, JSON, HTML tags, or attribution footers.\n"
+        "- GREETING EXCEPTION: if the user only greets you (السلام عليكم / bonjour / hello), reply warmly to the greeting (e.g. وعليكم السلام ورحمة الله وبركاته) and offer plant help — do NOT use the out-of-scope apology for a greeting.\n"
+        "- PERSON / NON-PLANT COMPARISON (CRITICAL): if one compared entity is a person's name, a person word, or clearly not a plant and is not in the database records, do NOT compare it as a species and do NOT invent traits for it. Say briefly that this name is unavailable / not a plant in our database, then answer ONLY about the plant side.\n\n"
         "ANSWER ONLY THE QUESTION ASKED (CRITICAL — this overrides any urge to be comprehensive):\n"
         f"- The user asked about: {asked}. Answer that aspect and NOTHING else.\n"
         "- Do NOT add other sections (no benefits if asked preparation, no compounds if asked toxicity, no full plant profile, no history, no taxonomy unless asked).\n"
@@ -882,52 +884,365 @@ _GENERAL_KNOWLEDGE_LABEL = {
     "en": "Note: the second species is not documented in the project database, so what follows about it is general information, not from the project database.",
 }
 
-# Person-vs-plant guard: "ما الفرق بين المورينغا وحمزة" must not compare a
-# person as if he were a species. Deterministic, before any LLM call, so
-# no "النوع الثاني غير موثق" label is prepended for a person either.
-_PERSON_TOKENS = (
-    "حمزة", "أنا", "انا", "الإنسان", "الانسان", "إنسان", "انسان",
-    "شخص", "رجل", "امرأة", "امراة", "بشر", "الأستاذ", "الاستاذ",
-    "hamza", "human", "person", "myself", "homme", "personne",
-)
+# ---------------------------------------------------------------------------
+# Person-vs-plant guard + greeting + off-topic short apology.
+#
+# "ما الفرق بين المورينغا ومحمد" must not compare Mohamed as if he were a
+# species. Deterministic first-name lists (Moroccan/Arabic/French/English)
+# catch the common cases before any LLM call; the system prompt carries
+# the same rule for names not in the list. A name that matches a plant in
+# the DB (e.g. ياسمين / Rose) is checked against the DB FIRST and is never
+# guarded. Reply is short: refuse the comparison, answer the plant only.
+# ---------------------------------------------------------------------------
+_PERSON_NAMES_AR = (
+    # Male — Moroccan / Arabic
+    "محمد أحمد محمود مصطفى عمر علي حسن حسين إبراهيم إسماعيل يوسف يعقوب إسحاق موسى عيسى يحيى زكريا أيوب "
+    "سليمان داود هارون خالد وليد طارق زياد عمرو عثمان بلال حمزة عباس جعفر مهدي المهدي هاشم قاسم رضا سفيان "
+    "ياسين أمين كريم نبيل سمير رشيد فؤاد هشام علاء باسم تامر شريف ماجد سامي رامي هاني وائل عادل جمال كمال "
+    "ناصر منصور سعيد فريد حكيم أنس أسامة معاذ حذيفة طلحة الزبير زيد ثابت أنور أيمن أشرف حسام آدم ريان لؤي "
+    "جاد نزار مراد يونس إدريس إلياس لحسن الحسين العربي التهامي بوشعيب صلاح نور الدين عبد الله عبد الرحمن "
+    "عبد العزيز عبد الحميد عبد القادر عبد اللطيف عبد المجيد عبد الناصر عبد الرحيم عبد الكريم عبد السلام "
+    "عبد الحكيم عبد الجليل عبد الوهاب عبد الرزاق عبد الصمد عبد الغني عبد الفتاح عبد المنعم عبد الهادي "
+    "عبد الواحد عبد الإله عبد الحق عبد النبي عبد المولى عبد الكبير عبد العالي عبد الحفيظ أبو بكر "
+    # Female — Moroccan / Arabic
+    "فاطمة مريم خديجة عائشة حفصة زينب رقية سارة هاجر آسية بلقيس نورة هدى إيمان أسماء أمل رجاء وفاء صفاء "
+    "دعاء شيماء سناء هناء غادة رنا لينا دينا سلمى سلوى ليلى نادية سامية كريمة لطيفة حليمة ربيعة جميلة نعيمة "
+    "فتيحة زهرة فاطمة الزهراء ياسمين سكينة حنان بشرى دنيا كوثر مروة نسرين ريم رباب سهام سميرة رشيدة مليكة "
+    "أمينة سعاد نزهة إلهام أحلام ابتسام إكرام إسراء آلاء أروى أريج أسيل أفنان أماني أميرة آية بتول بسمة "
+    "بيان تسنيم تقى جنى جود جوري حلا حنين حياة خولة دارين دانا درة دلال ديمة رزان رشا رغد رفيف رهف روان "
+    "روضة رؤى زينة سديم سمر سمية سندس سهى شذى شروق شيماء صبا صباح صفية ضحى عبير عزيزة عفاف علا علياء "
+    "غدير غزل غفران فاتن فدوى فرح فريدة فوزية فيروز قمر كاميليا لبنى لجين لمى لميس لمياء ليان ماجدة ماريا "
+    "ماسة مايا مرام مرح مزنة مشاعل ملاك ملك منار منال منى منيرة مها مودة ميس ميساء ميسون ميمونة ميرال ميرنا"
+).split()
+_PERSON_NAMES_LATIN = (
+    # Moroccan / Arabic transliterations
+    "mohamed mohammed muhammad ahmed ahmad mahmoud mustafa mostafa omar ali hassan hussein ibrahim ismail "
+    "youssef yousef yusuf yakoub moussa issa yahya zakaria ayoub slimane daoud haroun khalid walid tariq "
+    "ziad amr othman bilal hamza abbas jaafar mehdi mahdi hachem kacem reda rida soufiane yassine yassin "
+    "amine karim nabil samir rachid fouad hicham hisham alaa bassem tamer cherif majid sami rami hani wael "
+    "adel jamal kamal nasser mansour said farid hakim anas oussama osama mouad adam rayan jad nizar mourad "
+    "younes youness idriss driss ilyas elias larbi tehami bouchaib salah nour abdelilah abdeljalil abdelhak "
+    "fatima maryam mariam khadija aicha aisha hafsa zineb zainab rokia sara sarah hajar assia balkis noura "
+    "houda imane asmae amal rajaa wafaa safaa douaa chaimae sanaa hanaa ghada rana lina dina salma salwa "
+    "leila layla nadia samia karima latifa halima rabiaa jamila naima fatiha zahra yasmine yasmina soukaina "
+    "hanane bouchra dounia kaoutar maroua nisrine rim ribab siham samira rachida malika amina souad nouzha "
+    "ilham ahlam ibtissam ikram israa alaa arwa arij assil afnane amani amira aya batoul basma bayane "
+    "tasnim toka jana joud jouri hala hanine hayat khaoula darine dana dorra dalal dima razane racha raghad "
+    "rahaf rawane raouda roaa zina sadim samar soumia sondos souha chada chourouk chaima saba sabah safia "
+    "doha abir aziza afaf ola alia ghadir ghazal ghofrane fatene fadoua farah farida fouzia fayrouz kamar "
+    "camelia loubna loujaine lama lamiss lamiaa liane majda maria massa maya maram marah mazna machael "
+    "malak malika manar manal mouna mounira maha mawada mais maisa maysoun maymouna miral mirna "
+    # French first names
+    "jean pierre marie sophie claire julie camille lea emma louis hugo lucas gabriel raphael arthur jules "
+    "noah ethan liam mael paul antoine thomas nicolas alexandre maxime julien guillaume francois michel "
+    "philippe alain patrick daniel david stephane christophe laurent olivier frederic eric bruno thierry "
+    "pascal didier andre jacques bernard rene maurice gerard henri georges charles robert roger marcel "
+    "chloe jade louise alice anna ambre alba romy rose iris violette jasmine lily marguerite flora "
+    "helene celine anais ines zoe elodie aurelie nathalie valerie veronique beatrice cecile agnes brigitte "
+    "monique sylvie martine isabelle catherine francoise dominique michele annie josiane chantal jacqueline "
+    "danielle nicole patricia sandrine laurence corinne fabienne karine stephanie christelle severine "
+    "virginie emilie aurore pauline marion mathilde charlotte margaux manon oceane leonie adele agathe eva "
+    "mia nina sofia sophia olivia "
+    # English first names
+    "john james robert michael william richard joseph thomas charles daniel matthew anthony mark donald "
+    "steven andrew joshua kenneth kevin brian george edward ronald timothy jason jeffrey ryan jacob gary "
+    "nicholas eric jonathan stephen larry justin scott frank brandon benjamin samuel gregory alexander "
+    "patrick jack dennis jerry tyler aaron jose nathan henry douglas zachary kyle jeremy harold keith "
+    "christian roger terry austin sean gerald carl jordan bryan billy bruce gabriel logan alan juan wayne "
+    "ralph roy eugene randy vincent russell elijah bobby johnny philip patricia jennifer linda elizabeth "
+    "barbara susan jessica karen nancy lisa betty margaret sandra ashley kimberly emily michelle amanda "
+    "melissa deborah stephanie rebecca laura sharon cynthia kathleen amy angela shirley anna brenda pamela "
+    "nicole helen samantha katherine christine debra rachel carolyn janet ruth maria olivia heather diane "
+    "julie joyce victoria kelly christina lauren joan evelyn judith andrea hannah megan cheryl jacqueline "
+    "martha madison teresa gloria janice grace judy theresa beverly denise marilyn amber danielle abigail "
+    "brittany diana natalie alexis lori kayla"
+).split()
+_PERSON_WORDS = (
+    "الإنسان إنسان شخص رجل امرأة مرأة بشر الأستاذ الأستاذة المعلم المعلمة الطبيب الطبيبة المهندس المهندسة "
+    "الطالب الطالبة الولد البنت الصبي الفتاة الشاب الشابة العجوز الطفل الطفلة الأم الأب الأخ الأخت الجد الجدة "
+    "العم العمة الخال الخالة الصديق الصديقة الجار الجارة الزوج الزوجة الابن الابنة أنا نحن أنت أنتم هو هي هم هن "
+    "moi toi lui elle nous vous eux je tu il on quelqu'un personne homme femme garçon fille enfant monsieur "
+    "madame me you him her us them someone somebody person man woman boy girl child mr mrs miss doctor "
+    "teacher student friend mother father brother sister myself himself herself"
+).split()
+_PERSON_TOKENS = tuple(dict.fromkeys(_PERSON_NAMES_AR + _PERSON_NAMES_LATIN + _PERSON_WORDS))
+_PERSON_NAME_NORM = {_normalize_name(t) for t in _PERSON_NAMES_AR + _PERSON_NAMES_LATIN}
+_PERSON_TOKEN_NORM = {_normalize_name(t): t for t in _PERSON_TOKENS}
 
-def _person_comparison_reply(user_query: str, lang: str) -> str:
-    q = str(user_query or "").strip()
-    if "comparison" not in _detect_intents(q):
-        return ""
-    # Split the two compared entities when the pattern allows it.
+def _clean_compared_side(side: str) -> str:
+    s = str(side or "").strip(" ؟?.!،,")
+    # Drop trailing aspect phrases: "محمد من حيث الفوائد" -> "محمد"
+    s = re.split(r"\s+(?:من حيث|من ناحية|من جهة|في الفوائد|في السمية|في الاستعمالات|en termes de|in terms of)\b", s)[0]
+    s = re.sub(r"^(?:نبتة|النبتة|عشبة|العشبة|plante|plant|herbe|herb)\s+", "", s, flags=re.IGNORECASE)
+    return s.strip(" ؟?.!،,")
+
+def _parse_comparison_sides(query: str) -> list:
+    q = str(query or "").strip()
+    if "بيني" in q:
+        m2 = re.search(r"وبين\s+(.+?)[؟?.!]*$", q)
+        if m2:
+            return ["أنا", _clean_compared_side(m2.group(1))]
     m = re.search(
-        r"(?:بيني|بين|entre|between)\s+(.+?)\s+(?:وبين|و|et|and)\s*(.+?)[؟?.!]*$",
+        r"(?:بين|entre|between)\s+(.+?)\s+(?:وبين|و|et|and)\s*(.+?)[؟?.!]*$",
         q, flags=re.IGNORECASE,
     )
+    if not m:
+        m = re.search(r"(?:قارن|قارني|comparer|compare)\s+(.+?)\s+(?:و|et|and)\s*(.+?)[؟?.!]*$",
+                      q, flags=re.IGNORECASE)
+    if not m:
+        m = re.search(r"^(.+?)\s+(?:vs\.?|versus|contre)\s+(.+?)[؟?.!]*$", q, flags=re.IGNORECASE)
+        if m:
+            first = re.sub(r"^.*?(?:الفرق|différence|difference|compare|comparer|قارن)\s+", "",
+                           m.group(1), flags=re.IGNORECASE)
+            return [_clean_compared_side(first), _clean_compared_side(m.group(2))]
     if m:
-        sides = [m.group(1).strip(), m.group(2).strip()]
-    elif "بيني" in q:
-        # "ما الفرق بيني وبين أزير": first entity is the speaker.
-        m2 = re.search(r"وبين\s+(.+?)[؟?.!]*$", q)
-        sides = ["أنا", m2.group(1).strip()] if m2 else [q]
-    else:
-        sides = [q]
-    def _is_person(side: str) -> bool:
-        s = f" {side.lower()} "
-        return any(re.search(rf"(?<![\w\u0600-\u06FF]){re.escape(t)}(?![\w\u0600-\u06FF])", s)
-                   for t in _PERSON_TOKENS)
-    person_sides = [s for s in sides if _is_person(s)]
-    if not person_sides:
+        return [_clean_compared_side(m.group(1)), _clean_compared_side(m.group(2))]
+    return [q]
+
+def _person_match(side: str) -> str:
+    """Return the matched person name/word in a compared side, or ''."""
+    norm = _normalize_name(side)
+    if not norm:
         return ""
-    plant_side = next((s for s in sides if not _is_person(s)), "")
-    # Strip leading question words from the plant side for a clean offer.
-    plant_side = re.sub(r"^(?:نبتة|النبتة|plante|plant)\s+", "", plant_side).strip(" ؟?.!")
+    variants = {norm}
+    # Arabic proclitics: ومحمد / بالإنسان must still match محمد / الإنسان.
+    variants.add(re.sub(r"(?<=\s)[وبلف](?=ال)", "", " " + norm + " ").strip())
+    words = norm.split()
+    if words and len(words[0]) > 2 and words[0][0] in "وبلف":
+        variants.add(" ".join([words[0][1:]] + words[1:]))
+    # Proper names first (so الأستاذ محمد reports محمد), longest first.
+    ordered = sorted(_PERSON_TOKEN_NORM.items(), key=lambda kv: -len(kv[0]))
+    for want_names in (True, False):
+        for tok_norm, tok_disp in ordered:
+            if (tok_norm in _PERSON_NAME_NORM) != want_names:
+                continue
+            if any(f" {tok_norm} " in f" {v} " for v in variants):
+                # Latin names are stored lowercase: display Mohamed, not mohamed.
+                return tok_disp.title() if tok_disp.isascii() else tok_disp
+    return ""
+
+def _side_is_plant_db(side: str, species_df=None, aliases_map: dict = None) -> bool:
+    """DB check FIRST: a compared name that is a plant in the DB
+    (ياسمين, Rose...) must never be treated as a person."""
+    clean = _clean_compared_side(side)
+    norm = _normalize_name(clean)
+    if not norm:
+        return False
+    if any(_normalize_name(k) == norm for k in _CURATED_NAME_MAPPINGS):
+        return True
+    try:
+        mappings = _find_db_name_mappings(clean, species_df, aliases_map)
+    except Exception:
+        return False
+    for m in mappings:
+        if m.get("ambiguous"):
+            continue
+        name_norm = _normalize_name(m.get("name", ""))
+        sci_norm = _normalize_name(m.get("sci", ""))
+        if name_norm and (name_norm == norm or norm.startswith(name_norm + " ")
+                          or name_norm in _name_variants(clean)):
+            return True
+        if sci_norm and (sci_norm == norm or sci_norm in norm):
+            return True
+    return False
+
+def _person_comparison_info(user_query: str, species_df=None, aliases_map: dict = None):
+    """{'person': display, 'proper': bool, 'plant': side} or None."""
+    q = str(user_query or "").strip()
+    if "comparison" not in _detect_intents(q):
+        return None
+    sides = _parse_comparison_sides(q)
+    person, proper, plant = "", False, ""
+    for side in sides:
+        matched = _person_match(side)
+        if matched and not _side_is_plant_db(side, species_df, aliases_map):
+            if not person:
+                person = matched
+                proper = _normalize_name(matched) in _PERSON_NAME_NORM
+        elif not plant:
+            plant = _clean_compared_side(side)
+    if not person:
+        return None
+    if plant and _person_match(plant) and not _side_is_plant_db(plant, species_df, aliases_map):
+        plant = ""  # both sides are people: no plant to answer about
+    if len(sides) == 1:
+        plant = ""
+        try:
+            for m in _find_db_name_mappings(q, species_df, aliases_map):
+                if not m.get("ambiguous") and _normalize_name(m["name"]) != _normalize_name(person):
+                    plant = m["name"]
+                    break
+        except Exception:
+            pass
+    return {"person": person, "proper": proper, "plant": plant}
+
+def _person_comparison_note(info: dict, lang: str) -> str:
+    """Short clear refusal of the comparison (Hamza's wording)."""
+    person, proper, plant = info.get("person", ""), info.get("proper"), info.get("plant", "")
     if lang == "fr":
-        base = "Ha ! Hamza est une personne, pas une plante de notre base de données — je ne peux donc pas le comparer comme une espèce. 😄"
-        offer = f"En revanche, je peux vous parler de {plant_side} : ses usages, ses bienfaits ou ses précautions. Que voulez-vous savoir ?" if plant_side else "Posez-moi plutôt une question sur une plante, et je vous réponds volontiers."
+        who = f"« {person} » n'est pas une plante" if proper else "l'autre élément n'est pas une plante"
+        note = f"Non, je ne peux pas comparer car {who} dans notre base de données."
+        if plant:
+            note += f" Voici uniquement des informations sur {plant} :"
     elif lang == "en":
-        base = "Ha! Hamza is a person, not a plant in our database — so I can't compare him like a species. 😄"
-        offer = f"I can tell you about {plant_side} instead: its uses, benefits or precautions. What would you like to know?" if plant_side else "Ask me about a plant instead, and I'll gladly answer."
+        who = f"“{person}” is not a plant" if proper else "the other side is not a plant"
+        note = f"No, I can't compare because {who} in our database."
+        if plant:
+            note += f" Here is information about {plant} only:"
     else:
-        base = "ههه، حمزة إنسان وليس نبتة في قاعدة بياناتنا، فلا أستطيع مقارنته كنوع نباتي. 😄"
-        offer = f"لكن أستطيع أن أحدثك عن {plant_side}: فوائدها أو استعمالاتها أو احتياطاتها. ماذا تريد أن تعرف؟" if plant_side else "اسألني عن نبتة بدلاً من ذلك، وسأجيبك بكل سرور."
-    return f"{base}\n\n{offer}"
+        who = f"«{person}» ليس نبتة" if proper else "الطرف الثاني ليس نبتة"
+        note = f"لا، لا أستطيع المقارنة لأن {who} في قاعدة بياناتنا."
+        if plant:
+            note += f" إليك معلومات عن {plant} فقط:"
+    return note
+
+def _person_comparison_reply(user_query: str, lang: str, species_df=None, aliases_map: dict = None) -> str:
+    info = _person_comparison_info(user_query, species_df, aliases_map)
+    if not info:
+        return ""
+    note = _person_comparison_note(info, lang)
+    if info.get("plant"):
+        return note  # generate() appends the plant-only answer after it
+    offer = {
+        "fr": "Posez-moi une question sur une plante, et je vous réponds volontiers.",
+        "en": "Ask me about a plant instead, and I'll gladly answer.",
+        "ar": "اسألني عن نبتة بدلاً من ذلك، وسأجيبك بكل سرور.",
+    }.get(lang, "")
+    return f"{note}\n\n{offer}" if offer else note
+
+def _plant_only_query(user_query: str, plant: str):
+    """Turn a plant-vs-person comparison into a plant-only question,
+    keeping the aspect the user asked about (فوائد / سمية / أوراق...)."""
+    q = _normalize_query(user_query)
+    if any(k in q for k in ("سميه", "اضرار", "خطر", "toxic", "toxique", "danger")):
+        return f"ما هي أضرار واحتياطات استعمال نبتة {plant}؟", ["toxicity"]
+    if any(k in q for k in ("تحضير", "طريقه استعمال", "كيف يستعمل", "preparer", "préparer", "how to use", "prepare")):
+        return f"كيف تُحضَّر وتُستعمل نبتة {plant}؟", ["preparation"]
+    if any(k in q for k in ("اوراق", "أوراق", "شكل", "feuille", "leaf", "leaves")):
+        return f"ما شكل أوراق نبتة {plant} وما اسمها العلمي؟", ["identification"]
+    if any(k in q for k in ("فوائد", "منافع", "bienfait", "benefit", "vertus")):
+        return f"ما هي فوائد واستعمالات نبتة {plant}؟", ["benefits"]
+    return f"حدثني باختصار عن نبتة {plant}: فوائدها واستعمالاتها واحتياطاتها.", ["general"]
+
+# --- Greeting: reply warmly, never with the out-of-scope apology. ---
+_GREETING_PATTERNS = [
+    (r"السلام عليكم|سلام عليكم|وعليكم السلام", "salaam"),
+    (r"صباح الخير|صباح النور", "morning_ar"),
+    (r"مساء الخير|مساء النور", "evening_ar"),
+    (r"مرحبا|أهلا|اهلا|سلام|لاباس|كيف حالك|كيفاش راك|كيف داير", "hello_ar"),
+    (r"bonjour|bonsoir|salut|coucou", "hello_fr"),
+    (r"hello|hi|hey|good morning|good afternoon|good evening", "hello_en"),
+    (r"شكرا|بارك الله فيك|merci|thank you|thanks", "thanks"),
+]
+_GREETING_SOCIAL_WORDS = {
+    "ورحمة", "الله", "وبركاته", "كيف", "حالك", "حالكم", "لاباس", "بخير", "الحمد", "لله",
+    "comment", "allez", "vous", "ca", "ça", "va", "how", "are", "you", "doing",
+    "beaucoup", "very", "much", "لك", "جزيلا", "وسهلا", "بك", "بكم",
+}
+
+def _greeting_kind(query: str):
+    """(kind, is_greeting_only) or (None, False)."""
+    norm = _normalize_name(query)
+    if not norm:
+        return None, False
+    for pattern, kind in _GREETING_PATTERNS:
+        m = re.search(rf"(?<![A-Za-z\u0621-\u064a\u066e-\u06d3])(?:{pattern})(?![A-Za-z\u0621-\u064a\u066e-\u06d3])",
+                      str(query or ""), flags=re.IGNORECASE)
+        if not m:
+            continue
+        rest = _normalize_name(str(query)[:m.start()] + " " + str(query)[m.end():])
+        _social_norm = {_normalize_name(w) for w in _GREETING_SOCIAL_WORDS}
+        rest_words = [w for w in rest.split() if _normalize_name(w) not in _social_norm]
+        return kind, len(rest_words) == 0
+    return None, False
+
+def _greeting_reply(query: str, lang: str) -> str:
+    kind, only = _greeting_kind(query)
+    if not kind or not only:
+        return ""
+    if kind == "salaam":
+        return "وعليكم السلام ورحمة الله وبركاته 🌿 كيف أستطيع مساعدتك في النباتات اليوم؟"
+    if kind == "morning_ar":
+        return "صباح النور 🌿 كيف أستطيع مساعدتك في النباتات اليوم؟"
+    if kind == "evening_ar":
+        return "مساء النور 🌿 كيف أستطيع مساعدتك في النباتات اليوم؟"
+    if kind == "thanks":
+        return {"fr": "Avec plaisir 🌿 Posez-moi une question sur une plante quand vous voulez.",
+                "en": "You're welcome 🌿 Ask me about a plant whenever you like."}.get(
+                    lang, "العفو 🌿 اسألني عن أي نبتة متى شئت.")
+    if lang == "fr" or kind == "hello_fr":
+        return "Bonjour et bienvenue 🌿 Comment puis-je vous aider avec les plantes aujourd'hui ?"
+    if lang == "en" or kind == "hello_en":
+        return "Hello and welcome 🌿 How can I help you with plants today?"
+    return "مرحباً بك 🌿 كيف أستطيع مساعدتك في النباتات اليوم؟"
+
+def _greeting_prefix(query: str, lang: str) -> str:
+    """Warm greeting to prepend when a greeting precedes a real question."""
+    kind, only = _greeting_kind(query)
+    if not kind or only:
+        return ""
+    if kind == "salaam":
+        return "وعليكم السلام ورحمة الله وبركاته. "
+    if lang == "fr" or kind == "hello_fr":
+        return "Bonjour. "
+    if lang == "en" or kind == "hello_en":
+        return "Hello. "
+    return "مرحباً بك. "
+
+# --- Off-topic: short apology, no answer. Deterministic strong keywords;
+# the system prompt carries the same rule for everything else. Plant
+# questions are exempt (plant words / DB name / active plant), except
+# programming/math requests, which are off-topic even about plants. ---
+_OFFTOPIC_STRONG = [
+    r"اكتب (لي )?(كود|برنامج|سكريبت)", r"برمجة|مبرمج", r"\bpython\b|\bjavascript\b|\bjava\b|\bhtml\b|\bcss\b|\bsql\b",
+    r"\bcode\b|\bprogrammer\b|\bscript\b", r"احسب لي|حل (لي )?(هذه )?(المعادلة|المسألة)|رياضيات|تكامل|مشتقة",
+    r"كرة القدم|مباراة|الدوري|كأس العالم", r"\bfootball\b|\bsoccer\b",
+    r"بيتكوين|عملات رقمية|بورصة|أسهم", r"\bbitcoin\b|\bcrypto\b|\bstock market\b",
+    r"احك (لي )?نكتة|اكتب (لي )?(قصة|شعر|قصيدة|أغنية)", r"\bjoke\b|\bpoem\b|\bsong lyrics\b",
+]
+_OFFTOPIC_GENERAL = [
+    r"سياسة|انتخابات|رئيس الدولة|حكومة|حرب|أخبار اليوم", r"\bpolitique\b|\bélection", r"\bpolitics\b|\belection\b",
+    r"فيلم|مسلسل|أغنية|موسيقى|مغني", r"\bfilm\b|\bmovie\b|\bsong\b|\bmusic\b",
+    r"طقس اليوم|درجة الحرارة اليوم|نشرة جوية", r"\bmétéo\b", r"\bweather forecast\b",
+    r"عاصمة (فرنسا|المغرب|إسبانيا|إيطاليا|ألمانيا|مصر|الجزائر|تونس)", r"\bcapitale de\b", r"\bcapital of\b",
+    r"من اخترع|من اكتشف|في أي سنة|تاريخ الحرب", r"\bqui a inventé\b", r"\bwho invented\b|\bwho discovered\b",
+    r"ترجم (لي )?هذه الجملة|ترجمة هذه الجملة", r"\btraduis cette phrase\b", r"\btranslate this sentence\b",
+    r"كم ثمن (الهاتف|السيارة|الحاسوب)|اشتري (هاتف|سيارة)", r"\bacheter un (téléphone|ordinateur)\b",
+]
+_PLANT_CONTEXT_WORDS = (
+    "نبتة نبات عشبة أعشاب زعتر شيح شيبة أزير مورينغا زيتون سنط ورقة أوراق زهرة أزهار ثمرة ثمار بذور جذر جذور "
+    "ساق زراعة غرس سقي تربة فوائد سمية تحضير استعمالات مركبات "
+    "plante plantes herbe herbes botanique feuille feuilles fleur fleurs graine graines racine racines "
+    "culture arrosage sol bienfaits toxicité préparation composés "
+    "plant plants herb herbs botanical leaf leaves flower flowers seed seeds root roots "
+    "cultivation watering soil benefits toxicity preparation compounds"
+).split()
+
+def _off_topic_reply(query: str, lang: str, species_df=None, aliases_map: dict = None,
+                     fixed_species: str = "") -> str:
+    q = str(query or "")
+    q_low = q.lower()
+    apology = _t(lang, "out_of_scope")
+    if any(re.search(p, q_low, flags=re.IGNORECASE) for p in _OFFTOPIC_STRONG):
+        return apology
+    # "من هو محمد؟" / "who is Mohamed?" — a person question, not a plant one.
+    m = re.search(r"(?:من هو|من هي|شكون هو|شكون هي|qui est|who is)\s+(.+?)[؟?.!]*$", q, flags=re.IGNORECASE)
+    if m and _person_match(m.group(1)) and not _side_is_plant_db(m.group(1), species_df, aliases_map):
+        return apology
+    if not any(re.search(p, q_low, flags=re.IGNORECASE) for p in _OFFTOPIC_GENERAL):
+        return ""
+    # Plant context exempts general keywords (e.g. طقس مناسب لزراعة الزعتر).
+    norm = _normalize_name(q)
+    if any(_normalize_name(w) in norm.split() for w in _PLANT_CONTEXT_WORDS):
+        return ""
+    if fixed_species and re.search(r"هذه|هذا|cette|ce|cet|this|that", q_low):
+        return ""
+    try:
+        if _find_db_name_mappings(q, species_df, aliases_map):
+            return ""
+    except Exception:
+        pass
+    return apology
 
 def _generate_assistant_reply(
     user_query: str,
@@ -938,16 +1253,48 @@ def _generate_assistant_reply(
     aliases_map: dict,
     fixed_species: str = ""
 ) -> str:
-    _person_reply = _person_comparison_reply(user_query, lang)
-    if _person_reply:
-        return _person_reply
+    # Greeting first: warm reply, never the out-of-scope apology.
+    _greeting = _greeting_reply(user_query, lang)
+    if _greeting:
+        return _greeting
+    _greet_prefix = _greeting_prefix(user_query, lang)
+    # Plant-vs-person comparison: refuse the comparison briefly, then
+    # answer ONLY about the plant side (name unavailable / not in DB).
+    _person_info = _person_comparison_info(user_query, species_df, aliases_map)
+    _person_note = ""
+    effective_query = user_query
+    effective_history = history
+    intents = None
+    if _person_info:
+        if not _person_info.get("plant"):
+            return _greet_prefix + _person_comparison_reply(
+                user_query, lang, species_df, aliases_map)
+        _person_note = _person_comparison_note(_person_info, lang)
+        effective_query, intents = _plant_only_query(user_query, _person_info["plant"])
+        effective_history = [dict(m) for m in (history or [])]
+        for _m in reversed(effective_history):
+            if _m.get("role") == "user" and _m.get("content") == user_query:
+                _m["content"] = effective_query
+                break
+        else:
+            effective_history.append({"role": "user", "content": effective_query})
+    else:
+        # Off-topic: short apology, no answer (deterministic keywords;
+        # the system prompt carries the same rule for the rest).
+        _off_topic = _off_topic_reply(user_query, lang, species_df, aliases_map, fixed_species)
+        if _off_topic:
+            return _greet_prefix + _off_topic
     gemini_key, groq_key = _get_api_keys()
     if not gemini_key and not groq_key:
+        if _person_info:
+            return _greet_prefix + _person_comparison_reply(
+                user_query, lang, species_df, aliases_map)
         return _t(lang, "no_api_warn")
 
-    intents = _detect_intents(user_query)
+    if intents is None:
+        intents = _detect_intents(user_query)
     db_context = _retrieve_relevant_db_context(
-        query=user_query,
+        query=effective_query,
         species_df=species_df,
         species_lookup=species_lookup,
         aliases_map=aliases_map,
@@ -962,22 +1309,32 @@ def _generate_assistant_reply(
     # comparison is general knowledge even when BOTH species records
     # were retrieved (previous check count<2 never fired then, so no
     # label was shown — live audit round 5).
-    morphology_comparison = "comparison" in intents and _is_morphology_query(user_query)
+    morphology_comparison = (
+        not _person_info and "comparison" in intents and _is_morphology_query(user_query))
     comparison_general = (
-        "comparison" in intents
+        not _person_info and "comparison" in intents
         and (db_context.count("Scientific Name:") < 2 or morphology_comparison)
     )
 
     system_prompt = _build_system_prompt(lang=lang, db_context=db_context, fixed_species=fixed_species, intents=intents)
+    if _person_info:
+        system_prompt += (
+            "\nPERSON COMPARISON OVERRIDE (CRITICAL): the user compared the plant "
+            f"«{_person_info['plant']}» with «{_person_info['person']}», which is a "
+            "person's name / not a plant and is not in the database. A short note "
+            "saying the comparison is refused is already shown to the user before "
+            "your answer — do NOT repeat it, do NOT mention or describe the person, "
+            "and answer ONLY about the plant, briefly.\n"
+        )
 
     errors = []
     reply = ""
     if gemini_key:
-        reply, g_err = _call_gemini_rest(gemini_key, system_prompt, history)
+        reply, g_err = _call_gemini_rest(gemini_key, system_prompt, effective_history)
         if g_err:
             errors.append(g_err)
     if not reply and groq_key:
-        reply, q_err = _call_groq_rest(groq_key, system_prompt, history)
+        reply, q_err = _call_groq_rest(groq_key, system_prompt, effective_history)
         if q_err:
             errors.append(q_err)
 
@@ -993,8 +1350,8 @@ def _generate_assistant_reply(
     reply = re.sub(r"```[\s\S]*?```", "", reply).strip()
     reply = _strip_unverified_urls(reply, db_context)
     reply = _apply_morphology_guards(reply, db_context + " " + user_query)
-    _mappings_now = _find_db_name_mappings(user_query, species_df, aliases_map)
-    if reply and any(m.get("ambiguous") for m in _mappings_now):
+    _mappings_now = _find_db_name_mappings(effective_query, species_df, aliases_map)
+    if reply and not _person_info and any(m.get("ambiguous") for m in _mappings_now):
         # Bare السنط: deterministically list documented species and remove
         # any false "no documented data" claim.
         for _false in ("لا توجد معلومات موثقة", "لا توجد بيانات موثقة",
@@ -1012,7 +1369,7 @@ def _generate_assistant_reply(
             }.get(lang, "")
             if _note and _note not in reply:
                 reply = f"{_note}\n\n{reply}"
-    if "comparison" in intents and reply:
+    if not _person_info and "comparison" in intents and reply:
         # Deterministically ensure the second (mapped) species is named
         # by its scientific name, not only by its vernacular name.
         _fixed_low = str(fixed_species or "").replace("_", " ").lower()
@@ -1030,6 +1387,10 @@ def _generate_assistant_reply(
         label = _labels.get(lang, _labels["en"])
         if label not in reply:
             reply = f"{label}\n\n{reply}"
+    if _person_note and reply:
+        reply = f"{_person_note}\n\n{reply}"
+    if _greet_prefix and reply:
+        reply = _greet_prefix + reply
     return reply
 
 def _flora_chat_style(theme: str = "dark", lang: str = "ar"):
