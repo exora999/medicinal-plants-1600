@@ -379,6 +379,12 @@ def _build_system_prompt(lang: str, db_context: str, fixed_species: str = "", in
         "- Safety: add ONE brief safety sentence ONLY when the asked topic involves eating/drinking/medicinal use AND a real risk exists. Otherwise no disclaimer.\n"
         "- If verified local database records are provided below, use them as priority facts for the asked aspect. If they lack the asked detail, use your botanical knowledge; never invent precise dosages or ratings you do not know — say briefly that it is not documented.\n"
         f"- Language requirement: {lang_instruction}\n\n"
+        "SCIENTIFIC-NAME GROUNDING (CRITICAL):\n"
+        "- NEVER invent or guess a scientific name for a vernacular/Darija name. Only give a scientific name that appears in the verified database records below, in the CURRENT ACTIVE PLANT line, in the identity rules below, or that the user wrote themselves.\n"
+        "- If the user gives a scientific name, use EXACTLY that name for that plant throughout the answer; never silently replace it with a different species (e.g. never turn Acacia saligna into Acacia dealbata).\n"
+        "- In a comparison, if either species is not present in the provided database records / active plant context, say briefly that its details are not documented in the local database and limit yourself to what is documented; do not fill the gap from memory as if it were verified.\n"
+        "- Do NOT describe leaf/flower/fruit morphology that is not in the provided context. If morphology is not documented there, say so briefly instead of describing it.\n"
+        "- When the database record and your own knowledge disagree on identity, the database record wins.\n\n"
         "MOROCCAN DARIJA NAME IDENTITY (CRITICAL — never confuse these):\n"
         "- أزير (azir) = rosemary, Salvia rosmarinus (syn. Rosmarinus officinalis). It is NOT oregano and NOT thyme.\n"
         "- زعتر (zaatar) = thyme (Thymus spp.) / oregano (Origanum spp.) depending on region — never rosemary.\n"
@@ -855,7 +861,19 @@ def _flora_chat_style(theme: str = "dark"):
     .st-key-l3chab_panel [data-testid="stChatInput"] {
       background:#ffffff!important;border-color:rgba(11,110,79,.5)!important;
       box-shadow:0 10px 24px rgba(6,63,46,.18)!important;}
-    .st-key-l3chab_panel [data-testid="stChatInput"] textarea {color:#10231b!important;}
+    .st-key-l3chab_panel [data-testid="stChatInput"] textarea {color:#10231b!important;caret-color:#10231b!important;}
+    .st-key-l3chab_panel [class*="st-key-flora_ui_"] [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) [data-testid="stChatMessageContent"],
+    .st-key-l3chab_panel [class*="st-key-flora_ui_"] [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) [data-testid="stChatMessageContent"] * {
+      color:#10231b!important;}
+    .st-key-l3chab_panel [class*="st-key-flora_ui_"] [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) [data-testid="stChatMessageContent"] {
+      background:linear-gradient(180deg,#ffffff,#f3ead2)!important;border-color:rgba(11,110,79,.35)!important;}
+    .st-key-l3chab_panel [class*="st-key-flora_ui_"] [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"],
+    .st-key-l3chab_panel [class*="st-key-flora_ui_"] [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] * {
+      color:#ffffff!important;}
+    .st-key-l3chab_panel [class*="st-key-flora_ui_"] [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] {
+      background:linear-gradient(135deg,#0e9f6e,#0a6b4a)!important;}
+    .st-key-l3chab_panel .flora-empty .flora-empty-title {color:#0b3d2c!important;}
+    .st-key-l3chab_panel .flora-empty .flora-empty-body {color:#23483a!important;}
     .st-key-l3chab_panel [data-testid="stChatInput"] textarea::placeholder {color:#5b7a6c!important;}
     .st-key-l3chab_panel .flora-species {background:rgba(11,110,79,.12)!important;color:#0b3d2c!important;}
     .st-key-l3chab_panel .stButton button {color:#0b3d2c!important;}
