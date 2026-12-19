@@ -377,7 +377,7 @@ def _find_db_name_mappings(query: str, species_df, aliases_map: dict = None) -> 
 # fields, so comparisons were answered from memory and got these wrong
 # (Acacia saligna described as bipinnate; olive leaves as alternate).
 _MORPHOLOGY_GUARD_FACTS = {
-    "acacia saligna": "Acacia saligna: adult foliage consists of phyllodes (flattened petioles/rachises — leaf stalks/axes, not true leaf blades), simple, linear to lanceolate, willow-like, often slightly curved — NOT bipinnate compound leaves. Bipinnate true leaves occur only on seedlings / very young plants.",
+    "acacia saligna": "Acacia saligna: adult foliage consists of phyllodes (flattened petioles/rachises — leaf stalks/axes, not true leaf blades), simple, linear to lanceolate, willow-like, often slightly curved — NOT bipinnate compound leaves. Bipinnate true leaves occur only on seedlings / very young plants. EXACT ARABIC DEFINITION to use verbatim if defining phyllodes: الفيلودات هي عنق ورقة أو محور ورقة مركبة متفلطح يقوم بوظيفة الورقة. Never define them as صفيحات من الساق or أوراق معدلة من الساق.",
     "olea europaea": "Olea europaea: leaves are OPPOSITE (paired at each node), simple, lanceolate, dark green above and silvery-pale below — NOT alternate.",
 }
 _MORPHOLOGY_KEYWORDS = ["اوراق", "أوراق", "ورقه", "ورقة", "شكل", "feuille", "feuilles", "leaf", "leaves",
@@ -404,6 +404,21 @@ def _apply_morphology_guards(reply: str, context_text: str) -> str:
     ctx = str(context_text or "").lower()
     # No overconfident identification claims for morphology comparisons.
     reply = reply.replace("بسهولة", "في الغالب").replace("easily distinguished", "usually distinguished")
+    # Deterministic phyllode-definition correction: wrong definitions
+    # (صفيحات من الساق/السنبلة, أوراق معدلة من الساق...) replaced by the
+    # exact botanical definition, whatever the LLM wrote.
+    _phyllode_def = "عنق ورقة أو محور ورقة مركبة متفلطح يقوم بوظيفة الورقة"
+    t_wrong_defs = [
+        r"(?:الفيلودات|فيلودات|الفيلود|فيلود)\s*(?:هي|هو|عبارة عن|تتكون من|تتكوّن من|تُعرّف بأنها|تعرف بأنها)?\s*[^.،؛\n]{0,30}?(?:صفيحات|صفائح|أوراق معدلة|اوراق معدلة|أوراق متحورة|أجزاء من الساق|سيقان مسطحة)[^.،؛\n]{0,40}",
+        r"(?:phyllodes?)\s+(?:are|is)\s+(?:modified\s+)?(?:leaves|stems|stem\s+parts)[^.\n]{0,40}",
+        r"(?:phyllodes?)\s+(?:sont|est)\s+des?\s+(?:feuilles\s+modifiées|tiges)[^.\n]{0,40}",
+    ]
+    for _pat in t_wrong_defs:
+        reply = re.sub(_pat, "الفيلودات هي " + _phyllode_def, reply, flags=re.IGNORECASE)
+    for wrong in ("صفيحات من الساق", "صفيحات من السنبلة", "صفائح من الساق",
+                  "أوراق معدلة من الساق", "اوراق معدلة من الساق",
+                  "أوراق متحولة من الساق", "أوراق متحورة من الساق"):
+        reply = reply.replace(wrong, _phyllode_def)
     if "acacia saligna" in ctx or "السنط" in ctx:
         for wrong in ("مركبة ريشية مضاعفة", "مركّبة ريشية مضاعفة", "أوراق مركبة ريشية",
                       "اوراق مركبه ريشيه", "bipinnate compound leaves", "feuilles bipennées composées"):
@@ -568,7 +583,7 @@ def _build_system_prompt(lang: str, db_context: str, fixed_species: str = "", in
         "- If the user gives a scientific name, use EXACTLY that name for that plant throughout the answer; never silently replace it with a different species (e.g. never turn Acacia saligna into Acacia dealbata).\n"
         "- In a comparison, if either species is not present in the provided database records / active plant context, you may still compare using general botanical knowledge for the undocumented species, clearly labeled as general information not from the project database (label above); documented traits from the records stay unlabeled and authoritative. Scientific names must still come only from the DB NAME MAPPING / records / user — never substitute a similar species. In a comparison answer, explicitly name BOTH species by their scientific names (especially the second species, e.g. Acacia saligna), not only by vernacular name.\n"
         "- Leaf/flower/fruit morphology not in the provided context may be described from general knowledge ONLY with the general-information label, and only if you are confident; if unsure, say briefly that it is not documented and you are not certain, instead of guessing.\n"
-        "- MORPHOLOGY COMPARISONS (CRITICAL): morphology is NOT in the database records, so any leaf/flower/fruit comparison is general knowledge and must carry the general-information label plus a short uncertainty note (appearance varies with age and conditions). Never claim species are distinguished 'بسهولة' / easily. CURATED MORPHOLOGY GUARD FACTS, when provided, are authoritative: Acacia saligna adult foliage = simple phyllodes (bipinnate only on seedlings), Olea europaea leaves = opposite. Never contradict them.\n"
+        "- MORPHOLOGY COMPARISONS (CRITICAL): morphology is NOT in the database records, so any leaf/flower/fruit comparison is general knowledge and must carry the general-information label plus a short uncertainty note (appearance varies with age and conditions). Never claim species are distinguished 'بسهولة' / easily. CURATED MORPHOLOGY GUARD FACTS, when provided, are authoritative: Acacia saligna adult foliage = simple phyllodes (bipinnate only on seedlings), Olea europaea leaves = opposite. Never contradict them. If you define phyllodes in Arabic use EXACTLY: الفيلودات هي عنق ورقة أو محور ورقة مركبة متفلطح يقوم بوظيفة الورقة — never صفيحات من الساق/السنبلة or أوراق معدلة من الساق.\n"
         "- When the database record and your own knowledge disagree on identity, the database record wins.\n"
         "- FICHE / NATIONAL-STUDY QUESTIONS (CRITICAL): if the user asks about the fiche, البطاقة, الدراسة الوطنية, or Moroccan ethnobotany data (part used, mode of use, citations count, toxicity warning), answer the documented fields FIRST and exactly from the National Study / Moroccan ethnobotany fields in the records below, quoting numbers exactly as given (e.g. citations count). Never substitute general knowledge (e.g. fruit/oil) for a documented field (e.g. documented part used = leaves). Only a field that is absent may be supplemented with general knowledge, clearly labeled as general information not from the project database, and never with invented numbers or citation counts.\n"
         "- If a DB NAME MAPPING block is provided, it is authoritative: the vernacular name equals exactly that scientific name. Never replace it with a similar species from memory (e.g. السنط الصفصافي = Acacia saligna, NEVER Acacia dealbata).\n\n"
