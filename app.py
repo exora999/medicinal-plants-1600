@@ -6155,7 +6155,7 @@ def _select_mode(mode_key):
     st.session_state["selected_mode_key"] = mode_key
     st.session_state["active_mode"] = mode_key
 
-# Two large cards (reference design): selected = dark green fill +
+# Two compact cards (reference design): selected = dark green fill +
 # bright green border + green check circle; unselected = dark navy +
 # grey border + empty circle; icon box at inline-start (right in RTL),
 # check circle at inline-end. Title/subtitle in the button label,
@@ -6178,12 +6178,12 @@ def _mode_card_css(btn_key, icon, selected):
         check_bg, check_c, check_border = "transparent", "transparent", "#7d99a8"
         icon_bg = "rgba(148,197,255,.10)"
     check = "✓" if selected else ""
-    _pad = "18px 118px 18px 84px" if _mode_dir == "rtl" else "18px 84px 18px 118px"
-    _pad_m = "14px 88px 14px 62px" if _mode_dir == "rtl" else "14px 62px 14px 88px"
+    _pad = "12px 68px 12px 48px" if _mode_dir == "rtl" else "12px 48px 12px 68px"
+    _pad_m = "10px 56px 10px 42px" if _mode_dir == "rtl" else "10px 42px 10px 56px"
     return f"""
   .st-key-{btn_key} button {{
       position: relative !important; width: 100% !important;
-      min-height: 118px !important; border-radius: 22px !important;
+      min-height: 76px !important; border-radius: 16px !important;
       background: {bg} !important; border: 2px solid {border} !important;
       padding: {_pad} !important; cursor: pointer !important;
       box-shadow: {"0 0 0 1px rgba(52,211,153,.35), 0 14px 34px rgba(6,63,46,.45)" if selected else "none"} !important;
@@ -6192,34 +6192,34 @@ def _mode_card_css(btn_key, icon, selected):
       transform: translateY(-1px); }}
   .st-key-{btn_key} button p {{
       white-space: pre-line !important; text-align: center !important;
-      color: {sub_c} !important; font-size: 1.02rem !important;
-      font-weight: 600 !important; line-height: 1.55 !important; margin: 0 !important; }}
+      color: {sub_c} !important; font-size: 12.5px !important;
+      font-weight: 600 !important; line-height: 1.35 !important; margin: 0 !important; }}
   .st-key-{btn_key} button p::first-line {{
-      color: {title_c} !important; font-size: 1.55rem !important;
+      color: {title_c} !important; font-size: 17px !important;
       font-weight: 800 !important; }}
   .st-key-{btn_key} button::after {{
       content: "{icon}"; position: absolute; top: 50%;
-      inset-inline-start: 20px; transform: translateY(-50%);
-      width: 78px; height: 78px; border-radius: 18px;
+      inset-inline-start: 14px; transform: translateY(-50%);
+      width: 44px; height: 44px; border-radius: 12px;
       background: {icon_bg}; display: flex; align-items: center;
-      justify-content: center; font-size: 2.1rem; pointer-events: none; }}
+      justify-content: center; font-size: 1.25rem; pointer-events: none; }}
   .st-key-{btn_key} button::before {{
       content: "{check}"; position: absolute; top: 50%;
-      inset-inline-end: 26px; transform: translateY(-50%);
-      width: 42px; height: 42px; border-radius: 50%;
+      inset-inline-end: 16px; transform: translateY(-50%);
+      width: 26px; height: 26px; border-radius: 50%;
       background: {check_bg}; color: {check_c};
-      border: 2.5px solid {check_border};
+      border: 2px solid {check_border};
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.35rem; font-weight: 900; pointer-events: none; }}
+      font-size: .9rem; font-weight: 900; pointer-events: none; }}
   @media (max-width: 640px) {{
-    .st-key-{btn_key} button {{ min-height: 96px !important;
+    .st-key-{btn_key} button {{ min-height: 68px !important;
         padding: {_pad_m} !important; }}
-    .st-key-{btn_key} button::after {{ width: 56px; height: 56px;
-        font-size: 1.6rem; inset-inline-start: 12px; }}
-    .st-key-{btn_key} button::before {{ width: 34px; height: 34px;
-        inset-inline-end: 14px; }}
-    .st-key-{btn_key} button p::first-line {{ font-size: 1.2rem !important; }}
-    .st-key-{btn_key} button p {{ font-size: .9rem !important; }}
+    .st-key-{btn_key} button::after {{ width: 36px; height: 36px;
+        font-size: 1.05rem; inset-inline-start: 10px; }}
+    .st-key-{btn_key} button::before {{ width: 22px; height: 22px;
+        inset-inline-end: 10px; }}
+    .st-key-{btn_key} button p::first-line {{ font-size: 15px !important; }}
+    .st-key-{btn_key} button p {{ font-size: 11.5px !important; }}
   }}"""
 st.markdown(
     "<style>.st-key-mode_cards button { direction: " + _mode_dir + " !important; }"
