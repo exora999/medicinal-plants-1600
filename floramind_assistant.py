@@ -39,7 +39,7 @@ ASSISTANT_TEXT = {
 "out_of_scope": "عذراً، أنا متخصص في النباتات فقط."
     },
     "fr": {
-        "tab_label": "🌿 L'herboriste",
+        "tab_label": "AL3CHAB 🌿",
         "plant_chat_title": "Questions sur cette plante",
         "plant_chat_sub": "Posez une question précise — bienfaits, préparation, toxicité, composés — réponse centrée uniquement sur votre question.",
         "general_title": "L'herboriste",
@@ -67,7 +67,7 @@ ASSISTANT_TEXT = {
 "out_of_scope": "Désolé, je suis spécialisé uniquement dans les plantes."
     },
     "en": {
-        "tab_label": "🌿 Herbalist",
+        "tab_label": "AL3CHAB 🌿",
         "plant_chat_title": "Ask About This Plant",
         "plant_chat_sub": "Ask one specific question — benefits, preparation, toxicity, compounds — and get an answer focused only on that.",
         "general_title": "Herbalist",
