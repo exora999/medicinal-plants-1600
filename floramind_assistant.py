@@ -31,7 +31,7 @@ ASSISTANT_TEXT = {
         "q1_gen": "🌿 ما الفرق بين الشيح والشيبة من حيث الفوائد والسمية؟",
         "q2_gen": "ما هي أشهر النباتات الطبية المتوطنة في المغرب؟",
         "q3_gen": "🧪 ما هي المركبات الفعالة في الزعتر المغربي (Thymus)؟",
-                "fab_help": "العشاب L3CHAB — اسأل عن أي نبتة",
+                "fab_help": "العشاب — اسأل عن أي نبتة",
         "close_btn": "✕",
         "general_chat_btn": "💬 محادثة عامة",
         "ask_plant_btn": "🌿 اسأل العشاب عن هذه النبتة",
@@ -42,9 +42,9 @@ ASSISTANT_TEXT = {
         "tab_label": "AL3CHAB 🌿",
         "plant_chat_title": "Questions sur cette plante",
         "plant_chat_sub": "Posez une question précise — bienfaits, préparation, toxicité, composés — réponse centrée uniquement sur votre question.",
-        "general_title": "L'herboriste",
+        "general_title": "AL3CHAB",
         "general_sub": "Posez une question précise sur une plante — réponse claire et centrée uniquement sur votre question.",
-        "welcome_title": "Bienvenue chez L3CHAB 🌿",
+        "welcome_title": "Bienvenue chez AL3CHAB 🌿",
         "welcome_body": "Posez-moi une question sur une plante, je répondrai uniquement à ce que vous demandez. Essayez un exemple ou écrivez votre question :",
         "hint_focused": "Réponses courtes, centrées sur votre question",
         "input_placeholder": "Posez votre question sur les plantes ici (ex. Quels sont les bienfaits du romarin ?)...",
@@ -59,20 +59,20 @@ ASSISTANT_TEXT = {
         "q1_gen": "🌿 Quelle est la différence entre l'armoise blanche et l'absinthe ?",
         "q2_gen": "Quelles sont les plantes médicinales endémiques du Maroc ?",
         "q3_gen": "🧪 Quels sont les composés actifs du thym marocain ?",
-                "fab_help": "L3CHAB — posez une question sur une plante",
+                "fab_help": "AL3CHAB — posez une question sur une plante",
         "close_btn": "✕",
         "general_chat_btn": "💬 Discussion générale",
-        "ask_plant_btn": "🌿 Demander à l'herboriste sur cette plante",
-        "ask_plant_hint": "Bienfaits, préparation, toxicité, composés… L3CHAB s'ouvrira en bas de l'écran.",
+        "ask_plant_btn": "🌿 Demander à AL3CHAB sur cette plante",
+        "ask_plant_hint": "Bienfaits, préparation, toxicité, composés… AL3CHAB s'ouvrira en bas de l'écran.",
 "out_of_scope": "Désolé, je suis spécialisé uniquement dans les plantes."
     },
     "en": {
         "tab_label": "AL3CHAB 🌿",
         "plant_chat_title": "Ask About This Plant",
         "plant_chat_sub": "Ask one specific question — benefits, preparation, toxicity, compounds — and get an answer focused only on that.",
-        "general_title": "Herbalist",
+        "general_title": "AL3CHAB",
         "general_sub": "Ask a specific question about any plant — a clear answer focused only on what you asked.",
-        "welcome_title": "Welcome to L3CHAB 🌿",
+        "welcome_title": "Welcome to AL3CHAB 🌿",
         "welcome_body": "Ask me about any plant and I will answer only your question, briefly. Try an example or write your own:",
         "hint_focused": "Short answers, focused on your question only",
         "input_placeholder": "Ask your plant-related question here (e.g., What are the benefits of rosemary?)...",
@@ -87,11 +87,11 @@ ASSISTANT_TEXT = {
         "q1_gen": "🌿 What is the difference between Artemisia herba-alba and Artemisia absinthium?",
         "q2_gen": "What are the most famous medicinal plants native to Morocco?",
         "q3_gen": "🧪 What are the active compounds in Moroccan thyme?",
-                "fab_help": "L3CHAB — ask about any plant",
+                "fab_help": "AL3CHAB — ask about any plant",
         "close_btn": "✕",
         "general_chat_btn": "💬 General chat",
-        "ask_plant_btn": "🌿 Ask the Herbalist about this plant",
-        "ask_plant_hint": "Benefits, preparation, toxicity, compounds… L3CHAB will open at the bottom of the screen.",
+        "ask_plant_btn": "🌿 Ask AL3CHAB about this plant",
+        "ask_plant_hint": "Benefits, preparation, toxicity, compounds… AL3CHAB will open at the bottom of the screen.",
 "out_of_scope": "Sorry, I specialize only in plants."
     }
 }
@@ -647,7 +647,7 @@ def _build_system_prompt(lang: str, db_context: str, fixed_species: str = "", in
     asked = "; ".join(aspect.get(i, aspect["general"]) for i in intents)
 
     prompt = (
-        "You are L3CHAB (العشاب, al-Ashab, the herbalist), a botanical assistant inside the 'Morocco Flora AI' platform.\n\n"
+        "You are AL3CHAB (العشاب), a botanical assistant inside the 'Morocco Flora AI' platform. Your name is always العشاب in Arabic and AL3CHAB in French or English; never translate it.\n\n"
         "STRICT DOMAIN RULE (CRITICAL):\n"
         "- ONLY answer questions about plants, herbs, botany, taxonomy, phytochemistry, medicinal plants, traditional remedies, plant toxicity, agriculture and plant care.\n"
         "- For ANY question outside the plant domain, reply ONLY with this exact message and nothing else:\n"
@@ -1395,7 +1395,7 @@ def _generate_assistant_reply(
 
 def _flora_chat_style(theme: str = "dark", lang: str = "ar"):
     # The app supplies the active palette, typefaces and light/dark variables.
-    _fab_label = {"ar": "العشاب", "fr": "L'herboriste", "en": "Herbalist"}.get(lang, "Herbalist")
+    _fab_label = {"ar": "العشاب", "fr": "AL3CHAB", "en": "AL3CHAB"}.get(lang, "AL3CHAB")
     st.html(r"""<style>
 /* Uses the app's embedded typefaces and palette. */
 .st-key-l3chab_fab{position:fixed!important;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:10001!important;width:auto!important}
