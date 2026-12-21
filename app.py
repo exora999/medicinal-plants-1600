@@ -3070,11 +3070,14 @@ _FLORA_DAY = r"""
 
 
 
-/* Fixed top header (language / model / theme): pinned to the top of the
-   viewport instead of travelling down over the page while scrolling.
-   The block-container top padding below is the spacer that reserves
-   exactly the header height in the flow, so no content is hidden
-   underneath it at rest; scroll-padding keeps anchored content clear.
+/* Fixed top header (language / model / theme): flush with the very top
+   of the viewport, full width and fully opaque, so no scrolled content
+   can show above or beside it. The Community Cloud host bar height
+   (--mf-host-top) is absorbed as internal top padding: the opaque
+   background extends to top:0 covering the gap, while the controls sit
+   below the host controls. The block-container top padding is the
+   spacer reserving host + header height in the flow, so no content is
+   hidden underneath at rest; scroll-padding keeps anchors clear.
    z-index 101 stays well below the assistant FAB/panel (10001/10002),
    while select dropdowns are lifted above the header. */
 .stApp .block-container{
@@ -3082,24 +3085,30 @@ _FLORA_DAY = r"""
 }
 .stApp [data-testid="stLayoutWrapper"]:has(>.st-key-flora_header){
  position:fixed!important;
- top:var(--mf-host-top,0px)!important;
- left:var(--gutter);right:var(--gutter);
- width:auto;max-width:1250px;margin-inline:auto;
- height:var(--header);z-index:101;
+ top:0!important;left:0!important;right:0!important;
+ width:100%!important;max-width:none!important;margin:0!important;
+ height:calc(var(--mf-host-top,0px) + var(--header));z-index:101;
 }
 .stApp .st-key-flora_header{
- position:fixed!important;top:var(--mf-host-top,0px)!important;
- left:var(--gutter);right:var(--gutter);
- width:auto;max-width:1250px;margin-inline:auto;
- height:var(--header);min-height:var(--header);
+ position:fixed!important;top:0!important;
+ left:0!important;right:0!important;
+ width:100%!important;max-width:none!important;margin:0!important;
+ height:calc(var(--mf-host-top,0px) + var(--header));
+ min-height:calc(var(--mf-host-top,0px) + var(--header));
  box-sizing:border-box;z-index:101;
+ padding-top:var(--mf-host-top,0px);
+ padding-inline:max(var(--gutter),calc((100vw - 1250px)/2));
+ background:var(--ground)!important;
+ backdrop-filter:none!important;
+ clip-path:none!important;
+ box-shadow:0 1px 0 color-mix(in srgb,var(--edge) 60%,transparent),
+  0 10px 30px var(--shade)!important;
 }
-@media(min-width:1200px){
- .stApp [data-testid="stLayoutWrapper"]:has(>.st-key-flora_header),
- .stApp .st-key-flora_header{
-  left:92px;right:92px;
- }
+.stApp .st-key-flora_header [data-testid="stHorizontalBlock"]{
+ min-height:calc(var(--header) - 1px);
 }
+/* Host controls (Share etc.) stay visible above the opaque top strip. */
+.stApp [data-testid="stHeader"]{z-index:1000!important}
 [data-baseweb="popover"],.react-aria-Popover,[data-testid="stSelectboxVirtualDropdown"]{
  z-index:10000!important;
 }
