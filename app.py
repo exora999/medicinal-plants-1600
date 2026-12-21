@@ -3069,6 +3069,41 @@ _FLORA_DAY = r"""
 .st-key-mf_capture [data-testid="stFileUploaderDropzone"] button:focus-visible{outline:3px solid var(--deep)!important}
 
 
+
+/* Fixed top header (language / model / theme): pinned to the top of the
+   viewport instead of travelling down over the page while scrolling.
+   The block-container top padding below is the spacer that reserves
+   exactly the header height in the flow, so no content is hidden
+   underneath it at rest; scroll-padding keeps anchored content clear.
+   z-index 101 stays well below the assistant FAB/panel (10001/10002),
+   while select dropdowns are lifted above the header. */
+.stApp .block-container{
+ padding-top:calc(var(--mf-host-top,0px) + var(--header))!important;
+}
+.stApp [data-testid="stLayoutWrapper"]:has(>.st-key-flora_header){
+ position:fixed!important;
+ top:var(--mf-host-top,0px)!important;
+ left:var(--gutter);right:var(--gutter);
+ width:auto;max-width:1250px;margin-inline:auto;
+ height:var(--header);z-index:101;
+}
+.stApp .st-key-flora_header{
+ position:fixed!important;top:var(--mf-host-top,0px)!important;
+ left:var(--gutter);right:var(--gutter);
+ width:auto;max-width:1250px;margin-inline:auto;
+ height:var(--header);min-height:var(--header);
+ box-sizing:border-box;z-index:101;
+}
+@media(min-width:1200px){
+ .stApp [data-testid="stLayoutWrapper"]:has(>.st-key-flora_header),
+ .stApp .st-key-flora_header{
+  left:92px;right:92px;
+ }
+}
+[data-baseweb="popover"],.react-aria-Popover,[data-testid="stSelectboxVirtualDropdown"]{
+ z-index:10000!important;
+}
+
 """
 _FLORA_NIGHT = r"""
 :root:root:root{color-scheme:dark;--ink:hsl(var(--h) 18% 96%);--text:hsl(var(--h) 13% 80%);--sub:hsl(var(--h) 14% 73%);--accent:hsl(var(--h) 70% 71%);--deep:hsl(var(--h) 72% 79%);--ground:hsl(var(--h) 29% 8%);--surface:hsl(var(--h) 26% 12%);--soft:hsl(var(--h) 29% 16%);--edge:hsl(var(--h) 21% 24%);--glass:hsl(var(--h) 24% 13% / .91);--sky:hsl(var(--h) 50% 23% / .65);--light:hsl(var(--glow) 37% 31% / .28);--shade:rgb(0 0 0 / .18);--line:hsl(var(--h) 35% 66% / .54)}
