@@ -1450,6 +1450,56 @@ def _flora_chat_style(theme: str = "dark", lang: str = "ar"):
  .flora-heading{font-size:1.08rem}
 }
 
+/* Clear both in-page and host-drawn badges. Use the safe area on phones. */
+.st-key-l3chab_fab{bottom:calc(94px + env(safe-area-inset-bottom,0px))!important;right:calc(18px + env(safe-area-inset-right,0px))!important}
+.st-key-l3chab_panel{
+ bottom:calc(70px + env(safe-area-inset-bottom,0px))!important;
+ max-height:calc(100dvh - 86px - var(--mf-host-top,0px) - env(safe-area-inset-bottom,0px))!important
+}
+.mf-welcome{padding:2px 3px;text-align:start;color:var(--ink)}
+.mf-welcome strong{font-size:1.08rem;line-height:1.6;display:block;color:var(--deep)}
+.stApp .mf-welcome p{margin:4px 0 0;line-height:1.58;color:var(--text);font-size:.91rem}
+.stApp [class*="st-key-flora_example_"] button{
+ width:100%;background:var(--soft);box-shadow:none;border:1px solid var(--faint);
+ text-align:start;justify-content:flex-start;min-height:39px;padding:7px 12px;border-radius:13px;color:var(--deep);direction:var(--mf-dir)
+}
+.stApp [class*="st-key-flora_example_"] button:hover{background:var(--ground);border-color:var(--accent)}
+.stApp [class*="st-key-flora_example_"] button p{font-size:.91rem;line-height:1.56;text-align:start;font-weight:600;white-space:normal}
+.st-key-l3chab_panel [data-testid=stVerticalBlock]:has(.mf-welcome){gap:8px}
+.st-key-l3chab_panel [data-testid=stChatInput] textarea{font-size:16px!important}
+@media(max-width:640px){
+ .st-key-l3chab_fab{right:calc(10px + env(safe-area-inset-right,0px))!important}
+ .stApp [class*="st-key-flora_example_"] button p{font-size:.87rem}
+ .st-key-l3chab_panel [data-testid=stChatInput] textarea{min-height:0!important}
+}
+
+/* Raw HTML in st.markdown has a negative end margin by default. */
+.st-key-l3chab_panel [data-testid="stMarkdownContainer"]:has(>.mf-welcome){margin-block-end:0!important}
+.st-key-l3chab_panel .mf-welcome p{margin-bottom:0!important}
+.st-key-l3chab_panel [data-testid=stVerticalBlock][height="300px"]:has(.mf-welcome),
+.st-key-l3chab_panel [data-testid=stLayoutWrapper][height="300px"]:has(.mf-welcome){
+ height:auto!important;max-height:min(420px,46dvh)!important;overflow-y:auto
+}
+/* The lower-left launcher sits in its own mobile strip, clear of the
+   hosted badge on the right and the scrolling controls above it. */
+@media(max-width:900px){
+ [data-testid="stMain"]:has(.st-key-l3chab_fab){height:calc(100dvh - 64px - env(safe-area-inset-bottom,0px))!important;flex:none!important;width:100%}
+ .st-key-l3chab_fab{bottom:calc(9px + env(safe-area-inset-bottom,0px))!important;left:calc(14px + env(safe-area-inset-left,0px));right:auto!important}
+ .st-key-l3chab_fab:before{content:"";position:fixed;bottom:0;left:0;right:0;height:calc(64px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:var(--mf-rule);z-index:-1;pointer-events:none}
+ .stApp .st-key-l3chab_fab button{height:46px!important;width:46px!important;min-height:46px!important}
+ .st-key-l3chab_fab::after{top:50%;bottom:auto;transform:translateY(-50%);left:46px;right:auto;border:0;box-shadow:none;font-size:.92rem;width:max-content;padding:4px 8px}
+}
+
+
+/* The greeting can grow with the length of the localized examples.
+   The usual fixed-height message history returns on the first question. */
+.st-key-l3chab_panel [data-testid=stLayoutWrapper]:has(>[class*="st-key-flora_history_"] .mf-welcome),
+.st-key-l3chab_panel [class*="st-key-flora_history_"]:has(.mf-welcome){
+ height:auto!important;min-height:0!important;max-height:min(420px,49dvh)!important;overflow-y:auto!important
+}
+.st-key-l3chab_panel [class*="st-key-flora_history_"]{border:var(--mf-rule);border-radius:16px;max-height:min(300px,54dvh);overflow-y:auto}
+
+
 </style>""")
     st.markdown(f'<style>.st-key-l3chab_fab::after {{content:"{_fab_label}"!important;}}</style>', unsafe_allow_html=True)
 
@@ -1500,11 +1550,29 @@ def _render_chat_interface(
             st.markdown(f'<style>.st-key-flora_ui_{widget_prefix} [data-testid="stChatMessageContent"] {{direction:rtl;text-align:right;}} .st-key-flora_ui_{widget_prefix} textarea {{direction:rtl;text-align:right;}}</style>', unsafe_allow_html=True)
         triggered_prompt = None
 
-        chat_container = st.container(height=300 if compact else 440, border=True)
+        # Fit translated examples to their content. Once the conversation
+        # starts, keep the original scrollable history size.
+        history_height = "content" if compact and not st.session_state[chat_state_key] else (300 if compact else 440)
+        chat_container = st.container(height=history_height, border=True, key=f"flora_history_{widget_prefix}")
         empty_welcome = None
         with chat_container:
             if not st.session_state[chat_state_key]:
                 empty_welcome = st.empty()
+                with empty_welcome.container():
+                    st.markdown(
+                        f'<div class="mf-welcome" dir="{page_dir}">'
+                        f'<strong>{html.escape(_t(lang, "welcome_title"))}</strong>'
+                        f'<p>{html.escape(_t(lang, "welcome_body"))}</p></div>',
+                        unsafe_allow_html=True,
+                    )
+                    # The prompt follows the same history, species and reply
+                    # path as a typed question. The greeting stays out of history.
+                    for index, prompt in enumerate(quick_prompts[:3]):
+                        if st.button(
+                            prompt, key=f"flora_example_{widget_prefix}_{index}",
+                            use_container_width=True,
+                        ):
+                            triggered_prompt = prompt
             for msg in st.session_state[chat_state_key]:
                 avatar = "🧑" if msg["role"] == "user" else "🌿"
                 with st.chat_message(msg["role"], avatar=avatar):

@@ -106,7 +106,7 @@ TEXT = {
         "crop_hint": "Drag the green box edges to frame the leaf or flower closely before clicking Analyse.",
         "crop_zoom_fallback": "🔍 Center Zoom / Crop (%)",
         "ready_img": "✅ Image Ready",
-        "analyse": "📊  |  Analyse Plant  ➔",
+        "analyse": "📊  Analyse Plant  ➔",
         "upload_first": "Please upload or capture at least one plant photo first.",
         "running": "🌿 Analysing plant image(s) & generating visual attention map...",
         "fetching": "🧪 Retrieving chemical compounds from PubChem...",
@@ -211,7 +211,7 @@ TEXT = {
         "crop_hint": "Ajustez le cadre vert autour de la feuille ou de la fleur avant d'analyser.",
         "crop_zoom_fallback": "🔍 Zoom / Recadrage central (%)",
         "ready_img": "✅ Image prête",
-        "analyse": "📊  |  Analyser la plante  ➔",
+        "analyse": "📊  Analyser la plante  ➔",
         "upload_first": "Veuillez importer ou prendre au moins une photo d’une plante.",
         "running": "🌿 Analyse de la plante et génération de la carte Grad-CAM...",
         "fetching": "🧪 Récupération des composés chimiques (PubChem)...",
@@ -316,7 +316,7 @@ TEXT = {
         "crop_hint": "اسحب حدود المربع الأخضر لتحديد الورقة أو الزهرة بدقة قبل الضغط على تحليل النبتة.",
         "crop_zoom_fallback": "🔍 تقريب وقص مركز الصورة (%)",
         "ready_img": "✅ الصورة جاهزة",
-        "analyse": "📊  |  تحليل النبتة  ➔",
+        "analyse": "📊  تحليل النبتة  ←",
         "upload_first": "يرجى رفع صورة النبتة أو التقاطها أولاً.",
         "running": "🌿 جارٍ تحليل النبتة ودمج الصور وتوليد خريطة التركيز البصري...",
         "fetching": "🧪 جارٍ جلب المركبات الكيميائية من PubChem...",
@@ -2894,8 +2894,8 @@ _FLORA_DAY = r"""
 
 
 /* Keep adjacent region names legible without changing the map or its evidence colors. */
-.morocco-map-card svg text:nth-of-type(2){transform:translate(-2px,-9px)}
-.morocco-map-card svg text:nth-of-type(3){transform:translate(1px,7px)}
+
+
 .stApp [data-testid="stCheckbox"] label:has(input:checked)>div:has(>svg){background:var(--act)!important;border-color:var(--act)!important}
 .stApp [data-testid="stSlider"] [data-testid="stSliderThumbValue"]{color:var(--deep)}
 .stApp [data-testid="stSlider"] [data-testid="stSliderTickBar"]{color:var(--sub)}
@@ -2904,6 +2904,171 @@ _FLORA_DAY = r"""
 
 .st-key-mode_photo_btn{--mf-icon:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTggM0g1YTIgMiAwIDAgMC0yIDJ2M20xMy01aDNhMiAyIDAgMCAxIDIgMnYzTTggMjFINWEyIDIgMCAwIDEtMi0ydi0zbTEzIDVoM2EyIDIgMCAwIDAgMi0ydi0zTTE2LjUgNy41Yy0zLjYgMS40LTUuMi4xLTcuNiAyLjVhMy44IDMuOCAwIDEgMCA1LjQgNS40YzEuOS0xLjkgMi4zLTUgMi4yLTcuOVpNNyAxN2w1LTUiLz48L3N2Zz4=")}
 .st-key-mode_search_btn{--mf-icon:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTAuNSIgY3k9IjEwLjUiIHI9IjcuMyIvPjxwYXRoIGQ9Im0xNiAxNiA1IDUiLz48L3N2Zz4=")}
+/* App chrome. Leave room for Community Cloud controls drawn by the host. */
+.stApp [data-testid="stAppForkButton"],[data-testid="stForkButton"],.stApp [data-testid="stAppDeployButton"],
+.stApp [data-testid="stToolbarActions"] :is(a,button):is([aria-label*="fork" i],[title*="fork" i]),
+.stApp [data-testid="stToolbarActions"]:has(a[href*="/fork"]),
+[data-testid="stAppViewerBadge"],[class^="viewerBadge_"],[class*=" viewerBadge_"],[class^="_viewerBadge"]{display:none!important}
+.stApp .block-container{padding-top:var(--mf-host-top,0px)!important}
+.stApp [data-testid="stLayoutWrapper"]:has(>.st-key-flora_header),.stApp .st-key-flora_header{top:var(--mf-host-top,0px)}
+[data-testid="stMain"]{scroll-padding-top:calc(var(--header) + var(--mf-host-top,0px) + 12px)}
+@media(min-width:761px){
+ .st-key-flora_cover .stage{width:min(91%,610px)}
+ .st-key-flora_cover .plant-wrap:has(.p0){inset:-3.8% -4% -1.8%}
+ .st-key-flora_cover [data-testid="stHorizontalBlock"]:has(.specimen){grid-template-columns:minmax(0,1.075fr) minmax(0,.925fr);gap:4.2%!important}
+ .st-key-flora_cover{padding-block:clamp(35px,4vh,64px) clamp(24px,4vh,54px)}
+ .st-key-flora_cover .name-note{left:-5.8%}
+ .st-key-flora_cover .score-note{right:-4%}
+ .st-key-flora_cover .pager{margin-top:28px}
+}
+@media(max-width:760px){
+ .st-key-flora_header{top:0!important}
+ .st-key-flora_cover .stage{width:84%;max-width:405px}
+ .st-key-flora_cover .plant-wrap:has(.p0){inset:-2% -2% 0}
+ .st-key-flora_cover .name-note{left:-8%}
+ .st-key-flora_cover .score-note{right:-8%}
+}
+/* One row for capturing an image and configuring the analysis. */
+.st-key-mode_photo_panel .st-key-mf_capture{
+ background:var(--surface);padding:clamp(22px,2.5vw,36px);border:var(--mf-rule);border-radius:26px;box-shadow:var(--mf-shadow);min-width:0
+}
+.st-key-mode_photo_panel .st-key-mf_capture [data-testid="stHorizontalBlock"]:has([data-testid="stFileUploader"]){
+ direction:var(--mf-dir);display:grid!important;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);
+ align-items:center;gap:clamp(30px,4.4vw,68px)!important;position:relative
+}
+.st-key-mode_photo_panel .st-key-mf_capture [data-testid="stColumn"]{background:none;border:0;padding:0;box-shadow:none;border-radius:0;width:100%!important;min-width:0!important}
+.st-key-mf_capture [data-testid="stVerticalBlock"]{gap:12px!important}
+.st-key-mf_capture [data-testid="stHorizontalBlock"]::before{
+ content:"";position:absolute;inset-block:5px;inset-inline-start:51%;width:1px;background:var(--edge)
+}
+.st-key-mf_capture .mf-ready{box-shadow:none;border-radius:17px;border:1px solid var(--edge);
+ display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:3px;min-height:0;padding:17px;
+ text-align:start;justify-items:start;background:linear-gradient(125deg,var(--soft),var(--ground))}
+.st-key-mf_capture .mf-ready .mf-ico{grid-row:1/3;width:50px;height:50px;padding:12px;background:var(--surface)}
+.st-key-mf_capture .mf-ready strong{font-size:1.12rem}
+.st-key-mf_capture .mf-ready div{font-size:.94rem;line-height:1.7;color:var(--text)}
+.st-key-mf_capture .mf-upload-meta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+ gap:4px 14px;text-align:center;font-size:.86rem;color:var(--sub);line-height:1.65;margin:4px 0 12px}
+.st-key-mf_capture .mf-upload-meta bdi{font:600 .85rem/1.5 DM,Arial,sans-serif}
+.st-key-mf_capture .mf-photo-hint{color:var(--text);line-height:1.7;font-size:.94rem}
+.st-key-mf_capture .preview-wrapper{box-shadow:none;background:var(--ground)!important}
+.st-key-mf_capture .preview-wrapper>img{max-height:235px;object-fit:contain}
+.st-key-mf_capture .multi-grid{grid-template-columns:repeat(auto-fit,minmax(min(105px,42%),1fr))}
+.st-key-mf_capture .multi-grid img{max-height:148px}
+.st-key-mf_capture [data-testid=stCaptionContainer] p{font-size:.93rem;opacity:1!important;color:var(--text)!important}
+.stApp .st-key-analyse_btn button:disabled,.stApp .st-key-analyse_btn button[aria-disabled=true]{
+ border:1px solid color-mix(in srgb,var(--accent) 23%,var(--edge))!important;color:var(--deep)!important;
+ background:var(--soft)!important;box-shadow:none;opacity:1!important;cursor:not-allowed}
+.stApp .st-key-analyse_btn button:disabled *{color:inherit!important;opacity:1!important;-webkit-text-fill-color:currentColor}
+/* Older BaseWeb builds and current React Aria builds use different uploader markup. */
+.st-key-mf_capture [data-testid=stFileUploader] :is([data-testid=stFileUploaderDropzoneInstructions],[class*="DropzoneInstructions"],[data-testid=stFileUploaderDropzone] > div:has(>svg):not(:has(button))){display:none!important}
+.st-key-mf_capture [data-testid=stFileUploader] :is(section,[data-testid=stFileUploaderDropzone]){width:100%;justify-content:center;min-height:142px}
+.st-key-mf_capture [data-testid=stFileUploader] :is(section,[data-testid=stFileUploaderDropzone]) button:not([aria-label*="Remove" i],[title*="Remove" i],[aria-label*="Delete" i],[title*="Delete" i],[data-testid=stFileChip] button,[data-testid=stFileUploaderFile] button,li button){
+ font-size:0!important;color:transparent!important;min-width:135px;position:relative
+}
+.st-key-mf_capture [data-testid=stFileUploader] :is(section,[data-testid=stFileUploaderDropzone]) button:not([aria-label*="Remove" i],[title*="Remove" i],[aria-label*="Delete" i],[title*="Delete" i],[data-testid=stFileChip] button,[data-testid=stFileUploaderFile] button,li button)>*{display:none!important}
+.st-key-mf_capture [data-testid=stFileUploader] :is(section,[data-testid=stFileUploaderDropzone]) button:not([aria-label*="Remove" i],[title*="Remove" i],[aria-label*="Delete" i],[title*="Delete" i],[data-testid=stFileChip] button,[data-testid=stFileUploaderFile] button,li button)::after{
+ content:var(--mf-browse)!important;display:block;white-space:normal;line-height:1.42;font-size:.99rem;font-weight:700;color:white;pointer-events:none
+}
+.stApp .st-key-geo_prior_region_select [role=group] input{direction:var(--mf-dir);text-align:start}
+.stApp .st-key-geo_prior_region_select [data-baseweb=select]>div{height:auto!important;min-height:48px}
+.stApp .st-key-geo_prior_region_select [data-baseweb=select]>div>div:first-child,.stApp .st-key-geo_prior_region_select [data-baseweb=select]>div>div:first-child>div{height:auto;white-space:normal!important;overflow-wrap:anywhere;line-height:1.55;max-width:100%}
+[data-testid="stSelectboxVirtualDropdown"] [role=option], [role=listbox] [role=option]{white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+.st-key-geo_prior_region_select{container-type:inline-size}
+@container (max-width:425px){
+ .stApp .st-key-geo_prior_region_select [role=group]:not(:has(input[aria-expanded=true])){position:relative;display:flex;min-height:48px;height:auto!important;align-items:center}
+ .stApp .st-key-geo_prior_region_select [role=group]:not(:has(input[aria-expanded=true]))::before{content:var(--mf-current-geo);display:block;flex:1;min-width:0;pointer-events:none;color:var(--ink);font-size:.92rem;line-height:1.6;padding:9px 12px;white-space:normal;overflow-wrap:anywhere}
+ .stApp .st-key-geo_prior_region_select [role=group]:not(:has(input[aria-expanded=true])) input{position:absolute;inset:0;max-width:calc(100% - 36px);height:100%;opacity:0}
+ .stApp .st-key-geo_prior_region_select [role=group] button{z-index:1}
+}
+@media(max-width:850px){
+ .st-key-mode_photo_panel .st-key-mf_capture [data-testid="stHorizontalBlock"]:has([data-testid="stFileUploader"]){grid-template-columns:minmax(0,1fr);gap:18px!important}
+ .st-key-mf_capture [data-testid="stHorizontalBlock"]::before{display:none}
+ .st-key-mf_capture [data-testid=stColumn]+[data-testid=stColumn]{border-top:var(--mf-rule);padding-top:20px}
+ .st-key-mf_capture [data-testid=stFileUploader] :is(section,[data-testid=stFileUploaderDropzone]){min-height:114px}
+}
+@media(max-width:500px){
+ .st-key-mode_photo_panel .st-key-mf_capture{padding:15px;border-radius:20px}
+ .st-key-mf_capture .mf-ready{padding:12px;gap:6px 9px}
+ .st-key-mf_capture .mf-ready .mf-ico{width:34px;height:34px;padding:6px;grid-row:1}
+ .st-key-mf_capture .mf-ready div{grid-column:1/-1;font-size:.88rem}
+ .st-key-mf_capture .mf-upload-meta{font-size:.82rem}
+}
+
+/* Only the photographic references fill the frame. Grad-CAM, crop and
+   upload previews keep the entire image visible. */
+.ref-card.mf-reference{padding:0;overflow:hidden}
+.ref-card.mf-reference img{object-position:center;object-fit:cover;border-radius:0;display:block;width:100%;height:clamp(195px,19vw,315px);background:var(--ground)}
+.ref-card.mf-reference .ref-caption{padding:12px 15px;line-height:1.5}
+.ref-card.mf-single-photo img{height:auto;aspect-ratio:1.82/1;max-height:360px}
+.st-key-mode_search_panel [data-testid=stHorizontalBlock]:has(.mf-single-photo){justify-content:center}
+.plant-info-card.mf-identity{display:block;min-height:0;padding:12px 18px;border-radius:15px;margin-block:0}
+.mf-identity .plant-info-title{margin:0 0 3px;line-height:1.52;font-size:.92rem}
+.mf-identity .plant-info-value{font-size:1.03rem;line-height:1.5}
+.mf-identity .confidence-track{height:6px;margin-top:5px}
+.stApp [data-testid=stColumn]:has(.mf-identity)>[data-testid=stVerticalBlock]{gap:9px!important}
+/* The six status fills and their evidence legend are supplied by the app. */
+.morocco-map-card.mf-map-frame{padding:clamp(12px,1.3vw,19px);text-align:center}
+.morocco-map-card svg.mf-ecology{display:block;margin:auto;width:100%!important;height:auto;max-width:490px;
+ border-radius:14px;background:radial-gradient(ellipse at center,var(--soft),var(--ground));overflow:visible;direction:ltr}
+.mf-ecology .mf-zone{stroke:var(--surface);stroke-linejoin:round;stroke-width:1.65}
+.morocco-map-card svg .mf-boundary{stroke:var(--deep);stroke-linejoin:round;stroke-width:1.35;pointer-events:none}
+.mf-ecology .mf-map-label polyline{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round;stroke-width:1.1;opacity:.72}
+.mf-ecology .mf-map-label circle{fill:var(--ink);stroke:var(--surface);stroke-width:1.5}
+.mf-ecology .mf-map-label text{font-family:var(--mf-font);font-weight:700;font-size:15.6px;fill:var(--ink)}
+.mf-ecology .mf-map-label text[direction=rtl]{font-size:16.5px}
+.mf-ecology .mf-map-label text[direction=ltr]{letter-spacing:-.25px}
+.mf-map-note{font-size:.84rem;color:var(--sub);margin-top:10px;line-height:1.6}
+.mf-map-frame .map-legend{margin-top:13px;gap:6px 12px}
+.mf-map-frame .map-legend .swatch{flex:none}
+.mf-region-panel>div:last-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(186px,100%),1fr));gap:10px}
+.mf-region-panel [class^=region-pill-]{margin:0;line-height:1.64;font-size:.96rem;border-radius:13px;padding:12px 11px}
+@media(max-width:910px){
+ .stApp :is(.st-key-mode_search_panel,.st-key-mf_results) [data-testid=stHorizontalBlock]:has(.mf-map-frame){display:grid!important;grid-template-columns:minmax(0,1fr);gap:12px!important}
+ .stApp [data-testid=stHorizontalBlock]:has(.mf-map-frame)>[data-testid=stColumn]{width:100%!important}
+}
+@media(max-width:500px){
+ .morocco-map-card.mf-map-frame{padding:7px 6px 11px;border-radius:17px}
+ .mf-map-frame .map-legend{gap:4px 8px;font-size:.8rem}
+ .mf-map-frame .mf-map-note{font-size:.8rem}
+ .mf-region-panel>div:last-child{gap:6px}
+ .mf-region-panel [class^=region-pill-]{padding:8px 12px;font-size:.92rem}
+ .ref-card.mf-single-photo img{aspect-ratio:1.4}
+}
+
+
+/* Restore the actual card gaps instead of Streamlit's markdown margins. */
+.stApp .st-key-mf_capture [data-testid=stMarkdownContainer]:not(:has(p)),
+.stApp [data-testid=stMarkdownContainer]:has(>.mf-identity,>.mf-reference,>.mf-map-frame,>.mf-region-panel,>.mf-ready,>.mf-upload-meta,>.plant-section-heading){
+ margin-block-end:0!important
+}
+.stApp .st-key-mf_capture [data-testid=stCaptionContainer]{opacity:1!important}
+.stApp .st-key-mf_capture [data-testid=stCaptionContainer] p{color:var(--text)!important;opacity:1!important}
+.st-key-mf_capture .preview-wrapper:has(>img[alt="Plant Preview"]){padding:0;position:relative}
+.st-key-mf_capture .preview-wrapper:has(>img[alt="Plant Preview"]) .ready-pill{position:absolute;top:10px;inset-inline-start:12px;background:var(--surface);color:var(--deep);box-shadow:var(--mf-shadow)}
+.st-key-mf_capture .preview-wrapper>img[alt="Plant Preview"]{height:clamp(180px,17vw,245px);max-height:none;object-fit:cover;border-radius:0}
+.st-key-mf_capture .preview-wrapper>img[alt="Cropped Preview"]{width:auto;max-width:100%;margin:auto}
+.stApp .st-key-site_language [role=group] input{padding-inline:5px!important}
+.stApp .st-key-mf_capture [data-testid=stMarkdownContainer]:has(>.mf-photo-hint){margin-bottom:0!important}
+@media(max-width:485px){
+ body:has(.st-key-geo_prior_region_select [aria-expanded=true]) [role=option],
+ body:has(.st-key-geo_prior_region_select [aria-expanded=true]) [role=option] *{font-size:clamp(.72rem,3.6vw,.97rem)!important;line-height:1.5!important}
+}
+@media(min-width:901px) and (max-width:1199px){
+ .st-key-l3chab_fab{right:6px!important}
+}
+@media(min-width:1200px){
+ .stApp .block-container{max-width:min(1250px,100vw - 184px)!important}
+}
+
+
+.stApp .st-key-geo_prior_region_select [data-baseweb=select] input:focus-visible,
+.stApp .st-key-geo_prior_region_select [role=group] input:focus-visible{outline:none}
+.stApp .st-key-geo_prior_region_select :is([data-baseweb=select]>div,[role=group]):focus-within{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--faint)}
+.st-key-mode_photo_panel .st-key-mf_capture [data-testid="stWidgetLabel"] p{line-height:1.5}
+.st-key-mf_capture [data-testid="stFileUploaderDropzone"] button:focus-visible{outline:3px solid var(--deep)!important}
+
+
 """
 _FLORA_NIGHT = r"""
 :root:root:root{color-scheme:dark;--ink:hsl(var(--h) 18% 96%);--text:hsl(var(--h) 13% 80%);--sub:hsl(var(--h) 14% 73%);--accent:hsl(var(--h) 70% 71%);--deep:hsl(var(--h) 72% 79%);--ground:hsl(var(--h) 29% 8%);--surface:hsl(var(--h) 26% 12%);--soft:hsl(var(--h) 29% 16%);--edge:hsl(var(--h) 21% 24%);--glass:hsl(var(--h) 24% 13% / .91);--sky:hsl(var(--h) 50% 23% / .65);--light:hsl(var(--glow) 37% 31% / .28);--shade:rgb(0 0 0 / .18);--line:hsl(var(--h) 35% 66% / .54)}
@@ -2968,24 +3133,21 @@ if st.session_state.get("_prev_lang") not in (None, LANG):
     st.rerun()
 st.session_state["_prev_lang"] = LANG
 
-# Localize ONLY the dropzone browse button label (Streamlit renders
-# "Upload" in every UI language). The uploaded-file delete (x) button
-# can live INSIDE stFileUploaderDropzone (inside stFileUploaderFile),
-# so every selector below explicitly excludes it — otherwise the
-# ::after label lands on the delete button as a garbled green circle.
-_upload_lbl = {"ar": "ارفع صورة", "fr": "Choisir une image", "en": "Upload"}.get(LANG, "Upload")
-_browse_btn = ('[data-testid="stFileUploaderDropzone"] '
-               'button:not([data-testid="stFileUploaderFile"] button)'
-               ':not([aria-label*="Delete"]):not([aria-label*="Remove"])'
-               ':not([title*="Delete"]):not([title*="Remove"])')
-st.markdown(f"""<style>
-  {_browse_btn} {{ font-size: 0 !important; position: relative; }}
-  {_browse_btn} > * {{ display: none !important; }}
-  {_browse_btn}::after {{
-      content: "{_upload_lbl}"; font-size: 14px; font-weight: 700;
-      line-height: 1; color: #ffffff; pointer-events: none; white-space: nowrap;
-  }}
-</style>""", unsafe_allow_html=True)
+# Presentation strings for the native Streamlit uploader. Read the actual
+# server limit so this copy also matches a custom maxUploadSize setting.
+_upload_lbl, _limit_template = {
+    "ar": ("تصفّح الملفات", "الحد الأقصى لكل ملف {size} ميغابايت"),
+    "fr": ("Parcourir les fichiers", "Taille maximale par fichier : {size} Mo"),
+    "en": ("Browse files", "Up to {size} MB per file"),
+}[LANG]
+_upload_limit = _limit_template.format(size=st.get_option("server.maxUploadSize"))
+# On Community Cloud the host can draw its own controls outside the app.
+_host = urllib.parse.urlparse(getattr(st.context, "url", "") or "").hostname or ""
+_hosted = _host.endswith((".streamlit.app", ".streamlit.io", ".streamlitapp.com"))
+st.html(
+    "<style>:root{--mf-browse:" + json.dumps(_upload_lbl, ensure_ascii=False)
+    + ";--mf-host-top:" + ("54px" if _hosted else "0px") + ";}</style>"
+)
 
 _mf_mode_picture = 'url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIwLjggMTQuMUE5IDkgMCAwIDEgOS45IDMuMiA5IDkgMCAxIDAgMjAuOCAxNFoiLz48L3N2Zz4=")' if _is_light else 'url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iNCIvPjxwYXRoIGQ9Ik0xMiAydjJtMCAxNnYyTTIgMTJoMm0xNiAwaDJNNSA1bDEuNSAxLjVtMTEgMTFMMTkgMTlNNSAxOWwxLjUtMS41bTExLTExTDE5IDUiLz48L3N2Zz4=")'
 _mf_dir = "rtl" if LANG == "ar" else "ltr"
@@ -3723,7 +3885,7 @@ def render_morocco_distribution_map(info: dict, lang: str, page_dir: str):
 
     _map_short = {
         "rif": {"ar": "الريف", "fr": "Rif", "en": "Rif"},
-        "atlantic_plains": {"ar": "السهول الأطلسية", "fr": "Plaines Atl.", "en": "Atlantic Plains"},
+        "atlantic_plains": {"ar": "السهول الأطلسية", "fr": "Plaines atlantiques", "en": "Atlantic Plains"},
         "middle_atlas": {"ar": "الأطلس المتوسط", "fr": "Moyen Atlas", "en": "Middle Atlas"},
         "high_atlas": {"ar": "الأطلس الكبير", "fr": "Haut Atlas", "en": "High Atlas"},
         "souss": {"ar": "سوس ماسة", "fr": "Souss-Massa", "en": "Souss-Massa"},
@@ -3731,22 +3893,103 @@ def render_morocco_distribution_map(info: dict, lang: str, page_dir: str):
     }
     def _ms(code):
         return html.escape(_map_short[code].get(lang, _map_short[code]["en"]))
-    svg_map = f"""
-    <svg viewBox="0 0 360 360" style="width:100%;max-width:310px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.45));">
-      <defs><linearGradient id="mapBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07271c"/><stop offset="1" stop-color="#07131f"/></linearGradient></defs><rect x="0" y="0" width="360" height="360" rx="18" fill="url(#mapBg)" />
-      <path d="M 215,24 L 268,32 L 282,58 L 235,68 L 204,55 Z" {r_style("rif")} />
-      <path d="M 204,55 L 235,68 L 222,122 L 168,136 L 178,92 Z" {r_style("atlantic_plains")} />
-      <path d="M 235,68 L 282,58 L 315,105 L 275,142 L 222,122 Z" {r_style("middle_atlas")} />
-      <path d="M 168,136 L 222,122 L 275,142 L 245,176 L 154,168 Z" {r_style("high_atlas")} />
-      <path d="M 154,168 L 245,176 L 218,215 L 132,208 L 142,182 Z" {r_style("souss")} />
-      <path d="M 132,208 L 218,215 L 178,262 L 118,332 L 58,332 L 94,256 Z" {r_style("sahara")} />
-      <text x="242" y="49" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("rif")}</text><text x="196" y="100" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("atlantic_plains")}</text>
-      <text x="272" y="104" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("middle_atlas")}</text>
-      <text x="215" y="152" fill="#f8fafc" font-size="11.5" font-weight="800" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("high_atlas")}</text>
-      <text x="178" y="194" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("souss")}</text>
-      <text x="135" y="274" fill="#f8fafc" font-size="12" font-weight="800" text-anchor="middle" style="paint-order:stroke" stroke="rgba(4,20,16,0.65)" stroke-width="2.5">{_ms("sahara")}</text>
-    </svg>
-    """
+    # Outer edges follow the supplied silhouette. Interior boundaries are
+    # schematic only. Presence and evidence always come from _region_status.
+    # Each shared boundary occurs twice in reverse order, leaving no gap.
+    zone_paths = {
+        'rif': (
+            'M325.5,183.9 331.1,178.5 342.9,157.5 350.2,134.5 352.5,132.4 358.5,131.6 361.5,129.9 363.9,130.5 '
+            '364.2,133.5 367.5,139.4 379.5,148.4 384.5,149.4 392.5,147.2 395.5,148 397.5,146.2 403.5,148.2 '
+            '408.5,148 414.5,142.5 415.8,143.5 417.5,150.6 419.5,150.2 422.5,151.8 425.5,150 429.5,150.8 '
+            '440.6,160.5 440.1,164.5 442.2,167.5 441.7,170.5 443.5,176.9 439,179 432,176 422,182 413,181 405,184 '
+            '393,181 386,185 379,186 373,191 367,191 362,194 357,192 351,194 342,192 338,187.8 329,187Z'
+        ),
+        'atlantic_plains': (
+            'M264.5,288.1 269.5,281.5 271.4,273.5 269.1,268.5 265.8,265.5 267,260.5 266.5,246.5 270.2,238.5 '
+            '276.8,230.5 278.8,224.5 277.9,222.5 278.5,217.5 291.5,204.6 293.5,200.5 325.5,183.9 329,187 '
+            '338,187.8 342,192 351,194 357,192 362,194 358,205 350,211 349,215 339,222 339,229 329,238 329,245 '
+            '320,250 317,260 310,261 304,267 290,273 282,280 272,281Z'
+        ),
+        'middle_atlas': (
+            'M443.5,176.9 442.7,186.5 444.7,192.5 443.7,197.5 445.1,201.5 447.7,204.5 446.9,208.5 456.9,218.5 '
+            '453,222.5 453.5,229.5 425.5,228.3 417.5,229.8 416.7,231.5 418.2,235.5 417.5,237.5 410.7,238.5 '
+            '400.6,242.5 400,247.5 398.2,250.5 400.6,253.5 390,249 378,249 370,244 361,248 348,246 336,253 '
+            '321,255 317,260 320,250 329,245 329,238 339,229 339,222 349,215 350,211 358,205 362,194 367,191 '
+            '373,191 379,186 386,185 393,181 405,184 413,181 422,182 432,176 439,179Z'
+        ),
+        'high_atlas': (
+            'M400.6,253.5 402.4,254.5 403,256.5 401,260.5 401.2,263.5 395.5,267.3 386.5,269.1 379.5,275.6 '
+            '372.5,278.7 365.1,284.5 363.5,289.5 359.5,294.1 355.5,293.7 353.5,291.9 341.5,292.6 332.5,295.1 '
+            '324.5,294.2 319.5,297.5 315.1,298.5 300.5,308 292.6,315.5 280,312 267,314 257,320 248,317 238,321 '
+            '232.2,320.5 240.5,311.9 251.5,305.7 259.5,296.8 262.2,290.5 264.5,288.1 272,281 282,280 290,273 '
+            '304,267 310,261 317,260 321,255 336,253 348,246 361,248 370,244 378,249 390,249Z'
+        ),
+        'souss': (
+            'M292.6,315.5 292.2,358.5 278,360 269,356 260,360 248,355 235,355 219,349 210,350 204,347 191.5,348.1'
+            ' 194.5,338.7 201.5,330.9 219.5,327.5 232.2,320.5 238,321 248,317 257,320 267,314 280,312Z'
+        ),
+        'sahara': (
+            'M292.2,358.5 292.2,376.5 290.9,379.5 221.5,379.8 221.6,437.5 215.5,441.9 206.6,444.5 200.5,448.5 '
+            '198,451.5 196.8,456.5 199,470.5 198.5,488.3 117.5,488.6 114.8,489.5 112.5,494.5 112.2,479.5 '
+            '118.5,465.9 123.9,464.5 128,452.5 130.8,449.5 130.1,446.5 137.8,433.5 135.2,434.5 136.1,430.5 '
+            '157.5,410.2 159,404.5 159.1,395.5 165.9,379.5 166.5,374.5 173.5,368.1 177.5,366.9 187.3,359.5 '
+            '191.5,348.1 204,347 210,350 219,349 235,355 248,355 260,360 269,356 278,360Z'
+        ),
+        'border': (
+            'M325.5,183.9 331.1,178.5 342.9,157.5 350.2,134.5 352.5,132.4 358.5,131.6 361.5,129.9 363.9,130.5 '
+            '364.2,133.5 367.5,139.4 379.5,148.4 384.5,149.4 392.5,147.2 395.5,148 397.5,146.2 403.5,148.2 '
+            '408.5,148 414.5,142.5 415.8,143.5 417.5,150.6 419.5,150.2 422.5,151.8 425.5,150 429.5,150.8 '
+            '440.6,160.5 440.1,164.5 442.2,167.5 441.7,170.5 443.5,176.9 442.7,186.5 444.7,192.5 443.7,197.5 '
+            '445.1,201.5 447.7,204.5 446.9,208.5 456.9,218.5 453,222.5 453.5,229.5 425.5,228.3 417.5,229.8 '
+            '416.7,231.5 418.2,235.5 417.5,237.5 410.7,238.5 400.6,242.5 400,247.5 398.2,250.5 400.6,253.5 '
+            '402.4,254.5 403,256.5 401,260.5 401.2,263.5 395.5,267.3 386.5,269.1 379.5,275.6 372.5,278.7 '
+            '365.1,284.5 363.5,289.5 359.5,294.1 355.5,293.7 353.5,291.9 341.5,292.6 332.5,295.1 324.5,294.2 '
+            '319.5,297.5 315.1,298.5 300.5,308 292.6,315.5 292.2,358.5 292.2,376.5 290.9,379.5 221.5,379.8 '
+            '221.6,437.5 215.5,441.9 206.6,444.5 200.5,448.5 198,451.5 196.8,456.5 199,470.5 198.5,488.3 '
+            '117.5,488.6 114.8,489.5 112.5,494.5 112.2,479.5 118.5,465.9 123.9,464.5 128,452.5 130.8,449.5 '
+            '130.1,446.5 137.8,433.5 135.2,434.5 136.1,430.5 157.5,410.2 159,404.5 159.1,395.5 165.9,379.5 '
+            '166.5,374.5 173.5,368.1 177.5,366.9 187.3,359.5 191.5,348.1 194.5,338.7 201.5,330.9 219.5,327.5 '
+            '232.2,320.5 240.5,311.9 251.5,305.7 259.5,296.8 262.2,290.5 264.5,288.1 269.5,281.5 271.4,273.5 '
+            '269.1,268.5 265.8,265.5 267,260.5 266.5,246.5 270.2,238.5 276.8,230.5 278.8,224.5 277.9,222.5 '
+            '278.5,217.5 291.5,204.6 293.5,200.5Z'
+        ),
+    }
+    # Callout anchors, bends, and label positions in the original image coordinates.
+    label_positions = {
+        "rif":             (373, 171, 326, 151, 270, 151, 232, 151),
+        "atlantic_plains": (300, 235, 254, 219, 234, 219, 159, 219),
+        "middle_atlas":    (383, 215, 425, 262, 425, 282, 425, 300),
+        "high_atlas":      (314, 281, 348, 356, 365, 356, 425, 356),
+        "souss":           (251, 338, 202, 295, 193, 295, 133, 295),
+        "sahara":          (183, 412, 248, 412, 268, 412, 319, 412),
+    }
+    map_note = {
+        "ar": "الحدود بين المناطق المناخية الحيوية تقريبية.",
+        "fr": "Les limites entre les zones bioclimatiques sont approximatives.",
+        "en": "Bioclimatic zone boundaries are approximate.",
+    }[lang]
+    regions, annotations = [], []
+    for code, coords in label_positions.items():
+        x, y, bend_x, bend_y, end_x, end_y, tx, ty = coords
+        name = _ms(code)
+        regions.append(
+            f'<path class="mf-zone" data-zone="{code}" d="{zone_paths[code]}" {r_style(code)}>'
+            f'<title>{name}</title></path>'
+        )
+        annotations.append(
+            f'<g class="mf-map-label"><polyline points="{x},{y} {bend_x},{bend_y} {end_x},{end_y}"/>'
+            f'<circle cx="{x}" cy="{y}" r="3.5"/>'
+            f'<text x="{tx}" y="{ty}" text-anchor="middle" dominant-baseline="central" '
+            f'direction="{page_dir}">{name}</text></g>'
+        )
+    svg_map = (
+        f'<svg class="mf-ecology" viewBox="63 111 438 401" role="img" '
+        f'aria-label="{html.escape(tr("map_title"), quote=True)}" lang="{lang}">'
+        f'<title>{html.escape(tr("map_title"))}</title>'
+        + "".join(regions)
+        + f'<path class="mf-boundary" fill="none" d="{zone_paths["border"]}"/>'
+        + "".join(annotations) + '</svg>'
+    )
 
     pills_html = []
     for code, names in region_labels.items():
@@ -3773,18 +4016,18 @@ def render_morocco_distribution_map(info: dict, lang: str, page_dir: str):
     _absent_lbl = {"ar": "⚪ غير موجودة / لا بيانات", "fr": "⚪ absente / pas de données",
                    "en": "⚪ absent / no data"}.get(lang, "⚪ absent / no data")
     legend_items = [
-        f'<span><span class="swatch" style="background:{status_colors["documented"]};"></span>{html.escape(tr("map_legend_doc"))}</span>',
-        f'<span><span class="swatch" style="background:{status_colors["estimated"]};"></span>{html.escape(tr("map_legend_est"))}</span>',
-        f'<span><span class="swatch" style="background:{status_colors["absent"]};"></span>{html.escape(_absent_lbl)}</span>',
+        f'<span><span class="swatch" style="background:{status_colors["documented"]};"></span>{html.escape(tr("map_legend_doc").lstrip("🟡🟢 "))}</span>',
+        f'<span><span class="swatch" style="background:{status_colors["estimated"]};"></span>{html.escape(tr("map_legend_est").lstrip("🟡🟢 "))}</span>',
+        f'<span><span class="swatch" style="background:{status_colors["absent"]};"></span>{html.escape(_absent_lbl.lstrip("⚪ "))}</span>',
     ]
     legend_html = f'<div class="map-legend" dir="{page_dir}">{"".join(legend_items)}</div>'
 
-    mc1, mc2 = st.columns([1.05, 1.45], gap="medium")
+    mc1, mc2 = st.columns([1.2, 1], gap="medium", vertical_alignment="center")
     with mc1:
-        st.markdown(f'<div class="morocco-map-card">{svg_map}{legend_html}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="morocco-map-card mf-map-frame">{svg_map}{legend_html}<div class="mf-map-note">{html.escape(map_note)}</div></div>', unsafe_allow_html=True)
     with mc2:
         st.markdown(
-            f'<div dir="{page_dir}" class="morocco-map-card" style="height:calc(100% - 28px);display:flex;flex-direction:column;justify-content:center;">'
+            f'<div dir="{page_dir}" class="morocco-map-card mf-region-panel">'
             f'<div style="font-size:0.95rem;font-weight:800;color:var(--deep);margin-bottom:10px;">{html.escape(status_note)}</div>'
             f'<div>{"".join(pills_html)}</div>'
             f'</div>',
@@ -8047,20 +8290,20 @@ def render_full_botanical_profile(
     id_c1, id_c2 = st.columns(2, gap="medium")
     with id_c1:
         st.markdown(
-            f'<div dir="{page_dir}" class="plant-info-card">'
+            f'<div dir="{page_dir}" class="plant-info-card mf-identity">'
             f'<div class="plant-info-title">{tr("scientific")}</div>'
             f'<div class="plant-info-value"><i dir="ltr">{html.escape(best_sp)}</i></div></div>',
             unsafe_allow_html=True,
         )
         st.markdown(
-            f'<div dir="{page_dir}" class="plant-info-card">'
+            f'<div dir="{page_dir}" class="plant-info-card mf-identity">'
             f'<div class="plant-info-title">{tr("vernacular")}</div>'
             f'<div class="plant-info-value">{html.escape(vernacular_str)}</div></div>',
             unsafe_allow_html=True,
         )
     with id_c2:
         st.markdown(
-            f'<div dir="{page_dir}" class="plant-info-card">'
+            f'<div dir="{page_dir}" class="plant-info-card mf-identity">'
             f'<div class="plant-info-title">{tr("common")}</div>'
             f'<div class="plant-info-value">{html.escape(common_tr)}</div></div>',
             unsafe_allow_html=True,
@@ -8069,7 +8312,7 @@ def render_full_botanical_profile(
             _conf_pct = max(0.0, min(100.0, best_prob * 100.0))
             _conf_color = "#10b981" if _conf_pct >= 70 else ("#e7c98a" if _conf_pct >= 40 else "#f59e0b")
             st.markdown(
-                f'<div dir="{page_dir}" class="plant-info-card">'
+                f'<div dir="{page_dir}" class="plant-info-card mf-identity">'
                 f'<div class="plant-info-title">{tr("confidence")}</div>'
                 f'<div class="plant-info-value"><span dir="ltr" style="color:{_conf_color};font-weight:800;font-size:1.25rem;">{_fmt_pct(_conf_pct, LANG)}</span></div>'
                 f'<div class="confidence-track"><div class="confidence-fill" style="width:{_conf_pct:.1f}%;background:linear-gradient(90deg,#0b6e4f,{_conf_color});"></div></div></div>',
@@ -8077,7 +8320,7 @@ def render_full_botanical_profile(
             )
         else:
             st.markdown(
-                f'<div dir="{page_dir}" class="plant-info-card">'
+                f'<div dir="{page_dir}" class="plant-info-card mf-identity">'
                 f'<div class="plant-info-title">{tr("family")}</div>'
                 f'<div class="plant-info-value" dir="ltr">{html.escape(fam_val)}</div></div>',
                 unsafe_allow_html=True,
@@ -8369,7 +8612,12 @@ st.markdown(
 )
 
 with st.container(key="mode_photo_panel"):
-    col_results, col_input = st.columns([2.25, 1], gap="large")
+    # One wide workspace above the results. The first column owns
+    # the native upload and camera tabs, the second owns the preview
+    # and analysis controls. Both modes keep their original state.
+    with st.container(key="mf_capture"):
+        col_input, col_controls = st.columns([1.04, 1], gap="large", vertical_alignment="center")
+    preview_slot = col_controls.empty()
 
     with col_input:
         st.markdown(f'<div dir="{page_dir}"><h4>{tr("input")}</h4></div>', unsafe_allow_html=True)
@@ -8382,7 +8630,10 @@ with st.container(key="mode_photo_panel"):
                 label_visibility="collapsed"
             )
             st.markdown(
-                f'<div dir="{page_dir}" style="font-size:.92rem;color:var(--sub);margin-top:4px;">{html.escape(tr("multi_hint"))}</div>',
+                f'<div dir="{page_dir}" class="mf-upload-meta">'
+                f'<span>{html.escape(_upload_limit)}</span>'
+                f'<bdi dir="ltr">JPG · JPEG · PNG · WEBP · JFIF</bdi></div>'
+                f'<div dir="{page_dir}" class="mf-photo-hint">{html.escape(tr("multi_hint"))}</div>',
                 unsafe_allow_html=True,
             )
         with tab_cam:
@@ -8432,7 +8683,7 @@ with st.container(key="mode_photo_panel"):
                     prev_buf = _io.BytesIO()
                     single_img.save(prev_buf, format="JPEG", quality=90)
                     prev_b64 = base64.b64encode(prev_buf.getvalue()).decode("utf-8")
-                    st.markdown(f"""
+                    preview_slot.markdown(f"""
                     <div class="preview-wrapper">
                       <div class="ready-pill">{tr("ready_img")}</div>
                       <img src="data:image/jpeg;base64,{prev_b64}" alt="Cropped Preview" />
@@ -8443,7 +8694,7 @@ with st.container(key="mode_photo_panel"):
                 prev_buf = _io.BytesIO()
                 single_img.save(prev_buf, format="JPEG", quality=90)
                 prev_b64 = base64.b64encode(prev_buf.getvalue()).decode("utf-8")
-                st.markdown(f"""
+                preview_slot.markdown(f"""
                 <div class="preview-wrapper">
                   <div class="ready-pill">{tr("ready_img")}</div>
                   <img src="data:image/jpeg;base64,{prev_b64}" alt="Plant Preview" />
@@ -8461,7 +8712,7 @@ with st.container(key="mode_photo_panel"):
                 t_b64 = base64.b64encode(t_buf.getvalue()).decode("utf-8")
                 thumbs_html.append(f'<img src="data:image/jpeg;base64,{t_b64}" alt="Plant Organ" />')
             fusion_lbl = tr("fusion_ready").format(n=len(working_images))
-            st.markdown(
+            preview_slot.markdown(
                 f'<div class="preview-wrapper">'
                 f'<div style="color:var(--accent);font-size:.92rem;font-weight:800;margin-bottom:4px;">{html.escape(fusion_lbl)}</div>'
                 f'<div class="multi-grid">{"".join(thumbs_html)}</div>'
@@ -8469,6 +8720,7 @@ with st.container(key="mode_photo_panel"):
                 unsafe_allow_html=True,
             )
 
+    with col_controls:
         GEO_OPTIONS = {
             "all": tr("geo_all"),
             "rif": tr("geo_rif"),
@@ -8491,7 +8743,6 @@ with st.container(key="mode_photo_panel"):
         st.selectbox(
             tr("geo_label"),
             list(GEO_OPTIONS.keys()),
-            index=list(GEO_OPTIONS.keys()).index(st.session_state["selected_geo_region_key"]),
             format_func=lambda k: GEO_OPTIONS[k],
             key="geo_prior_region_select",
             on_change=_on_geo_region_change,
@@ -8499,7 +8750,10 @@ with st.container(key="mode_photo_panel"):
         )
         selected_geo_region = st.session_state["selected_geo_region_key"]
 
-        st.markdown("<div style='height:4px;'></div>", unsafe_allow_html=True)
+        # A wrapping display layer lets the longest option fit on small
+        # screens. Focusing or typing still uses Streamlit's native input.
+        _geo_text = json.dumps(GEO_OPTIONS[selected_geo_region], ensure_ascii=False)
+        st.html("<style>.st-key-geo_prior_region_select{--mf-current-geo:" + _geo_text + ";}</style>")
         _no_img_hint = {"ar": "ارفع صورة أولاً لتفعيل التحليل", "fr": "Ajoutez d'abord une image pour activer l'analyse", "en": "Add an image first to enable analysis"}.get(LANG, "")
         if not working_images and _no_img_hint:
             st.caption(_no_img_hint)
@@ -8531,7 +8785,7 @@ with st.container(key="mode_photo_panel"):
                         for sp_name, prob in top5[:3]
                     ]
 
-    with col_results:
+    with st.container(key="mf_results"):
         if st.session_state.top5 is not None:
             top5 = st.session_state.top5
             best_sp_raw, best_prob = top5[0]
@@ -8645,7 +8899,7 @@ with st.container(key="mode_photo_panel"):
                         sp_lbl = display_sci_name(sp_raw)
                         with ref_cols[idx]:
                             st.markdown(
-                                f'<div class="ref-card">'
+                                f'<div class="ref-card mf-reference">'
                                 f'<img src="{html.escape(ref_url)}" alt="{html.escape(sp_lbl)}"/>'
                                 f'<div class="ref-caption" dir="ltr"><i>{html.escape(sp_lbl)}</i> ({_fmt_pct(prob*100, LANG)})</div>'
                                 f'</div>',
@@ -8722,8 +8976,8 @@ with st.container(key="mode_photo_panel"):
                                 st.error(tr("save_error") + str(e))
                 elif st.session_state.feedback_sent == "done":
                     st.success(tr("saved"))
-        else:
-            st.markdown(
+        elif not working_images:
+            preview_slot.markdown(
                 f'<div dir="{page_dir}" class="mf-ready">{_flora_icon("sprout")}'
                 f'<strong>{tr("ready")}</strong><div>{tr("ready_help")}</div></div>',
                 unsafe_allow_html=True,
@@ -8847,11 +9101,11 @@ with st.container(key="mode_search_panel"):
         ref_url_single = get_reference_photo_url(selected_sp)
         _ref_lbl = {"ar": "صورة مرجعية iNaturalist / Wikipedia", "fr": "Référence iNaturalist / Wikipedia", "en": "iNaturalist / Wikipedia Reference"}.get(LANG, "iNaturalist / Wikipedia Reference")
         if ref_url_single:
-            _, img_mid, _ = st.columns([1, 1.4, 1])
+            _, img_mid, _ = st.columns([1, 2.5, 1])
             with img_mid:
                 st.markdown(
-                    f'<div class="ref-card">'
-                    f'<img src="{html.escape(ref_url_single)}" style="height:230px;" alt="{html.escape(selected_sp)}"/>'
+                    f'<div class="ref-card mf-reference mf-single-photo">'
+                    f'<img src="{html.escape(ref_url_single)}" alt="{html.escape(selected_sp)}"/>'
                     f'<div class="ref-caption"><i>{html.escape(selected_sp)}</i> ({_ref_lbl})</div>'
                     f'</div>',
                     unsafe_allow_html=True,
