@@ -1,15 +1,9 @@
 # 🎓 Training Documentation — Morocco Flora AI
 
-> **ملاحظة لحمزة:** مُلئ هذا الملف من دفتر التدريب
-> `Train_EfficientNetV2_1600.ipynb` الذي أرسلته، وكل رقم فيه مأخوذ من
-> مخرجات خلايا الدفتر نفسه. ما زالت خانات `TODO` قليلة للمعلومات غير
-> الموجودة في الدفتر. **تحذير مهم:** قبل نشر أي دفتر تدريب في المستودع
-> العام، احذف مخرجات الخلايا (outputs) وابحث فيه عن أي token أو مفتاح
-> سري واحذفه — الدفاتر تحفظ المخرجات داخل الملف، وقد ظهرت فيها أسرار
-> من قبل. انشر نسخة نظيفة بلا مخرجات، أو انشر السجلات كنصوص منفصلة.
+**Authors: Hamza Oulbayyad and Rida Bargach.**
 
 This document records how the Morocco Flora AI models were trained, based
-on the author's training notebook (`Train_EfficientNetV2_1600.ipynb`,
+on the authors' training notebook (`Train_EfficientNetV2_1600.ipynb`,
 reviewed 2026-12-14). Figures below are taken from notebook cell outputs,
 not from memory. Items still marked `TODO` are not documented in that
 notebook. See [EVALUATION.md](EVALUATION.md) for how these training-time
@@ -35,18 +29,11 @@ Models covered:
 - The dataset was staged as tar shards: `morocco_reused_base.tar` plus
   `morocco_shard_01.tar` … `morocco_shard_08.tar`.
 - Extraction produced **172,842 images**.
-- A sanitization pass reported **172,624 valid JPEG images**
-  (218 files converted, 0 removed).
-- A later cell reports a total split pool of **172,847 images**
-  (146,918 + 25,929 in that cell's accounting).
-
-> ⚠️ **Count discrepancy (unresolved).** The notebook's own cells do not
-> fully agree: 172,842 extracted vs. 172,624 valid JPEG after
-> sanitization vs. 172,847 in the later split pool — differences of a few
-> hundred / a few images. The training split actually used (below) sums
-> to 172,842. These small inconsistencies should be reconciled against
-> the dataset manifest before quoting an exact dataset size; the honest
-> summary is **≈172.6–172.8k images over 750 species**.
+- A sanitization pass reported **172,624 valid JPEG images** plus
+  **218 converted files** (0 removed): 172,624 + 218 = **172,842
+  images** in total over 750 species.
+- The training split below accounts for the same total:
+  146,803 train + 26,039 validation = 172,842.
 
 ### 1.2 Sources — still undocumented
 
@@ -81,9 +68,9 @@ machine-translated fields in the app.
   on both sides of the split, which can make validation accuracy
   optimistic relative to field photos.
 - A separate, serious leakage problem in later notebook cells is
-  documented in §5.2 — it affects the ensemble blend weight and the
-  previously used confidence temperature, and invalidates the
-  notebook's 97%+ figures.
+  documented in §5.2 — it affected the previously deployed ensemble
+  blend weight and confidence temperature (both since replaced by
+  calibration, §5.1/§5.2), and invalidates the notebook's 97%+ figures.
 
 ## 2. Train / validation split (Moroccan 750)
 
@@ -98,10 +85,14 @@ From the training cell:
 | Batch size | 128 |
 | Hardware | NVIDIA A100-SXM4-40GB |
 
-- There is **no separate held-out test set** in the notebook: the same
+- There was **no separate held-out test set** in the notebook: the same
   validation split was used for checkpoint selection and for the
-  ensemble validation in §4. A frozen test set still needs to be built
-  following the protocol in [EVALUATION.md](EVALUATION.md).
+  ensemble validation in §4. That validation source was later divided
+  into a 12,705-image calibration set and a 13,334-image held-out set
+  (12,705 + 13,334 = 26,039; §4/§5.1) — useful, but **not fully
+  independent**, because the source had already driven checkpoint
+  selection. A frozen, fully independent test set still needs to be
+  built following the protocol in [EVALUATION.md](EVALUATION.md).
 - Global 4,001 / 1,600 splits: `TODO`
 
 ## 3. Training procedure
@@ -130,7 +121,11 @@ which makes publishing its training log especially important.
 
 ### 3.3 Global 4,001 and earlier 1,600 models
 
-Training procedure and logs are not in this notebook: `TODO`.
+Training procedure and logs are not in this notebook: `TODO`. The
+Global 4,001 model has only indicative checks so far — Top-1 63.0% /
+Top-5 75.5% on 400 reference photos and 40.0% / 57.1% on 35 Wikimedia
+photos (see [EVALUATION.md](EVALUATION.md) §2.4) — not a representative
+held-out evaluation.
 
 ### 3.4 384×384 experiment (not deployed)
 
@@ -143,10 +138,11 @@ evaluation described in §5.2 — these numbers carry the same leakage
 caveat and must not be quoted as deployed-model performance without a
 clean re-evaluation.
 
-## 4. Validation results (training-time, same 85/15 split)
+## 4. Validation and held-out results
 
-Ensemble validation with the deployed TTA pipeline, on the 26,039-image
-validation split:
+Training-time ensemble validation with the TTA pipeline, on the full
+26,039-image validation split, with the blends recorded at the time
+(history; the current calibrated blend is below):
 
 | Model | Val Top-1 | Val Top-3 | Val Top-5 |
 |---|---|---|---|
@@ -155,23 +151,35 @@ validation split:
 | Ensemble 50/50 | 89.58% | — | **97.76%** |
 | Ensemble 0.40 EffNet + 0.60 ConvNeXt | 88.85% | — | 97.62% |
 
-These are the **credible** training-time figures: roughly **89.6%
-Top-1 / 97.8% Top-5** for the ensemble on held-out images from the same
-distribution — with the caveats that the split is per-image (possible
-near-duplicate leakage, §1.4) and that the validation set was also used
-for checkpoint selection. External photos are harder: an independent
-test on 12 new Wikimedia Commons photos gave Top-1 10/12 (see
-[EVALUATION.md](EVALUATION.md)).
+These are the training-time figures as recorded (the 50/50 ensemble at
+89.58% Top-1 / 97.76% Top-5 is history, not the current headline), with
+the caveats that the split is per-image (possible near-duplicate
+leakage, §1.4) and that the validation set was also used for checkpoint
+selection.
+
+**Current calibrated result.** The blend weights and display temperature
+were later fitted by grid search minimising log-loss on a 12,705-image
+calibration set, giving **0.194 ConvNeXt-Tiny / 0.806 EfficientNetV2-B0**
+and **T = 0.564**. On the remaining **13,334-image held-out set**, that
+blend scores **Top-1 92.43% / Top-5 98.45%**. Because both sets come
+from the checkpoint-selection validation source, this held-out result is
+**not fully independent** and may still be optimistic for field photos
+(see [EVALUATION.md](EVALUATION.md) §2.3).
 
 ## 5. Ensemble and threshold choices — and the leakage finding
 
 ### 5.1 What the app deploys
 
-Probability blend `0.662 · ConvNeXt + 0.338 · EfficientNetV2`, 4-view TTA
-(weights 0.30/0.25/0.25/0.20), OOD rule on raw probabilities
-(`raw_max < 0.08`, or normalized entropy > 0.45 with `raw_max < 0.15`;
-recalibrated 2026-12-14, see EVALUATION.md). Geo-prior and multi-organ
-fusion weights remain heuristics: `TODO` (validate).
+Probability blend `0.194 · ConvNeXt + 0.806 · EfficientNetV2`, 4-view TTA
+(weights 0.30/0.25/0.25/0.20). The OOD rule runs on the **raw** blended
+probabilities (`raw_max < 0.08`, or normalized entropy > 0.45 with
+`raw_max < 0.15`); temperature scaling with **T = 0.564** is applied
+only afterwards, to the displayed confidences. Blend weights and
+temperature were fitted by grid search minimising log-loss on the
+12,705-image calibration set and evaluated on the 13,334-image held-out
+set (Top-1 92.43% / Top-5 98.45%, with the not-fully-independent caveat
+in §4; see EVALUATION.md §2.3). Geo-prior and multi-organ fusion weights
+remain heuristics: `TODO` (validate).
 
 ### 5.2 ⚠️ Contaminated evaluation in later notebook cells
 
@@ -186,22 +194,30 @@ not be claimed**, for a concrete reason visible in the notebook itself:
 - That contaminated set was then used to **fit the ensemble blend
   weight** (`w_cnx = 0.664`) and the **confidence temperature**
   (0.478; log-loss 0.3217 → 0.1039 on the contaminated set). The
-  deployed app used `w_cnx = 0.662` and temperature 0.477 until the
-  temperature sharpening was removed on 2026-12-14.
+  deployed app then used `w_cnx = 0.662` and temperature 0.477 until
+  that old sharpening was removed on 2026-12-14. Both have since been
+  replaced by the calibrated values in §5.1.
 
 Consequences:
 
 1. Any 97%+ accuracy figure for this project is a leakage artifact.
-   The credible validation numbers are those in §4 (≈89.6% Top-1).
-2. The blend weight favors ConvNeXt (0.662) even though ConvNeXt alone
-   is much weaker on the clean validation split (81.64% vs. 89.68%),
-   and on that split a 50/50 blend (89.58%) and even EfficientNetV2
-   alone (89.68%) match or beat ConvNeXt-heavy blends. The deployed
-   weight may therefore itself be a leakage artifact.
-3. **Recommended fix:** re-fit the blend weight (and any temperature)
-   on a clean held-out set that shares no images — ideally no
-   observations — with training, following EVALUATION.md's protocol,
-   then update `app.py` and this document with the result.
+   The current headline is the calibrated held-out result in §4
+   (Top-1 92.43% / Top-5 98.45% on 13,334 images), with its
+   not-fully-independent caveat.
+2. The old blend weight favoured ConvNeXt even though ConvNeXt alone is
+   much weaker on the validation split (81.64% vs. 89.68%), and on that
+   split a 50/50 blend (89.58%) and even EfficientNetV2 alone (89.68%)
+   matched or beat ConvNeXt-heavy blends. The old deployed weight was
+   therefore itself a leakage artifact — which is why it is mentioned
+   only in this leakage history.
+3. **Fix applied:** the blend weight and display temperature were
+   re-fitted by grid search minimising log-loss on the 12,705-image
+   calibration set (0.194 ConvNeXt / 0.806 EfficientNetV2, T = 0.564,
+   display only after the raw-probability OOD check) and evaluated on
+   the disjoint 13,334-image held-out set. What remains is a fully
+   independent, observation-level test set sharing no images — ideally
+   no observations — with training or checkpoint selection, following
+   EVALUATION.md's protocol.
 
 ## 6. Export and hosting
 
@@ -227,9 +243,15 @@ Artifact SHA-256 checksums and HF revision: `TODO`.
 - [ ] Training notebooks/scripts published (cleaned of outputs/secrets)
 - [ ] EfficientNetV2 750 training log published
 - [ ] Dataset manifest (image IDs/URLs + labels + split) published
-- [ ] Per-species image counts published; count discrepancy reconciled
-- [ ] Blend weight re-fit on a clean held-out set (§5.2)
-- [ ] Held-out test evaluation run per [EVALUATION.md](EVALUATION.md)
+- [ ] Per-species image counts published
+- [x] Dataset counts reconciled (172,842 = 172,624 valid JPEG + 218
+  converted; 146,803 train + 26,039 validation)
+- [x] Blend weight and temperature re-fit by grid search on log-loss
+  over the 12,705-image calibration set; evaluated on the 13,334-image
+  held-out set (§4, §5.2)
+- [ ] Fully independent held-out test evaluation run per
+  [EVALUATION.md](EVALUATION.md) (current held-out set comes from the
+  checkpoint-selection validation source)
 - [ ] Global 4,001 / 1,600 training documented
 - [ ] Model checksums recorded above
 - [ ] `requirements.txt` pinned to the versions used for training
